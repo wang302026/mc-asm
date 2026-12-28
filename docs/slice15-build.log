@@ -1,0 +1,101 @@
+src/compress.asm: Assembler messages:
+src/compress.asm: Warning: end of file not at end of a line; newline inserted
+src/anvil_world.asm: Assembler messages:
+src/anvil_world.asm: Warning: end of file not at end of a line; newline inserted
+src/net.asm: Assembler messages:
+src/net.asm: Warning: end of file not at end of a line; newline inserted
+src/interaction.asm: Assembler messages:
+src/interaction.asm: Warning: end of file not at end of a line; newline inserted
+src/weather.asm: Assembler messages:
+src/weather.asm: Warning: end of file not at end of a line; newline inserted
+src/stats.asm: Assembler messages:
+src/stats.asm: Warning: end of file not at end of a line; newline inserted
+src/chest.asm: Assembler messages:
+src/chest.asm: Warning: end of file not at end of a line; newline inserted
+src/potion.asm: Assembler messages:
+src/potion.asm: Warning: end of file not at end of a line; newline inserted
+src/playpacket2.asm: Assembler messages:
+src/playpacket2.asm: Warning: end of file not at end of a line; newline inserted
+src/loot.asm: Assembler messages:
+src/loot.asm: Warning: end of file not at end of a line; newline inserted
+src/trade.asm: Assembler messages:
+src/trade.asm: Warning: end of file not at end of a line; newline inserted
+src/enchant.asm: Assembler messages:
+src/enchant.asm: Warning: end of file not at end of a line; newline inserted
+src/advancement.asm: Assembler messages:
+src/advancement.asm: Warning: end of file not at end of a line; newline inserted
+src/portal.asm: Assembler messages:
+src/portal.asm: Warning: end of file not at end of a line; newline inserted
+src/bossbar.asm: Assembler messages:
+src/bossbar.asm: Warning: end of file not at end of a line; newline inserted
+src/title.asm: Assembler messages:
+src/title.asm: Warning: end of file not at end of a line; newline inserted
+src/tablist.asm: Assembler messages:
+src/tablist.asm: Warning: end of file not at end of a line; newline inserted
+src/brewing.asm: Assembler messages:
+src/brewing.asm: Warning: end of file not at end of a line; newline inserted
+src/particle.asm: Assembler messages:
+src/particle.asm: Warning: end of file not at end of a line; newline inserted
+src/sign.asm: Assembler messages:
+src/sign.asm: Warning: end of file not at end of a line; newline inserted
+src/gossip.asm: Assembler messages:
+src/gossip.asm: Warning: end of file not at end of a line; newline inserted
+src/banner.asm: Assembler messages:
+src/banner.asm: Warning: end of file not at end of a line; newline inserted
+src/beacon.asm: Assembler messages:
+src/beacon.asm: Warning: end of file not at end of a line; newline inserted
+src/firework.asm: Assembler messages:
+src/firework.asm: Warning: end of file not at end of a line; newline inserted
+src/composter.asm: Assembler messages:
+src/composter.asm: Warning: end of file not at end of a line; newline inserted
+src/cauldron.asm: Assembler messages:
+src/cauldron.asm: Warning: end of file not at end of a line; newline inserted
+src/flower_pot.asm: Assembler messages:
+src/flower_pot.asm: Warning: end of file not at end of a line; newline inserted
+src/cake.asm: Assembler messages:
+src/cake.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest14.asm: Assembler messages:
+src/selftest14.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15b.asm: Assembler messages:
+src/selftest15b.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15c.asm: Assembler messages:
+src/selftest15c.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15d.asm: Assembler messages:
+src/selftest15d.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15e.asm: Assembler messages:
+src/selftest15e.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15f.asm: Assembler messages:
+src/selftest15f.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15g.asm: Assembler messages:
+src/selftest15g.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15h.asm: Assembler messages:
+src/selftest15h.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15i.asm: Assembler messages:
+src/selftest15i.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15j.asm: Assembler messages:
+src/selftest15j.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15k.asm: Assembler messages:
+src/selftest15k.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15l.asm: Assembler messages:
+src/selftest15l.asm:1632: Warning: end of file not at end of a line; newline inserted
+src/selftest15m.asm: Assembler messages:
+src/selftest15m.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15n.asm: Assembler messages:
+src/selftest15n.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15o.asm: Assembler messages:
+src/selftest15o.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15p.asm: Assembler messages:
+src/selftest15p.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15q.asm: Assembler messages:
+src/selftest15q.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15s.asm: Assembler messages:
+src/selftest15s.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15t.asm: Assembler messages:
+src/selftest15t.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15u.asm: Assembler messages:
+src/selftest15u.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15v.asm: Assembler messages:
+src/selftest15v.asm: Warning: end of file not at end of a line; newline inserted
+src/selftest15w.asm: Assembler messages:
+src/selftest15w.asm: Warning: end of file not at end of a line; newline inserted
+built: build/mc-asm-slice15

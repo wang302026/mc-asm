@@ -1,0 +1,32 @@
+== 1/7 generated asm freshness ==
+OK: /home/user/Doubao/chats/38461992984745474/mc-asm/src/vanilla_textures.asm matches official 26.3 textures (grass=(145, 189, 89) foliage=(119, 171, 47))
+OK: /home/user/Doubao/chats/38461992984745474/mc-asm/src/vanilla_gui.asm matches official 26.3 GUI/font assets
+gen_vanilla_sky: OK sun=1024 moon=8x1024 cloud_opaque=18103 stars=780/1500 star_quads=780 sky_keys=4 cloud_keys=4 star_bright_keys=12 sunset_keys=32 fog_keys=4 sky_light_color_keys=4 sky_light_factor_keys=4 sky_light_level_keys=4 bees_keys=2 bezier=[0.362, 0.241, 0.638, 0.759]
+OK: lang/*.mc == src/*.asm + vanilla texture/GUI/sky banks fresh
+== 2/7 clean build ==
+OK: 18681248 bytes
+== 3/7 full selftest ==
+tests passed: 263876
+tests failed: 0
+RESULT: PASS - mc-asm slice 44
+== 4/7 static purity checks ==
+OK: no NEEDED libs, no C/C++/Rust in src/, build.sh is as+ld only, all .asm have GNU-stack
+== 5/7 determinism (two runs) ==
+OK: identical output across runs
+== 6/7 benchmarks (raster + sky) ==
+raster_clear_500x320x240_ns=2328917
+raster_fill_rect_500x200x150_ns=2634977
+raster_triangle_300_ns=32468023
+raster_clear_500x320x240_ns=1769665
+raster_fill_rect_500x200x150_ns=2654032
+raster_triangle_300_ns=33149321
+raster_clear_500x320x240_ns=1785124
+raster_fill_rect_500x200x150_ns=2704486
+raster_triangle_300_ns=33186801
+world_render_fill_sky_500x320x240_ns=4787305
+world_render_fill_sky_500x320x240_ns=4764092
+world_render_fill_sky_500x320x240_ns=4751157
+== 7/7 line-by-line audit ==
+AUDIT files=491 lines=1451058 instructions=1068571 directives=197295 labels=177669 unused_local_labels=0 disassembled_insns=1398519 binary_symbols=213752
+AUDIT PASS: every source line scanned, no hard issues, binary static/no-reloc/RW-stack
+VERIFY PASS

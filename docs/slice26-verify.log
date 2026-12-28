@@ -1,0 +1,29 @@
+== 1/7 generated asm freshness ==
+OK: lang/*.mc == src/*.asm
+== 2/7 clean build ==
+OK: 5749808 bytes
+== 3/7 full selftest ==
+tests passed: 55293
+tests failed: 0
+RESULT: PASS - mc-asm slice 26
+== 4/7 static purity checks ==
+OK: no NEEDED libs, no C/C++/Rust in src/, build.sh is as+ld only, all .asm have GNU-stack
+== 5/7 determinism (two runs) ==
+OK: identical output across runs
+== 6/7 benchmarks (raster + sky) ==
+raster_clear_500x320x240_ns=1835192
+raster_fill_rect_500x200x150_ns=2644806
+raster_triangle_300_ns=33484438
+raster_clear_500x320x240_ns=1708956
+raster_fill_rect_500x200x150_ns=2586187
+raster_triangle_300_ns=34137589
+raster_clear_500x320x240_ns=1774548
+raster_fill_rect_500x200x150_ns=2568023
+raster_triangle_300_ns=33401673
+world_render_fill_sky_500x320x240_ns=5551843
+world_render_fill_sky_500x320x240_ns=5582710
+world_render_fill_sky_500x320x240_ns=5501268
+== 7/7 line-by-line audit ==
+AUDIT files=445 lines=299657 instructions=228513 directives=32446 labels=33045 unused_local_labels=0 disassembled_insns=547746 binary_symbols=70292
+AUDIT PASS: every source line scanned, no hard issues, binary static/no-reloc/RW-stack
+VERIFY PASS

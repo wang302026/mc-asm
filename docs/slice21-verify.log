@@ -1,0 +1,23 @@
+== 1/6 generated asm freshness ==
+OK: lang/*.mc == src/*.asm
+== 2/6 clean build ==
+OK: 5340088 bytes
+== 3/6 full selftest ==
+tests passed: 52286
+tests failed: 0
+RESULT: PASS - mc-asm slice 21
+== 4/6 static purity checks ==
+OK: no NEEDED libs, no C/C++/Rust in src/, build.sh is as+ld only, all .asm have GNU-stack
+== 5/6 determinism (two runs) ==
+OK: identical output across runs
+== 6/6 raster benchmark ==
+raster_clear_500x320x240_ns=1374189
+raster_fill_rect_500x200x150_ns=1314030
+raster_triangle_300_ns=29058038
+raster_clear_500x320x240_ns=1355982
+raster_fill_rect_500x200x150_ns=1334269
+raster_triangle_300_ns=27563348
+raster_clear_500x320x240_ns=1341290
+raster_fill_rect_500x200x150_ns=1319498
+raster_triangle_300_ns=27728736
+VERIFY PASS

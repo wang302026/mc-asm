@@ -1,0 +1,19 @@
+Slice 43 real PPM probe log (no generated imagery; all values read from REPL frameN.ppm)
+binary: build/mc-asm-slice43
+frames: 640x360 P6 PPM written by play_session_write_frame via --repl
+
+noon_clear      center(320,180)=(79, 103, 48) expected=base((79, 103, 48))*0xffffff=(79, 103, 48) match=True sky(10,10)=(120, 167, 255)
+noon_rain1      center(320,180)=(60, 78, 43) expected=base((79, 103, 48))*0xc2c2e6=(60, 78, 43) match=True sky(10,10)=(103, 114, 136)
+noon_thunder1   center(320,180)=(48, 62, 39) expected=base((79, 103, 48))*0x9a9acf=(48, 62, 39) match=True sky(10,10)=(43, 46, 51)
+midnight_clear  center(320,180)=(22, 29, 24) expected=base((79, 103, 48))*0x474781=(22, 29, 24) match=True sky(10,10)=(20, 20, 30)
+
+HUD/hotbar sample pixels (drawn after world_render restores white tint; identical across all 4 frames):
+  (260, 344): (150, 108, 74) all_equal=True
+  (300, 344): (159, 132, 77) all_equal=True
+  (320, 344): (56, 78, 22) all_equal=True
+  (350, 344): (133, 133, 133) all_equal=True
+  (380, 344): (114, 107, 105) all_equal=True
+  (410, 344): (0, 0, 0) all_equal=True
+  (240, 350): (255, 255, 255) all_equal=True
+  (260, 350): (255, 255, 255) all_equal=True
+hotbar samples all identical=True

@@ -1,0 +1,31 @@
+== 1/7 generated asm freshness ==
+OK: /home/user/Doubao/chats/38461992984745474/mc-asm/src/vanilla_textures.asm matches official 26.3 textures (grass=(145, 189, 89) foliage=(119, 171, 47))
+OK: /home/user/Doubao/chats/38461992984745474/mc-asm/src/vanilla_gui.asm matches official 26.3 GUI/font assets
+OK: lang/*.mc == src/*.asm + vanilla texture/GUI banks fresh
+== 2/7 clean build ==
+OK: 18450808 bytes
+== 3/7 full selftest ==
+tests passed: 196730
+tests failed: 0
+RESULT: PASS - mc-asm slice 37
+== 4/7 static purity checks ==
+OK: no NEEDED libs, no C/C++/Rust in src/, build.sh is as+ld only, all .asm have GNU-stack
+== 5/7 determinism (two runs) ==
+OK: identical output across runs
+== 6/7 benchmarks (raster + sky) ==
+raster_clear_500x320x240_ns=2631679
+raster_fill_rect_500x200x150_ns=1357372
+raster_triangle_300_ns=32299210
+raster_clear_500x320x240_ns=1387387
+raster_fill_rect_500x200x150_ns=1358052
+raster_triangle_300_ns=29944875
+raster_clear_500x320x240_ns=1431713
+raster_fill_rect_500x200x150_ns=1342029
+raster_triangle_300_ns=29089625
+world_render_fill_sky_500x320x240_ns=3266450
+world_render_fill_sky_500x320x240_ns=2771849
+world_render_fill_sky_500x320x240_ns=2570538
+== 7/7 line-by-line audit ==
+AUDIT files=476 lines=1435595 instructions=1059864 directives=192696 labels=176453 unused_local_labels=0 disassembled_insns=1387457 binary_symbols=212659
+AUDIT PASS: every source line scanned, no hard issues, binary static/no-reloc/RW-stack
+VERIFY PASS

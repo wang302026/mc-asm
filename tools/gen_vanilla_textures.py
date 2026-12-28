@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Generate src/vanilla_textures.asm from the local Minecraft 26.3 resource pack.
+
+This is an authoring-time generator: it extracts the 16 official 16x16 block
+textures used by the software renderer (grass top/side are pre-tinted with the
+plains grass colormap; oak leaves are tinted with the plains foliage colormap
+and keep their 84-pixel alpha cutout).  Runtime stays pure x86-64 assembly.
+
+Usage:
+  python3 tools/gen_vanilla_textures.py            # rewrite src/vanilla_textures.asm
+  python3 tools/gen_vanilla_textures.py --check    # exit 1 if output differs
+"""
+import argparse
+import os
+import sys
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_ASSETS = os.path.normpath(os.path.join(ROOT, "..", "mc-26.3-analysis", "src", "assets", "minecraft", "textures"))
+
+# Biome water_color for plains (data/minecraft/worldgen/biome/plains.json).
+WATER_COLOR = (0x3F, 0x76, 0xE4)
+
+# Texture id -> (asset path relative to textures/, tint mode)
+# tint modes: none, grass, foliage, water
+TEXTURES = [
+    ("grass_top",      "block/grass_block_top.png",  "grass"),
+    ("grass_side",     "block/grass_block_side.png", "none"),
+    ("dirt",           "block/dirt.png",             "none"),
+    ("stone",          "block/stone.png",            "none"),
+    ("bedrock",        "block/bedrock.png",          "none"),
+    ("sand",           "block/sand.png",             "none"),
+    ("water_frame0",   "block/water_still.png",      "water"),
+    ("snow",           "block/snow.png",             "none"),
+    ("oak_log_top",    "block/oak_log_top.png",      "none"),
+    ("oak_log_side",   "block/oak_log.png",          "none"),
+    ("oak_leaves",     "block/oak_leaves.png",       "foliage"),
+    ("gravel",         "block/gravel.png",           "none"),
+    ("granite",        "block/granite.png",          "none"),
+    ("andesite",       "block/andesite.png",         "none"),
+    ("diorite",        "block/diorite.png",          "none"),
+    ("clay",           "block/clay.png",             "none"),
+]
+
+
+def colormap_color(path, temp, rain):
+    """ColorMapColorUtil.get(temp, rain): x=(1-temp)*255, y=(1-rain*temp)*255."""
+    im = Image.open(path).convert("RGB")
+    x = int((1.0 - temp) * 255.0)
+    y = int((1.0 - rain * temp) * 255.0)
+    return im.getpixel((x, y))
+
+
+def load_texture(path, tint_mode, colors):
+    im = Image.open(path)
+    if im.width < 16 or im.height < 16:
+        raise ValueError(f"{path}: expected at least 16x16, got {im.size}")
+    # water_still.png is a vertical animation strip; frame 0 is the top 16 rows.
+    im = im.crop((0, 0, 16, 16)).convert("RGBA")
+    texels = []  # table order: v*16+u with v=15 = PNG top row, v=0 = PNG bottom row
+    for v in range(15, -1, -1):
+        png_y = 15 - v
+        for u in range(16):
+            r, g, b, a = im.getpixel((u, png_y))
+            if tint_mode == "grass":
+                tr, tg, tb = colors["grass"]
+                r = (r * tr + 127) // 255
+                g = (g * tg + 127) // 255
+                b = (b * tb + 127) // 255
+            elif tint_mode == "water":
+                tr, tg, tb = WATER_COLOR
+                r = (r * tr + 127) // 255
+                g = (g * tg + 127) // 255
+                b = (b * tb + 127) // 255
+            elif tint_mode == "foliage":
+                tr, tg, tb = colors["foliage"]
+                if a == 0:
+                    # Keep a non-zero leaf shadow colour for RGB-only icon paths;
+                    # alpha=0 still marks the texel as a cutout in the renderer.
+                    r, g, b = ((120 * tr + 127) // 255,
+                               (120 * tg + 127) // 255,
+                               (120 * tb + 127) // 255)
+                else:
+                    r = (r * tr + 127) // 255
+                    g = (g * tg + 127) // 255
+                    b = (b * tb + 127) // 255
+            texels.append((a << 24) | (r << 16) | (g << 8) | b)
+    return texels
+
+
+def downsample(grid, size):
+    """Box downsample RGBA grid (top-down row-major) by 2; alpha=max (keep cutout)."""
+    ns = size // 2
+    out = []
+    for r in range(ns):
+        for c in range(ns):
+            px = [grid[(2 * r + dr) * size + (2 * c + dc)] for dr in (0, 1) for dc in (0, 1)]
+            a = max((p >> 24) & 255 for p in px)
+            if a == 0:
+                out.append(0)
+                continue
+            rr = sum((p >> 16) & 255 for p in px) // 4
+            gg = sum((p >> 8) & 255 for p in px) // 4
+            bb = sum(p & 255 for p in px) // 4
+            out.append((a << 24) | (rr << 16) | (gg << 8) | bb)
+    return out
+
+
+def emit_rows(lines, grid, size):
+    # Memory layout: address index = v*size + u; v=0 bottom row ... v=size-1 top row.
+    for v in range(size):
+        row_top = size - 1 - v
+        row = grid[row_top * size:(row_top + 1) * size]
+        hexes = ", ".join(f"0x{x:08X}" for x in row)
+        lines.append(f"    .long {hexes}    # v={v}")
+
+
+def build_asm(textures_dir):
+    grass_col = colormap_color(os.path.join(textures_dir, "colormap", "grass.png"), 0.8, 0.4)
+    foliage_col = colormap_color(os.path.join(textures_dir, "colormap", "foliage.png"), 0.8, 0.4)
+    colors = {"grass": grass_col, "foliage": foliage_col}
+    all_mips = []
+    lines = []
+    lines.append(".intel_syntax noprefix")
+    lines.append("")
+    lines.append("# ---------------------------------------------------------------------------")
+    lines.append("# Slice 36 - Official Minecraft 26.3 16x16 block texture bank (generated)")
+    lines.append("#")
+    lines.append("# Generated by tools/gen_vanilla_textures.py from the local 26.3 assets.")
+    lines.append("# Do not edit by hand; rerun the generator (verify.sh checks freshness).")
+    lines.append("#")
+    lines.append(f"# Plains tint: grass={grass_col} foliage={foliage_col} water={WATER_COLOR}")
+    lines.append("# Bank layout: 16 textures x 256 texels x 4 bytes (0xAARRGGBB),")
+    lines.append("# address index = texture_id*1024 + (v*16+u)*4; v=0 bottom, v=15 top.")
+    lines.append("# ---------------------------------------------------------------------------")
+    lines.append("")
+    lines.append(".section .rodata")
+    lines.append(".align 16")
+    lines.append(".global vt_texture_bank")
+    lines.append(".type vt_texture_bank, @object")
+    lines.append("vt_texture_bank:")
+    for tid, (name, rel, tint) in enumerate(TEXTURES):
+        grid = load_texture(os.path.join(textures_dir, rel), tint, colors)
+        assert len(grid) == 256
+        mips = []
+        cur = grid
+        for _ in range(4):
+            cur = downsample(cur, int(len(cur) ** 0.5))
+            mips.append(cur)
+        all_mips.append(mips)
+        lines.append(f"    # tex {tid:2d} {name} ({rel}, tint={tint})")
+        emit_rows(lines, grid, 16)
+    lines.append(".size vt_texture_bank, . - vt_texture_bank")
+    lines.append("")
+    lines.append(".align 16")
+    lines.append(".global vt_mip_bank")
+    lines.append(".type vt_mip_bank, @object")
+    lines.append("vt_mip_bank:")
+    lines.append("# Per-texture 1024-byte mip slot: lod1 8x8@0, lod2 4x4@256,")
+    lines.append("# lod3 2x2@320, lod4 1x1@336, remaining bytes zero padding.")
+    for tid, (name, rel, tint) in enumerate(TEXTURES):
+        lines.append(f"    # tex {tid:2d} mips: {name}")
+        for mip_idx, mip in enumerate(all_mips[tid]):
+            size = 16 >> (mip_idx + 1)
+            emit_rows(lines, mip, size)
+        lines.append("    .zero 684                      # pad slot to 1024 bytes")
+    lines.append(".size vt_mip_bank, . - vt_mip_bank")
+    lines.append("")
+    lines.append(".section .rodata")
+    lines.append(".align 4")
+    lines.append("vt_lod_offsets:")
+    lines.append("    .long 0, 0, 256, 320, 336")
+    lines.append("")
+    lines.append(".section .text")
+    lines.append("# vt_texel_rgba(edi=tex_id 0..15, esi=u 0..15, edx=v 0..15) -> eax 0xAARRGGBB")
+    lines.append(".global vt_texel_rgba")
+    lines.append(".type vt_texel_rgba, @function")
+    lines.append("vt_texel_rgba:")
+    lines.append("    and     edi, 15")
+    lines.append("    and     esi, 15")
+    lines.append("    and     edx, 15")
+    lines.append("    shl     edi, 10                 # tex_id * 1024")
+    lines.append("    shl     edx, 6                  # v * 16 * 4")
+    lines.append("    shl     esi, 2                  # u * 4")
+    lines.append("    lea     rax, [rip + vt_texture_bank]")
+    lines.append("    add     rax, rdi")
+    lines.append("    add     edx, esi")
+    lines.append("    mov     eax, dword ptr [rax + rdx]")
+    lines.append("    ret")
+    lines.append(".size vt_texel_rgba, . - vt_texel_rgba")
+    lines.append("")
+    lines.append("# vt_texel_rgba_lod(edi=tex_id, esi=u, edx=v, ecx=lod 0..4) -> eax 0xAARRGGBB")
+    lines.append(".global vt_texel_rgba_lod")
+    lines.append(".type vt_texel_rgba_lod, @function")
+    lines.append("vt_texel_rgba_lod:")
+    lines.append("    test    ecx, ecx")
+    lines.append("    jle     vt_texel_rgba")
+    lines.append("    cmp     ecx, 4")
+    lines.append("    jle     .Lvtl_ok")
+    lines.append("    mov     ecx, 4")
+    lines.append(".Lvtl_ok:")
+    lines.append("    mov     r8d, ecx")
+    lines.append("    and     edi, 15")
+    lines.append("    shr     esi, cl")
+    lines.append("    shr     edx, cl")
+    lines.append("    mov     eax, 16")
+    lines.append("    shr     eax, cl                 # size = 16 >> lod")
+    lines.append("    imul    edx, eax")
+    lines.append("    add     edx, esi")
+    lines.append("    shl     edx, 2")
+    lines.append("    lea     rcx, [rip + vt_lod_offsets]")
+    lines.append("    mov     ecx, dword ptr [rcx + r8*4]")
+    lines.append("    add     edx, ecx")
+    lines.append("    shl     edi, 10")
+    lines.append("    add     edx, edi")
+    lines.append("    lea     rax, [rip + vt_mip_bank]")
+    lines.append("    mov     eax, dword ptr [rax + rdx]")
+    lines.append("    ret")
+    lines.append(".size vt_texel_rgba_lod, . - vt_texel_rgba_lod")
+    lines.append("")
+    lines.append(".section .note.GNU-stack,\"\",@progbits")
+    lines.append("")
+    return "\n".join(lines), colors
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--textures", default=os.environ.get("MC263_TEXTURES", DEFAULT_ASSETS))
+    ap.add_argument("--out", default=os.path.join(ROOT, "src", "vanilla_textures.asm"))
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    text, colors = build_asm(args.textures)
+    if args.check:
+        if not os.path.exists(args.out):
+            print(f"missing {args.out}", file=sys.stderr)
+            return 1
+        with open(args.out, "r", encoding="utf-8") as f:
+            old = f.read()
+        if old != text:
+            print(f"{args.out} is stale; rerun tools/gen_vanilla_textures.py", file=sys.stderr)
+            return 1
+        print(f"OK: {args.out} matches official 26.3 textures (grass={colors['grass']} foliage={colors['foliage']})")
+        return 0
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"wrote {args.out} ({len(text.splitlines())} lines, {len(TEXTURES)} textures)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

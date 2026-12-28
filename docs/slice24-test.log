@@ -1,0 +1,32 @@
+MC-ASM 26.3 SLICE 14 - pure x86-64 assembly (GAS Intel syntax)
+runtime .............. OK
+varint ............... OK (7 cases, encode+decode)
+varlong .............. OK (7 cases, encode+decode)
+big-endian ........... OK (u16/u32/u64)
+nbt .................. OK (64-byte compound; truncated/bad-type rejected)
+handshake frame: 10008906096c6f63616c686f737463dd01
+protocol handshake ... OK (status | protocol 777 | localhost | 25565 | next=1)
+nbt tree .............. OK (parse tree, names, lists, arrays, OOB rejection)
+mca header ............ OK (sector index, location, timestamp, chunk locate)
+blockpos/direction ..... OK (pack/unpack, offsets, 6 direction tables)
+checksums ............ OK (adler32 + crc32 vectors)
+inflate raw .......... OK (stored block, consumed=10)
+zlib ................. OK (fixed + dynamic Huffman, checksum/cap/header rejects)
+gzip ................. OK (optional fields, CRC32/ISIZE rejects)
+chunk end-to-end ..... OK (mca locate -> zlib -> NBT tree -> palette/data)
+bitstorage ........... OK (fill/get/set/unpack, 1/4/5/8/32 bits, invalid rejects)
+chunk sections ....... OK (single/4/5/8-bit palettes, CRC32 4096 entries, bad rejects)
+mth .................. OK (floor/ceil/clamp/lerp/wrap/pow2/seed/sin/cos/length, 100 checks)
+identifier .......... OK (parse/validate/equals/hash/string, 82 checks)
+vec3 + aabb .......... OK (length/dot/cross/contains/intersect/inflate, 38 checks)
+nbt write ........... OK (15705-byte chunk round-trip + error paths, 8 checks)
+snbt ................ OK (compounds/lists/arrays/numbers/escapes/errors)
+state+registry ...... OK (Property/StateDefinition/BlockRegistry)
+chunk grid .......... OK (sparse 16x384x16 sections, get/set/fill/top)
+packet 777 .......... OK (varint/string/frame/handshake/ping)
+random/random+random ......... OK (Legacy LCG, Xoroshiro128++, Stafford13, factories)
+datalayer .................... OK (nibble layer, xyz, fill, copy, raw)
+heightmap .................... OK (9-bit 256-column, prime/update, 6 types)
+tests passed: 53081
+tests failed: 0
+RESULT: PASS - mc-asm slice 24

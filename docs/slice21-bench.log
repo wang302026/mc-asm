@@ -1,0 +1,10 @@
+built: build/bench-raster
+raster_clear_500x320x240_ns=1350504
+raster_fill_rect_500x200x150_ns=1329192
+raster_triangle_300_ns=27407334
+raster_clear_500x320x240_ns=1338036
+raster_fill_rect_500x200x150_ns=1314650
+raster_triangle_300_ns=27706302
+raster_clear_500x320x240_ns=1338005
+raster_fill_rect_500x200x150_ns=1312307
+raster_triangle_300_ns=27358551

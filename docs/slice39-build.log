@@ -1,0 +1,5 @@
+built: build/mc-asm-slice39
+  A 手写/直接汇编: 313 个文件
+  B1 mcgen 规则模块: 27 个文件
+  B2 mcgen/原版资源数据表: 10 个文件
+  自测文件: 124 个文件

@@ -1,0 +1,11 @@
+mc-asm repl: type help for commands, quit to save and exit
+commands: +w -w +a -a +d -d +space -space +shift -shift +ctrl -ctrl
+          mouse DX DY | hotbar N | attack down|up | use down|up
+          mine | place[_stone|_grass|_dirt|_wood|_sand|_snow]
+          place_hotbar (use) : consume 1 item and place selected block
+          inventory : toggle 27-slot backpack screen (mined drops)
+          time TICKS : absolute dayTime (0=06:00, 6000=noon, 12000=18:00, 18000=midnight; +24000/day)
+          weather clear|rain|thunder : 24000 ticks; rain/thunder levels ramp 0.01/tick
+          step N | save | stats | help | quit
+> frame=1 quads=69074 ticks=1
+> repl: saved regions=4
