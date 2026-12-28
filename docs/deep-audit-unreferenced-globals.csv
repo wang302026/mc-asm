@@ -239,7 +239,6 @@ play_session_input,src/play_host.asm,orphan
 play_session_weather_tick,src/play_host.asm,same_file_only
 player_add_exhaustion,src/player.asm,orphan
 player_add_food,src/player.asm,same_file_only
-player_get_game_mode,src/player.asm,orphan
 player_get_held_stack,src/player.asm,orphan
 player_get_saturation,src/player.asm,orphan
 player_set_health,src/player.asm,orphan

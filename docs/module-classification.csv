@@ -64,14 +64,14 @@ mat4,A_HANDWRITTEN,手写/直接汇编,src/mat4.asm,,709,21287
 camera,A_HANDWRITTEN,手写/直接汇编,src/camera.asm,,536,16435
 rasterizer,A_HANDWRITTEN,手写/直接汇编,src/rasterizer.asm,,1030,29996
 ppm,A_HANDWRITTEN,手写/直接汇编,src/ppm.asm,,231,5552
-world_render,A_HANDWRITTEN,手写/直接汇编,src/world_render.asm,,1536,48174
+world_render,A_HANDWRITTEN,手写/直接汇编,src/world_render.asm,,1623,51525
 input_state,A_HANDWRITTEN,手写/直接汇编,src/input_state.asm,,324,7886
 font,A_HANDWRITTEN,手写/直接汇编,src/font.asm,,327,8886
 hud,A_HANDWRITTEN,手写/直接汇编,src/hud.asm,,461,12821
 daynight,A_HANDWRITTEN,手写/直接汇编,src/daynight.asm,,288,8258
 block_break,A_HANDWRITTEN,手写/直接汇编,src/block_break.asm,,319,9149
 inventory_grid,A_HANDWRITTEN,手写/直接汇编,src/inventory_grid.asm,,651,16844
-client_frame,A_HANDWRITTEN,手写/直接汇编,src/client_frame.asm,,1433,40110
+client_frame,A_HANDWRITTEN,手写/直接汇编,src/client_frame.asm,,1532,43340
 hotbar,A_HANDWRITTEN,手写/直接汇编,src/hotbar.asm,,324,8226
 block_place,A_HANDWRITTEN,手写/直接汇编,src/block_place.asm,,285,7706
 debug_overlay,A_HANDWRITTEN,手写/直接汇编,src/debug_overlay.asm,,295,7590
@@ -306,7 +306,7 @@ hive_honey,A_HANDWRITTEN,手写/直接汇编,src/hive_honey.asm,,220,5185
 bulk_states,A_HANDWRITTEN,手写/直接汇编,src/bulk_states.asm,,1101,44394
 player_physics,A_HANDWRITTEN,手写/直接汇编,src/player_physics.asm,,106,2981
 input_script,A_HANDWRITTEN,手写/直接汇编,src/input_script.asm,,406,9689
-play_host,A_HANDWRITTEN,手写/直接汇编,src/play_host.asm,,1835,51418
+play_host,A_HANDWRITTEN,手写/直接汇编,src/play_host.asm,,1917,53749
 game_main,A_HANDWRITTEN,手写/直接汇编,src/game_main.asm,,669,18323
 block_edit,B1_MCGEN_RULES,mcgen生成-规则模块,src/block_edit.asm,lang/block_edit.mc,328,6966
 combat,B1_MCGEN_RULES,mcgen生成-规则模块,src/combat.asm,lang/combat.mc,345,7388
@@ -354,4 +354,4 @@ sky_stars,A_HANDWRITTEN,手写/直接汇编-官方STARS星点quad光栅化,src/s
 sky_weather,A_HANDWRITTEN,手写/直接汇编-官方WeatherAttributes天气层,src/sky_weather.asm,,435,15222
 sky_environment,A_HANDWRITTEN,手写/直接汇编-官方26.3环境属性/全天空lightmap,src/sky_environment.asm,,786,27481
 cloud3d,A_HANDWRITTEN,手写/直接汇编-官方26.3 CloudRenderer 3D/FAST云,src/cloud3d.asm,,1500,45864
-fog,A_HANDWRITTEN,手写/直接汇编-官方26.3 FogRenderer/环境雾/像素雾混合,src/fog.asm,,1177,39350
+fog,A_HANDWRITTEN,手写/直接汇编-官方26.3 FogRenderer/环境雾/像素雾混合/逐帧雨雾状态与boss clamp,src/fog.asm,,1371,46300

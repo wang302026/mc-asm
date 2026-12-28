@@ -15,13 +15,20 @@
 #                    bit3 weather doubles present at +64/+72,
 #                    bit4 FANCY 3D extruded cloud pass after terrain,
 #                    bit5 FAST flat CloudRenderer mesh,
-#                    bit6 official 26.3 fog pass over depth<1 geometry)
+#                    bit6 official 26.3 fog pass over depth<1 geometry,
+#                    bit7 Slice 46 extended fog fields at +84..+111 are valid)
 #   +40 qword quadsDrawn (written)
 #   +48 qword trianglesDrawn (written)
 #   +56 qword dayTime (flags bit2)
 #   +64 double rainLevelRaw (flags bit3, Slice 42)
 #   +72 double thunderLevelRaw (flags bit3, Slice 42)
 #   +80 dword cloudRangeChunks 2..128 (flags bit4, Slice 44; client default 32)
+#   --- Slice 46 extensions, read only when flags bit7 (0x80) is set ---
+#   +84 dword fogFluid (0 auto-detect from camera block, 1 water, 2 lava, 3 powder)
+#   +88 dword fogFlags (FogParameters flags bit0..5)
+#   +92 dword fogBossOverlay (nonzero => FogParameters flag bit6 world fog clamp)
+#   +96 double fogDeltaTicks (<0/0 => 1.0 tick)
+#   +104 qword reserved
 #
 # API:
 #   world_render_frame(rdi=world, rsi=blockTable, rdx=camera, rcx=target)
@@ -57,6 +64,11 @@
 .equ WR_T_RAIN, 64    # Slice 42: raw rainLevel for sky_render_frame_wx (flags bit3)
 .equ WR_T_THUNDER, 72 # Slice 42: raw thunderLevel
 .equ WR_T_CLOUDRANGE, 80 # Slice 44: CloudRenderer range chunks 2..128 (bit4; default 32)
+.equ WR_T_FOGFLUID, 84   # Slice 46 extended fog (valid with bit7): 0 auto,1 water,2 lava,3 powder
+.equ WR_T_FOGFLAGS, 88   # FogParameters flags bit0..5
+.equ WR_T_FOGBOSS, 92    # nonzero => FogParameters flag bit6
+.equ WR_T_FOGDELTA, 96   # double deltaTicks (<=0 => 1.0)
+.equ WR_T_FLAG_FOG_EXT, 128
 
 .equ CAM_X, 0
 .equ CAM_Z, 16
@@ -115,6 +127,7 @@ wr_one:  .double 1.0
 wr_half: .double 0.5
 wr_eps:  .double 0.0000000001
 wr_16:   .double 16.0
+wr_one_d: .double 1.0
 wr_tan35: .double 0.7002075382097097
 wr_half_w: .double 0.5
 wr_cloud_h: .double 36.0
@@ -166,6 +179,10 @@ wr_fog_params:
 .align 16
 wr_fog_data:
     .skip 80
+.align 16
+.global wr_fog_state
+wr_fog_state:
+    .skip 16
 
 .section .text
 
@@ -1093,6 +1110,62 @@ world_render_frame:
     mov     dword ptr [rsi + 84], -64
     mov     rax, 0x4040000000000000       # 32.0 voidDarknessOnsetRange
     mov     qword ptr [rsi + 40], rax
+    # Slice 46: stateful per-frame rain easing is always active
+    lea     rax, [rip + wr_fog_state]
+    mov     qword ptr [rsi + 96], rax
+    movsd   xmm0, qword ptr [rip + wr_one_d]
+    movsd   qword ptr [rsi + 104], xmm0
+    test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT
+    jz      .Lwrf_fog_ext_done
+    # extended fog fields (flags bit7): fluid/flags/boss/delta
+    mov     eax, dword ptr [r15 + WR_T_FOGFLAGS]
+    and     eax, 63
+    mov     dword ptr [rsi + 72], eax
+    cmp     dword ptr [r15 + WR_T_FOGBOSS], 0
+    je      .Lwrf_fog_noboss
+    or      dword ptr [rsi + 72], 64
+.Lwrf_fog_noboss:
+    movsd   xmm0, qword ptr [r15 + WR_T_FOGDELTA]
+    xorpd   xmm1, xmm1
+    ucomisd xmm0, xmm1
+    jbe     .Lwrf_fog_delta_ok
+    movsd   qword ptr [rsi + 104], xmm0
+.Lwrf_fog_delta_ok:
+    mov     eax, dword ptr [r15 + WR_T_FOGFLUID]
+    and     eax, 3
+    jnz     .Lwrf_fog_fluid_set
+    # auto-detect fluid at camera eye block (builtin state low byte 3=water, 8=lava)
+    movsd   xmm0, qword ptr [r14 + CAM_X]
+    call    mth_floor_d
+    mov     dword ptr [rsp + WR_STATE], eax
+    movsd   xmm0, qword ptr [r14 + 8]
+    call    mth_floor_d
+    mov     dword ptr [rsp + WR_FACE], eax
+    movsd   xmm0, qword ptr [r14 + CAM_Z]
+    call    mth_floor_d
+    mov     dword ptr [rsp + WR_COLOR], eax
+    mov     rdi, r12
+    mov     esi, dword ptr [rsp + WR_STATE]
+    mov     edx, dword ptr [rsp + WR_FACE]
+    mov     ecx, dword ptr [rsp + WR_COLOR]
+    call    world_get_block
+    and     eax, 255
+    xor     ecx, ecx
+    cmp     eax, 3
+    jne     .Lwrf_fog_chk_lava
+    mov     ecx, 1
+    jmp     .Lwrf_fog_auto_done
+.Lwrf_fog_chk_lava:
+    cmp     eax, 8
+    jne     .Lwrf_fog_auto_done
+    mov     ecx, 2
+.Lwrf_fog_auto_done:
+    lea     rsi, [rip + wr_fog_params]
+    mov     dword ptr [rsi + 68], ecx
+    jmp     .Lwrf_fog_ext_done
+.Lwrf_fog_fluid_set:
+    mov     dword ptr [rsi + 68], eax
+.Lwrf_fog_ext_done:
     mov     rdi, r14
     lea     rdx, [rip + wr_fog_data]
     call    fog_setup
@@ -1142,6 +1215,20 @@ world_render_frame:
 .Lwrf_bad:
     mov     rax, -1
     ret
+
+# ---------------------------------------------------------------------------
+# world_render_reset_fog_state() -> eax 1
+# Slice 46: clears the persistent per-level rain fog multiplier (FogState).
+# ---------------------------------------------------------------------------
+.global world_render_reset_fog_state
+.type world_render_reset_fog_state, @function
+world_render_reset_fog_state:
+    lea     rax, [rip + wr_fog_state]
+    mov     qword ptr [rax + 0], 0
+    mov     qword ptr [rax + 8], 0
+    mov     eax, 1
+    ret
+.size world_render_reset_fog_state, . - world_render_reset_fog_state
 
 # ---------------------------------------------------------------------------
 # world_render_sky_clouds(cam, fb, w, h) -> eax 1/0

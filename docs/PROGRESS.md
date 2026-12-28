@@ -1,4 +1,18 @@
-# MC-ASM 进度报告（截至 2026-12-28 Slice 45）
+# MC-ASM 进度报告（截至 2026-12-28 Slice 46）
+
+## Slice 46：雾管线状态化 + 自动流体检测 + Boss clamp + fog_apply 优化（最新）
+
+- **生产净增 +462 行（生产 356 模块 / 180,089 行 / 6,030,231 字节；A 319/129,911/72.14%/3,365,110；B1 27/25,305/14.05%/556,997；B2 10/24,873/13.81%/2,108,124）**：
+  - `src/fog.asm`（1,177→1,371 行 / 46,300 B）：新增 `FogState`（16 B）+ `fog_state_init` / `fog_state_get_rain` / `fog_rain_update`，官方 `updateRainFogState` 逐帧缓动；`FogParameters +96 state` / `+104 deltaTicks`、`flags bit6` Boss overlay clamp（envStart<=10、envEnd<=96、skyEnd=cloudEnd=envEnd）；`fog_apply` 内联 `fog_total`/`fog_apply_color`、外提雾色 ×255/alpha、预计算距离倒数、复用 ox²+oz²。
+  - `src/world_render.asm`（1,536→1,623 行 / 51,525 B）：RenderTarget flags bit7 扩展字段（+84 fogFluid、+88 fogFlags、+92 fogBossOverlay、+96 fogDeltaTicks）；雾 pass 接入 `wr_fog_state`；相机眼睛方块自动 Water(3)/Lava(8) 检测；新增 `world_render_reset_fog_state`；旧 flags 0x0d/0x4d/0x5d/0x7d 保持兼容。
+  - `src/client_frame.asm`（1,433→1,532 行 / 43,340 B）：`+696 fogFlags`、`+700 fogFluid`；`client_set/get_fog_flags`、`client_set/get_fog_fluid`；spectator 游戏模式自动置 bit0；`client_init` 重置雾状态。
+  - `src/play_host.asm`（1,835→1,917 行 / 53,749 B）：REPL `fog fluid auto|water|lava|powder`、`fog boss on|off`。
+  - `src/selftest46b.asm`（新增自测，98 项断言）：FogState/缓动 6 组公式、状态化 `fog_setup`、Boss clamp、客户端 API 边界、64×48 真实平台场景 client vs direct flags 0xCD 逐字节对拍（blindness 标志传递、spectator+lava、water/lava/powder、自动水检测、boss）、雨天两帧状态化/reset/对拍、delta=0.5、REPL 命令。新增 `tools/bench_fog.asm` + `tools/build_bench_fog.sh`。
+- **基准**：同 harness 320×240×100，旧 `fog.asm` 中位 174,360,690 ns，新 `fog.asm` 中位 155,835,769 ns（快 **10.6%**）。
+- **真实运行**：`--repl` 输出 640×360 PPM（atmos/water/lava/powder/boss/rain-smoothed/play），PNG 为最近邻放大与 2×2 拼接，无生图；相对 atmos 像素差 Water 129,101(max223)、Lava 129,101(255)、Powder 129,101(192)、Boss 118,054(68)、Rain 223,874(49)；`artifacts/slice46/`。
+- **核验**：`verify.sh` 7/7 PASS（`docs/slice46-verify.log`）；全量自测 **264,235 通过 / 0 失败**；`audit_asm.py` 495 文件 / 1,454,776 行 / 1,071,054 指令 / 0 未引用局部标签 / 1,401,574 disassembled / 213,990 symbols；`deep_audit.py` 17,226 FUNC / 1,382,451 reachable / 0 issues / 0 warnings / 0 source_unreachable / 131 selftest mains / missing=[]。
+- **规模**：自测 131 文件 / 1,273,645 行 / 29,890,954 字节；`src/` 493 条目；二进制 `build/mc-asm-slice46` 18,713,368 字节，SHA-256 `633ade1de5874b706956edab00ea62735b5d61ea4abf86246f01b768b91ba96d`。
+- 详细报告：`docs/SLICE46-REPORT.md`。**边界**：仍非完整原版；自动流体仅内置 Water/Lava；Powder 需覆盖；无 blindness duration/darkness blend/nightVision scale 客户端字段；天光固定 15、minY=-64、voidRange=32；float32 vs double 个别雨/雷像素可能 1 LSB；fog_apply 倒数乘法/平方复用可能末位舍入差（精确像素测试全过）；Boss overlay 未接 Boss 血条 UI；panoramic/斜投影/半透明/实体/粒子/HUD 雾未处理；无窗口/GPU/实体 AI/音效/完整协议/世界生成/完整生存。
 
 ## Slice 45：官方 26.3 FogRenderer 完整雾管线（最新）
 

@@ -31,6 +31,8 @@
 #   +680 double thunderLevel
 #   +688 dword cloudRange (2..128, default 32)
 #   +692 dword fog enabled (Slice 45: 0 OFF, 1 ON default)
+#   +696 dword fogFlags (Slice 46: bits0..5 FogParameters flags, bit6 boss overlay)
+#   +700 dword fogFluid (Slice 46: 0 auto-detect, 1 water, 2 lava, 3 powder)
 #   +704 end
 #
 # API:
@@ -44,6 +46,8 @@
 #   client_resize(rdi=client, esi=w, edx=h) -> eax 1/0
 #   client_render(rdi=client) -> eax quads drawn / -1
 #   client_frame_step(rdi=client, rsi=inputState) -> eax quads drawn / -1
+#   client_set_fog_flags(rdi=client, esi=0..127) -> eax 1/0 (Slice 46)
+#   client_get_fog_flags / client_set_fog_fluid / client_get_fog_fluid
 #   client_camera_ptr(rdi=client) -> rax Camera* or 0
 #   client_frame_count / client_last_quads / client_last_triangles(rdi)
 #       -> rax
@@ -72,6 +76,8 @@
 .equ CL_THUNDER, 680
 .equ CL_CLOUDRANGE, 688
 .equ CL_FOG, 692
+.equ CL_FOGFLAGS, 696
+.equ CL_FOGFLUID, 700
 .equ CL_SIZE, 704
 
 .equ RT_FB, 0
@@ -88,7 +94,11 @@
 .equ RT_RAIN, 64       # Slice 42: double raw rainLevel (flags bit3)
 .equ RT_THUNDER, 72    # Slice 42: double raw thunderLevel
 .equ RT_CLOUDRANGE, 80 # Slice 44: FANCY cloud range chunks
-.equ RT_SIZE, 84
+.equ RT_FOGFLUID, 84   # Slice 46 extended fog (valid with RT flag bit7)
+.equ RT_FOGFLAGS, 88
+.equ RT_FOGBOSS, 92
+.equ RT_FOGDELTA, 96
+.equ RT_SIZE, 112
 
 .equ CAM_FOV, 40
 .equ CAM_NEAR, 56
@@ -189,6 +199,8 @@ client_init:
     call    client_sync_camera
     test    eax, eax
     jz      .Lcfi_bad
+    # Slice 46: each new client/session starts with zero rainFogMultiplier
+    call    world_render_reset_fog_state
     mov     eax, 1
     jmp     .Lcfi_done
 .Lcfi_bad:
@@ -529,6 +541,67 @@ client_get_fog:
 .size client_get_fog, . - client_get_fog
 
 # ---------------------------------------------------------------------------
+# Slice 46 - fog effect flag / fluid override controls
+# ---------------------------------------------------------------------------
+.global client_set_fog_flags
+.type client_set_fog_flags, @function
+client_set_fog_flags:
+    test    rdi, rdi
+    jz      .Lcffg_bad
+    cmp     esi, 127
+    ja      .Lcffg_bad
+    test    esi, esi
+    js      .Lcffg_bad
+    mov     dword ptr [rdi + CL_FOGFLAGS], esi
+    mov     eax, 1
+    ret
+.Lcffg_bad:
+    xor     eax, eax
+    ret
+.size client_set_fog_flags, . - client_set_fog_flags
+
+.global client_get_fog_flags
+.type client_get_fog_flags, @function
+client_get_fog_flags:
+    test    rdi, rdi
+    jz      .Lcffgg_null
+    mov     eax, dword ptr [rdi + CL_FOGFLAGS]
+    ret
+.Lcffgg_null:
+    mov     eax, -1
+    ret
+.size client_get_fog_flags, . - client_get_fog_flags
+
+.global client_set_fog_fluid
+.type client_set_fog_fluid, @function
+client_set_fog_fluid:
+    test    rdi, rdi
+    jz      .Lcfff_bad
+    cmp     esi, 3
+    ja      .Lcfff_bad
+    test    esi, esi
+    js      .Lcfff_bad
+    mov     dword ptr [rdi + CL_FOGFLUID], esi
+    mov     eax, 1
+    ret
+.Lcfff_bad:
+    xor     eax, eax
+    ret
+.size client_set_fog_fluid, . - client_set_fog_fluid
+
+.global client_get_fog_fluid
+.type client_get_fog_fluid, @function
+client_get_fog_fluid:
+    test    rdi, rdi
+    jz      .Lcfffg_null
+    mov     eax, dword ptr [rdi + CL_FOGFLUID]
+    ret
+.Lcfffg_null:
+    mov     eax, -1
+    ret
+.size client_get_fog_fluid, . - client_get_fog_fluid
+
+# ---------------------------------------------------------------------------
 .global client_set_radius
 .type client_set_radius, @function
 client_set_radius:
@@ -594,7 +667,7 @@ client_render:
     test    rdi, rdi
     jz      .Lcfr_bad_direct
     push    rbx
-    sub     rsp, 96                     # entry 8 - 8 - 96 = 0 mod16; RT + temps
+    sub     rsp, 128                    # entry 8 - 8 - 128 = 0 mod16; RT(112)+temps
     mov     rbx, rdi
     cmp     qword ptr [rbx + CL_WORLD], 0
     je      .Lcfr_bad
@@ -627,10 +700,16 @@ client_render:
     mov     dword ptr [rsp + RT_SKYBOT], eax
     mov     eax, dword ptr [rbx + CL_CLOUDRANGE]
     mov     dword ptr [rsp + RT_CLOUDRANGE], eax
+    # Slice 46: zero extended fog fields and default deltaTicks=1.0
+    mov     qword ptr [rsp + RT_FOGFLUID], 0    # fluid + flags dwords
+    mov     dword ptr [rsp + RT_FOGBOSS], 0
+    movsd   xmm0, qword ptr [rip + cf_one]
+    movsd   qword ptr [rsp + RT_FOGDELTA], xmm0
     mov     eax, 5                              # bit0 gradient + bit2 official sky
     cmp     dword ptr [rbx + CL_FOG], 0
     je      .Lcfr_no_fogbit
     or      eax, 64                             # Slice 45: bit6 official fog pass
+    or      eax, 128                            # Slice 46: bit7 extended fog fields valid
 .Lcfr_no_fogbit:
     mov     ecx, dword ptr [rbx + CL_CLOUDS]
     test    ecx, ecx
@@ -641,6 +720,26 @@ client_render:
     or      eax, 32                             # bit5 FAST: flat mesh, cull off
 .Lcfr_flags_ok:
     mov     dword ptr [rsp + RT_FLAGS], eax
+    # Slice 46: propagate fog fluid override and effect flags; spectator game
+    # mode automatically adds FogParameters flag bit0.
+    mov     eax, dword ptr [rbx + CL_FOGFLUID]
+    mov     dword ptr [rsp + RT_FOGFLUID], eax
+    mov     eax, dword ptr [rbx + CL_FOGFLAGS]
+    and     eax, 127
+    test    eax, 64
+    jz      .Lcfr_no_boss
+    mov     dword ptr [rsp + RT_FOGBOSS], 1
+.Lcfr_no_boss:
+    and     eax, 63
+    mov     dword ptr [rsp + RT_FOGFLAGS], eax
+    mov     rdi, qword ptr [rbx + CL_PLAYER]
+    test    rdi, rdi
+    jz      .Lcfr_no_spec
+    call    player_get_game_mode
+    cmp     eax, 3
+    jne     .Lcfr_no_spec
+    or      dword ptr [rsp + RT_FOGFLAGS], 1
+.Lcfr_no_spec:
     mov     qword ptr [rsp + RT_QUADS], 0
     mov     qword ptr [rsp + RT_TRIS], 0
     mov     rax, qword ptr [rbx + CL_DAYTIME]
@@ -668,27 +767,27 @@ client_render:
     lea     rdx, [rbx + CL_CAM]
     mov     rcx, rsp
     call    world_render_frame
-    mov     dword ptr [rsp + 84], eax
+    mov     dword ptr [rsp + 112], eax
     mov     edi, 1
     call    sky_set_flat_cloud
-    mov     eax, dword ptr [rsp + 84]
+    mov     eax, dword ptr [rsp + 112]
     test    eax, eax
     js      .Lcfr_bad
     mov     rdx, qword ptr [rsp + RT_QUADS]
     mov     qword ptr [rbx + CL_QUADS], rdx
     mov     rdx, qword ptr [rsp + RT_TRIS]
     mov     qword ptr [rbx + CL_TRIS], rdx
-    mov     dword ptr [rsp + 72], eax   # preserve quads return across HUD
+    mov     dword ptr [rsp + 116], eax  # preserve quads return across HUD
     cmp     dword ptr [rbx + CL_HUD], 0
     je      .Lcfr_done
     mov     rdi, rbx
     call    .Lcfr_draw_hud
-    mov     eax, dword ptr [rsp + 72]
+    mov     eax, dword ptr [rsp + 116]
     jmp     .Lcfr_done
 .Lcfr_bad:
     mov     rax, -1
 .Lcfr_done:
-    add     rsp, 96
+    add     rsp, 128
     pop     rbx
     ret
 .Lcfr_bad_direct:

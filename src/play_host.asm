@@ -182,6 +182,12 @@ s_cmd_clouds_fast:  .asciz "clouds fast"
 s_cmd_clouds_fancy: .asciz "clouds fancy"
 s_cmd_fog_on:       .asciz "fog on"
 s_cmd_fog_off:      .asciz "fog off"
+s_cmd_fog_fluid_auto:   .asciz "fog fluid auto"
+s_cmd_fog_fluid_water:  .asciz "fog fluid water"
+s_cmd_fog_fluid_lava:   .asciz "fog fluid lava"
+s_cmd_fog_fluid_powder: .asciz "fog fluid powder"
+s_cmd_fog_boss_on:      .asciz "fog boss on"
+s_cmd_fog_boss_off:     .asciz "fog boss off"
 ph_hotbar_states:
     .long 6, 310, 311, 300, 301, 4, 314, 313, 318
 
@@ -1412,6 +1418,36 @@ play_session_apply_line:
     test    eax, eax
     jz      .Lpsa_fog_off
     mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_fluid_auto]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_fluid_auto
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_fluid_water]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_fluid_water
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_fluid_lava]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_fluid_lava
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_fluid_powder]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_fluid_powder
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_boss_on]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_boss_on
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_boss_off]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_boss_off
+    mov     rdi, r12
     call    ph_parse_cloudrange_cmd
     test    edx, edx
     jnz     .Lpsa_cloudrange
@@ -1527,6 +1563,52 @@ play_session_apply_line:
     test    rdi, rdi
     jz      .Lpsa_bad_inner
     call    client_set_fog
+    test    eax, eax
+    jz      .Lpsa_bad_inner
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_fog_fluid_auto:
+    xor     esi, esi
+    jmp     .Lpsa_fog_fluid
+.Lpsa_fog_fluid_water:
+    mov     esi, 1
+    jmp     .Lpsa_fog_fluid
+.Lpsa_fog_fluid_lava:
+    mov     esi, 2
+    jmp     .Lpsa_fog_fluid
+.Lpsa_fog_fluid_powder:
+    mov     esi, 3
+.Lpsa_fog_fluid:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_fog_fluid
+    test    eax, eax
+    jz      .Lpsa_bad_inner
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_fog_boss_on:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_get_fog_flags
+    test    eax, eax
+    js      .Lpsa_bad_inner
+    or      eax, 64
+    mov     esi, eax
+    jmp     .Lpsa_fog_flags_set
+.Lpsa_fog_boss_off:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_get_fog_flags
+    test    eax, eax
+    js      .Lpsa_bad_inner
+    and     eax, 0xffffffbf
+    mov     esi, eax
+.Lpsa_fog_flags_set:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    call    client_set_fog_flags
     test    eax, eax
     jz      .Lpsa_bad_inner
     mov     eax, 1

@@ -28,13 +28,15 @@
 #   +68  dword fluidType                 (0 atmospheric,1 water,2 lava,3 powder)
 #   +72  dword flags                     bit0 spectator, bit1 fireResistance,
 #                                        bit2 blindness, bit3 darkness,
-#                                        bit4 nightVision, bit5 noPrecipitation
+#                                        bit4 nightVision, bit5 noPrecipitation,
+#                                        bit6 boss overlay world fog clamp (Slice 46)
 #   +76  dword skyLightLevel             (0..15, default 15)
 #   +80  dword cloudRangeChunks          (0 => 32, else 1..512)
 #   +84  dword minY                      (-64 overworld)
 #   +88  double nightVisionScale         (GameRenderer.nightVisionScale 0..1)
-#   +96  qword reserved0
-#   +104 qword reserved1
+#   +96  qword state pointer (0 = stateless steady-state rain multiplier;
+#                                     else FogState* for official per-frame smoothing)
+#   +104 double deltaTicks (Slice 46: frame delta ticks for state update; <0 treated 0)
 #
 # FogData (80 bytes):
 #   +0   double colorR (0..1)  +8 G  +16 B  +24 A (always 1.0)
@@ -51,6 +53,10 @@
 #             xmm4=rStart, xmm5=rEnd) -> xmm0 max(spherical linear, cylindrical linear)
 #   fog_atmospheric_color(rdi=cam, rsi=FogParameters*, rdx=out3 doubles) -> eax 1/0
 #   fog_setup(rdi=cam, rsi=FogParameters*, rdx=FogData*) -> eax 1/0
+#   fog_state_init(rdi=FogState*) -> eax 1/0
+#   fog_state_get_rain(rdi=FogState*) -> xmm0 rainFogMultiplier
+#   fog_rain_update(rdi=FogState*, xmm0=target, xmm1=deltaTicks) -> xmm0 new
+#       state.rain += (clamp(target,0,1) - state.rain) * max(deltaTicks,0) * 0.2
 #   fog_pack_rgb(rdi=FogData*) -> eax 0x00RRGGBB (round to nearest)
 #   fog_apply_color(edi=srcRGB, rsi=FogData*, xmm0=fogValue) -> eax 0x00RRGGBB
 #   fog_apply(rdi=cam, rsi=fb, rdx=zbuf, ecx=w, r8d=h, r9=FogData*)
@@ -67,8 +73,9 @@
 # depth >= 1.0 (sky / cleared) are left untouched.
 #
 # NOTE: official arithmetic is float; this implementation uses double
-# precision with float32 sky/weather attribute helpers.  Rain fog smoothing
-# (updateRainFogState over ticks) uses the steady-state target multiplier.
+# precision with float32 sky/weather attribute helpers.  Slice 46 adds the
+# official per-frame rainFogMultiplier easing (FogState) and boss overlay
+# clamp; if FP_STATE is null the legacy Slice 45 steady-state target is kept.
 # ---------------------------------------------------------------------------
 
 .equ FP_TIME, 0
@@ -86,7 +93,20 @@
 .equ FP_CLOUD_CHUNKS, 80
 .equ FP_MINY, 84
 .equ FP_NV_SCALE, 88
+.equ FP_STATE, 96      # Slice 46: optional FogState* (0 = stateless)
+.equ FP_DELTA, 104     # Slice 46: double deltaTicks for state easing
 .equ FP_SIZE, 112
+
+.equ FS_RAIN_MULT, 0   # Slice 46 FogState: double rainFogMultiplier
+.equ FS_SIZE, 16
+
+.equ FPF_SPECTATOR, 1
+.equ FPF_FIRERES, 2
+.equ FPF_BLINDNESS, 4
+.equ FPF_DARKNESS, 8
+.equ FPF_NIGHTVISION, 16
+.equ FPF_NOPRECIP, 32
+.equ FPF_BOSS_FOG, 64
 
 .equ FOG_R, 0
 .equ FOG_G, 8
@@ -134,6 +154,7 @@ fog_075:         .double 0.75
 fog_08:          .double 0.8
 fog_06:          .double 0.6
 fog_07:          .double 0.7
+fog_02:          .double 0.2
 fog_10:          .double 10.0
 fog_15:          .double 15.0
 fog_1024:        .double 1024.0
@@ -161,6 +182,57 @@ fog_powder_b:    .double 0.8
 fog_hatch_mul_r: .double 0.7
 
 .section .text
+
+# ---------------------------------------------------------------------------
+# Slice 46 - official AtmosphericFogEnvironment.rainFogMultiplier state
+# FogState is 16 bytes; only +0 double rainFogMultiplier is used.
+# ---------------------------------------------------------------------------
+.global fog_state_init
+.type fog_state_init, @function
+fog_state_init:
+    test    rdi, rdi
+    jz      .Lfsi_bad
+    mov     qword ptr [rdi + 0], 0
+    mov     qword ptr [rdi + 8], 0
+    mov     eax, 1
+    ret
+.Lfsi_bad:
+    xor     eax, eax
+    ret
+.size fog_state_init, . - fog_state_init
+
+.global fog_state_get_rain
+.type fog_state_get_rain, @function
+fog_state_get_rain:
+    xorpd   xmm0, xmm0
+    test    rdi, rdi
+    jz      .Lfsg_ret
+    movsd   xmm0, qword ptr [rdi + FS_RAIN_MULT]
+.Lfsg_ret:
+    ret
+.size fog_state_get_rain, . - fog_state_get_rain
+
+# fog_rain_update(rdi=state, xmm0=target, xmm1=deltaTicks) -> xmm0 new
+# official: rain += (target - rain) * deltaTicks * 0.2
+.global fog_rain_update
+.type fog_rain_update, @function
+fog_rain_update:
+    test    rdi, rdi
+    jz      .Lfru_zero
+    maxsd   xmm0, qword ptr [rip + fog_zero]
+    minsd   xmm0, qword ptr [rip + fog_one]
+    maxsd   xmm1, qword ptr [rip + fog_zero]
+    movsd   xmm2, qword ptr [rdi + FS_RAIN_MULT]
+    subsd   xmm0, xmm2                  # target - rain
+    mulsd   xmm0, xmm1                  # * deltaTicks
+    mulsd   xmm0, qword ptr [rip + fog_02] # * 0.2
+    addsd   xmm0, xmm2
+    movsd   qword ptr [rdi + FS_RAIN_MULT], xmm0
+    ret
+.Lfru_zero:
+    xorpd   xmm0, xmm0
+    ret
+.size fog_rain_update, . - fog_rain_update
 
 # ---------------------------------------------------------------------------
 # fog_linear(xmm0=dist, xmm1=start, xmm2=end) -> xmm0
@@ -521,6 +593,13 @@ fog_setup:
     jz      .Lfs_atm_precip
     mulsd   xmm0, qword ptr [rip + fog_half]
 .Lfs_atm_precip:
+    # Slice 46: if FP_STATE != 0 use official per-frame eased multiplier
+    mov     rdi, qword ptr [r12 + FP_STATE]
+    test    rdi, rdi
+    jz      .Lfs_atm_mult
+    movsd   xmm1, qword ptr [r12 + FP_DELTA]
+    call    fog_rain_update
+.Lfs_atm_mult:
     # envStart = 0 + -160*mult
     movsd   xmm1, qword ptr [rip + fog_neg160]
     mulsd   xmm1, xmm0
@@ -545,6 +624,17 @@ fog_setup:
     cvtsi2sd xmm0, edx
     mulsd   xmm0, qword ptr [rip + fog_16]
     minsd   xmm0, qword ptr [rip + fog_2048]
+    movsd   qword ptr [rsp + 88], xmm0
+    # Slice 46: boss overlay world fog clamp (AtmosphericFogEnvironment)
+    test    dword ptr [rsp + 96], FPF_BOSS_FOG
+    jz      .Lfs_after_env
+    movsd   xmm0, qword ptr [rsp + 48]
+    minsd   xmm0, qword ptr [rip + fog_10]
+    movsd   qword ptr [rsp + 48], xmm0
+    movsd   xmm0, qword ptr [rsp + 56]
+    minsd   xmm0, qword ptr [rip + fog_96]
+    movsd   qword ptr [rsp + 56], xmm0
+    movsd   qword ptr [rsp + 80], xmm0
     movsd   qword ptr [rsp + 88], xmm0
     jmp     .Lfs_after_env
 
@@ -975,7 +1065,7 @@ fog_apply:
     push    r13
     push    r14
     push    r15
-    sub     rsp, 200
+    sub     rsp, 264
     mov     r12, rdi                    # cam
     mov     r13, r9                     # fog
     mov     rbx, rsi                    # fb row ptr
@@ -989,6 +1079,7 @@ fog_apply:
     #  +128 x dword, +132 y dword, +136 count dword, +140 depth dword
     #  +144 ox, +152 oy, +160 oz, +168 spherical, +176 cylindrical
     #  +184 ndc_dy, +192 ndc_x0
+    #  +200 fogR*255, +208 fogG*255, +216 fogB*255, +224 fogA (Slice 46)
     movsd   xmm0, qword ptr [r12 + CAM_PROJ + 0]
     movsd   xmm1, qword ptr [rip + fog_one]
     divsd   xmm1, xmm0
@@ -1020,6 +1111,40 @@ fog_apply:
     movsd   qword ptr [rsp + 88], xmm0
     movsd   xmm0, qword ptr [r12 + CAM_FWD + 16]
     movsd   qword ptr [rsp + 96], xmm0
+    # Slice 46: hoist fog RGB*255 / alpha out of per-pixel mix
+    movsd   xmm0, qword ptr [r13 + FOG_R]
+    mulsd   xmm0, qword ptr [rip + fog_255]
+    movsd   qword ptr [rsp + 200], xmm0
+    movsd   xmm0, qword ptr [r13 + FOG_G]
+    mulsd   xmm0, qword ptr [rip + fog_255]
+    movsd   qword ptr [rsp + 208], xmm0
+    movsd   xmm0, qword ptr [r13 + FOG_B]
+    mulsd   xmm0, qword ptr [rip + fog_255]
+    movsd   qword ptr [rsp + 216], xmm0
+    movsd   xmm0, qword ptr [r13 + FOG_A]
+    movsd   qword ptr [rsp + 224], xmm0
+    # Slice 46: precompute 1/(end-start) for env/render ranges (only used
+    # when end > start; reversed/zero ranges take the exact 0/1 branches)
+    xorpd   xmm1, xmm1
+    movsd   qword ptr [rsp + 232], xmm1
+    movsd   qword ptr [rsp + 240], xmm1
+    movsd   xmm0, qword ptr [r13 + FOG_ENV_END]
+    subsd   xmm0, qword ptr [r13 + FOG_ENV_START]
+    ucomisd xmm0, xmm1
+    jbe     .Lfa_no_inv_env
+    movsd   xmm1, qword ptr [rip + fog_one]
+    divsd   xmm1, xmm0
+    movsd   qword ptr [rsp + 232], xmm1
+.Lfa_no_inv_env:
+    xorpd   xmm1, xmm1
+    movsd   xmm0, qword ptr [r13 + FOG_REN_END]
+    subsd   xmm0, qword ptr [r13 + FOG_REN_START]
+    ucomisd xmm0, xmm1
+    jbe     .Lfa_no_inv_ren
+    movsd   xmm1, qword ptr [rip + fog_one]
+    divsd   xmm1, xmm0
+    movsd   qword ptr [rsp + 240], xmm1
+.Lfa_no_inv_ren:
     # ndc steps
     cvtsi2sd xmm0, r14d
     movsd   xmm1, qword ptr [rip + fog_one]
@@ -1106,44 +1231,113 @@ fog_apply:
     mulsd   xmm1, xmm3
     addsd   xmm0, xmm1
     movsd   qword ptr [rsp + 160], xmm0  # oz
-    # spherical = sqrt(ox^2 + oy^2 + oz^2)
-    movsd   xmm0, qword ptr [rsp + 144]
-    mulsd   xmm0, xmm0
-    movsd   xmm1, qword ptr [rsp + 152]
-    mulsd   xmm1, xmm1
-    addsd   xmm0, xmm1
-    movsd   xmm1, qword ptr [rsp + 160]
-    mulsd   xmm1, xmm1
-    addsd   xmm0, xmm1
-    sqrtsd  xmm0, xmm0
-    movsd   qword ptr [rsp + 168], xmm0
-    # cylindrical = max(sqrt(ox^2 + oz^2), abs(oy))
+    # Slice 46: share ox^2+oz^2 between spherical and cylindrical distances
     movsd   xmm1, qword ptr [rsp + 144]
     mulsd   xmm1, xmm1
     movsd   xmm2, qword ptr [rsp + 160]
     mulsd   xmm2, xmm2
-    addsd   xmm1, xmm2
-    sqrtsd  xmm1, xmm1
+    addsd   xmm1, xmm2                  # xz2
+    movsd   xmm0, qword ptr [rsp + 152]
+    mulsd   xmm0, xmm0                  # oy^2
+    addsd   xmm0, xmm1
+    sqrtsd  xmm0, xmm0                  # spherical = sqrt(xz2 + oy^2)
+    movsd   qword ptr [rsp + 168], xmm0
+    sqrtsd  xmm1, xmm1                  # sqrt(xz2)
     movsd   xmm2, qword ptr [rsp + 152]
     andpd   xmm2, xmmword ptr [rip + fog_abs_mask]
     maxsd   xmm1, xmm2
     movsd   qword ptr [rsp + 176], xmm1
-    # fog value
-    movsd   xmm0, qword ptr [rsp + 168]
-    # xmm1 already cyl
+    # Slice 46 inlined fog_linear(spherical, envStart, envEnd)
+    movsd   xmm6, qword ptr [rsp + 168]
     movsd   xmm2, qword ptr [r13 + FOG_ENV_START]
     movsd   xmm3, qword ptr [r13 + FOG_ENV_END]
-    movsd   xmm4, qword ptr [r13 + FOG_REN_START]
-    movsd   xmm5, qword ptr [r13 + FOG_REN_END]
-    call    fog_total
-    ucomisd xmm0, qword ptr [rip + fog_zero]
+    xorpd   xmm10, xmm10
+    ucomisd xmm6, xmm2
+    jbe     .Lfa_env_zero
+    ucomisd xmm6, xmm3
+    jae     .Lfa_env_one
+    subsd   xmm6, xmm2
+    mulsd   xmm6, qword ptr [rsp + 232]
+    movapd  xmm10, xmm6
+    jmp     .Lfa_env_done
+.Lfa_env_one:
+    movsd   xmm10, qword ptr [rip + fog_one]
+.Lfa_env_zero:
+.Lfa_env_done:
+    # inlined fog_linear(cylindrical, renderStart, renderEnd)
+    movsd   xmm7, qword ptr [rsp + 176]
+    movsd   xmm2, qword ptr [r13 + FOG_REN_START]
+    movsd   xmm3, qword ptr [r13 + FOG_REN_END]
+    xorpd   xmm11, xmm11
+    ucomisd xmm7, xmm2
+    jbe     .Lfa_cyl_zero
+    ucomisd xmm7, xmm3
+    jae     .Lfa_cyl_one
+    subsd   xmm7, xmm2
+    mulsd   xmm7, qword ptr [rsp + 240]
+    movapd  xmm11, xmm7
+    jmp     .Lfa_cyl_done
+.Lfa_cyl_one:
+    movsd   xmm11, qword ptr [rip + fog_one]
+.Lfa_cyl_zero:
+.Lfa_cyl_done:
+    maxsd   xmm10, xmm11
+    ucomisd xmm10, qword ptr [rip + fog_zero]
     jbe     .Lfa_skip
+    # inlined fog_apply_color mix: t = clamp(fogValue,0,1)*alpha, clamp
+    maxsd   xmm10, qword ptr [rip + fog_zero]
+    minsd   xmm10, qword ptr [rip + fog_one]
+    mulsd   xmm10, qword ptr [rsp + 224]
+    maxsd   xmm10, qword ptr [rip + fog_zero]
+    minsd   xmm10, qword ptr [rip + fog_one]
+    movapd  xmm7, xmm10
     mov     eax, dword ptr [rsp + 128]
     mov     edi, dword ptr [rbx + rax*4]
-    mov     rsi, r13
-    call    fog_apply_color
-    mov     ecx, dword ptr [rsp + 128]
-    mov     dword ptr [rbx + rcx*4], eax
+    # R
+    mov     eax, edi
+    shr     eax, 16
+    and     eax, 255
+    cvtsi2sd xmm1, eax
+    movsd   xmm2, qword ptr [rsp + 200]
+    subsd   xmm2, xmm1
+    mulsd   xmm2, xmm7
+    addsd   xmm1, xmm2
+    maxsd   xmm1, qword ptr [rip + fog_zero]
+    minsd   xmm1, qword ptr [rip + fog_255]
+    addsd   xmm1, qword ptr [rip + fog_half]
+    cvttsd2si eax, xmm1
+    shl     eax, 16
+    mov     r8d, eax
+    # G
+    mov     eax, edi
+    shr     eax, 8
+    and     eax, 255
+    cvtsi2sd xmm1, eax
+    movsd   xmm2, qword ptr [rsp + 208]
+    subsd   xmm2, xmm1
+    mulsd   xmm2, xmm7
+    addsd   xmm1, xmm2
+    maxsd   xmm1, qword ptr [rip + fog_zero]
+    minsd   xmm1, qword ptr [rip + fog_255]
+    addsd   xmm1, qword ptr [rip + fog_half]
+    cvttsd2si eax, xmm1
+    shl     eax, 8
+    or      r8d, eax
+    # B
+    mov     eax, edi
+    and     eax, 255
+    cvtsi2sd xmm1, eax
+    movsd   xmm2, qword ptr [rsp + 216]
+    subsd   xmm2, xmm1
+    mulsd   xmm2, xmm7
+    addsd   xmm1, xmm2
+    maxsd   xmm1, qword ptr [rip + fog_zero]
+    minsd   xmm1, qword ptr [rip + fog_255]
+    addsd   xmm1, qword ptr [rip + fog_half]
+    cvttsd2si eax, xmm1
+    or      r8d, eax
+    mov     eax, dword ptr [rsp + 128]
+    mov     dword ptr [rbx + rax*4], r8d
     inc     dword ptr [rsp + 136]
 .Lfa_skip:
     movsd   xmm0, qword ptr [rsp + 112]
@@ -1161,7 +1355,7 @@ fog_apply:
     jmp     .Lfa_row
 .Lfa_done:
     mov     eax, dword ptr [rsp + 136]
-    add     rsp, 200
+    add     rsp, 264
     pop     r15
     pop     r14
     pop     r13
