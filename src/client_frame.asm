@@ -48,6 +48,16 @@
 #   client_frame_step(rdi=client, rsi=inputState) -> eax quads drawn / -1
 #   client_set_fog_flags(rdi=client, esi=0..127) -> eax 1/0 (Slice 46)
 #   client_get_fog_flags / client_set_fog_fluid / client_get_fog_fluid
+#   Slice 47 official fog effect/environment state:
+#   client_set_blindness(rdi, xmm0=ticks; <0 infinite, 0 clears) -> eax 1/0
+#   client_get_blindness -> xmm0
+#   client_set_darkness(rdi, xmm0=blend 0..1) / client_get_darkness
+#   client_set_night_vision(rdi, xmm0=scale 0..1) / client_get_night_vision
+#   client_set_water_vision(rdi, xmm0=vision 0..1) / client_get_water_vision
+#   client_set_darken_world(rdi, xmm0=amount 0..1) / client_get_darken_world
+#   client_set_void_range(rdi, xmm0=>0) / client_get_void_range
+#   client_set_min_y(rdi, esi) / client_get_min_y -> eax
+#   client_set_fog_skylight(rdi, esi=0..15) / client_get_fog_skylight -> eax
 #   client_camera_ptr(rdi=client) -> rax Camera* or 0
 #   client_frame_count / client_last_quads / client_last_triangles(rdi)
 #       -> rax
@@ -78,7 +88,15 @@
 .equ CL_FOG, 692
 .equ CL_FOGFLAGS, 696
 .equ CL_FOGFLUID, 700
-.equ CL_SIZE, 704
+.equ CL_FOG_BLIND_DUR, 704     # Slice 47 double ticks (<0 infinite)
+.equ CL_FOG_DARK_BLEND, 712    # Slice 47 double 0..1
+.equ CL_FOG_NV_SCALE, 720      # Slice 47 double 0..1
+.equ CL_FOG_WATERVISION, 728   # Slice 47 double 0..1 (default 0.0, LocalPlayer.getWaterVision)
+.equ CL_FOG_DARKEN, 736        # Slice 47 double 0..1
+.equ CL_FOG_VOID_RANGE, 744    # Slice 47 double >0 (default 32.0)
+.equ CL_FOG_MINY, 752          # Slice 47 dword (default -64)
+.equ CL_FOG_SKYLIGHT, 756      # Slice 47 dword 0..15 (default 15)
+.equ CL_SIZE, 768
 
 .equ RT_FB, 0
 .equ RT_ZBUF, 8
@@ -98,7 +116,12 @@
 .equ RT_FOGFLAGS, 88
 .equ RT_FOGBOSS, 92
 .equ RT_FOGDELTA, 96
-.equ RT_SIZE, 112
+.equ RT_FOG_WATERVISION, 104  # Slice 47 ext2 (RT flag bit8)
+.equ RT_FOG_DARKEN, 112
+.equ RT_FOG_VOIDRANGE, 120
+.equ RT_FOG_MINY, 128
+.equ RT_FOG_SKYLIGHT, 132
+.equ RT_SIZE, 144
 
 .equ CAM_FOV, 40
 .equ CAM_NEAR, 56
@@ -186,6 +209,10 @@ client_init:
     mov     dword ptr [rbx + CL_CLOUDS], 2         # official default FANCY
     mov     dword ptr [rbx + CL_CLOUDRANGE], 32    # software-render range (2..128)
     mov     dword ptr [rbx + CL_FOG], 1            # Slice 45: official fog pass on by default
+    mov     rax, 0x4040000000000000                # 32.0 default voidDarknessOnsetRange
+    mov     qword ptr [rbx + CL_FOG_VOID_RANGE], rax
+    mov     dword ptr [rbx + CL_FOG_MINY], -64
+    mov     dword ptr [rbx + CL_FOG_SKYLIGHT], 15
     mov     rax, 0x3FC3333333333333       # 0.15
     mov     qword ptr [rbx + CL_SENS], rax
     cvtsi2sd xmm0, r12d
@@ -602,6 +629,259 @@ client_get_fog_fluid:
 .size client_get_fog_fluid, . - client_get_fog_fluid
 
 # ---------------------------------------------------------------------------
+# Slice 47 - complete official fog effect / environment state controls
+# ---------------------------------------------------------------------------
+.global client_set_blindness
+.type client_set_blindness, @function
+client_set_blindness:
+    test    rdi, rdi
+    jz      .Lcsb_bad
+    ucomisd xmm0, xmm0
+    jp      .Lcsb_bad
+    xorpd   xmm1, xmm1
+    ucomisd xmm0, xmm1
+    je      .Lcsb_clear
+    movsd   qword ptr [rdi + CL_FOG_BLIND_DUR], xmm0
+    or      dword ptr [rdi + CL_FOGFLAGS], 4
+    mov     eax, 1
+    ret
+.Lcsb_clear:
+    movsd   qword ptr [rdi + CL_FOG_BLIND_DUR], xmm1
+    and     dword ptr [rdi + CL_FOGFLAGS], 0xfffffffb
+    mov     eax, 1
+    ret
+.Lcsb_bad:
+    xor     eax, eax
+    ret
+.size client_set_blindness, . - client_set_blindness
+
+.global client_get_blindness
+.type client_get_blindness, @function
+client_get_blindness:
+    test    rdi, rdi
+    jz      .Lcgb_null
+    movsd   xmm0, qword ptr [rdi + CL_FOG_BLIND_DUR]
+    ret
+.Lcgb_null:
+    xorpd   xmm0, xmm0
+    ret
+.size client_get_blindness, . - client_get_blindness
+
+.global client_set_darkness
+.type client_set_darkness, @function
+client_set_darkness:
+    test    rdi, rdi
+    jz      .Lcsdk_bad
+    ucomisd xmm0, xmm0
+    jp      .Lcsdk_bad
+    maxsd   xmm0, qword ptr [rip + cf_zero]
+    minsd   xmm0, qword ptr [rip + cf_one]
+    movsd   qword ptr [rdi + CL_FOG_DARK_BLEND], xmm0
+    xorpd   xmm1, xmm1
+    ucomisd xmm0, xmm1
+    je      .Lcsdk_clear
+    or      dword ptr [rdi + CL_FOGFLAGS], 8
+    mov     eax, 1
+    ret
+.Lcsdk_clear:
+    and     dword ptr [rdi + CL_FOGFLAGS], 0xfffffff7
+    mov     eax, 1
+    ret
+.Lcsdk_bad:
+    xor     eax, eax
+    ret
+.size client_set_darkness, . - client_set_darkness
+
+.global client_get_darkness
+.type client_get_darkness, @function
+client_get_darkness:
+    test    rdi, rdi
+    jz      .Lcgdk_null
+    movsd   xmm0, qword ptr [rdi + CL_FOG_DARK_BLEND]
+    ret
+.Lcgdk_null:
+    xorpd   xmm0, xmm0
+    ret
+.size client_get_darkness, . - client_get_darkness
+
+.global client_set_night_vision
+.type client_set_night_vision, @function
+client_set_night_vision:
+    test    rdi, rdi
+    jz      .Lcsnv_bad
+    ucomisd xmm0, xmm0
+    jp      .Lcsnv_bad
+    maxsd   xmm0, qword ptr [rip + cf_zero]
+    minsd   xmm0, qword ptr [rip + cf_one]
+    movsd   qword ptr [rdi + CL_FOG_NV_SCALE], xmm0
+    xorpd   xmm1, xmm1
+    ucomisd xmm0, xmm1
+    je      .Lcsnv_clear
+    or      dword ptr [rdi + CL_FOGFLAGS], 16
+    mov     eax, 1
+    ret
+.Lcsnv_clear:
+    and     dword ptr [rdi + CL_FOGFLAGS], 0xffffffef
+    mov     eax, 1
+    ret
+.Lcsnv_bad:
+    xor     eax, eax
+    ret
+.size client_set_night_vision, . - client_set_night_vision
+
+.global client_get_night_vision
+.type client_get_night_vision, @function
+client_get_night_vision:
+    test    rdi, rdi
+    jz      .Lcgnv_null
+    movsd   xmm0, qword ptr [rdi + CL_FOG_NV_SCALE]
+    ret
+.Lcgnv_null:
+    xorpd   xmm0, xmm0
+    ret
+.size client_get_night_vision, . - client_get_night_vision
+
+.global client_set_water_vision
+.type client_set_water_vision, @function
+client_set_water_vision:
+    test    rdi, rdi
+    jz      .Lcswv_bad
+    ucomisd xmm0, xmm0
+    jp      .Lcswv_bad
+    maxsd   xmm0, qword ptr [rip + cf_zero]
+    minsd   xmm0, qword ptr [rip + cf_one]
+    movsd   qword ptr [rdi + CL_FOG_WATERVISION], xmm0
+    mov     eax, 1
+    ret
+.Lcswv_bad:
+    xor     eax, eax
+    ret
+.size client_set_water_vision, . - client_set_water_vision
+
+.global client_get_water_vision
+.type client_get_water_vision, @function
+client_get_water_vision:
+    test    rdi, rdi
+    jz      .Lcgwv_null
+    movsd   xmm0, qword ptr [rdi + CL_FOG_WATERVISION]
+    ret
+.Lcgwv_null:
+    xorpd   xmm0, xmm0
+    ret
+.size client_get_water_vision, . - client_get_water_vision
+
+.global client_set_darken_world
+.type client_set_darken_world, @function
+client_set_darken_world:
+    test    rdi, rdi
+    jz      .Lcsdw_bad
+    ucomisd xmm0, xmm0
+    jp      .Lcsdw_bad
+    maxsd   xmm0, qword ptr [rip + cf_zero]
+    minsd   xmm0, qword ptr [rip + cf_one]
+    movsd   qword ptr [rdi + CL_FOG_DARKEN], xmm0
+    mov     eax, 1
+    ret
+.Lcsdw_bad:
+    xor     eax, eax
+    ret
+.size client_set_darken_world, . - client_set_darken_world
+
+.global client_get_darken_world
+.type client_get_darken_world, @function
+client_get_darken_world:
+    test    rdi, rdi
+    jz      .Lcgdw_null
+    movsd   xmm0, qword ptr [rdi + CL_FOG_DARKEN]
+    ret
+.Lcgdw_null:
+    xorpd   xmm0, xmm0
+    ret
+.size client_get_darken_world, . - client_get_darken_world
+
+.global client_set_void_range
+.type client_set_void_range, @function
+client_set_void_range:
+    test    rdi, rdi
+    jz      .Lcsvr_bad
+    ucomisd xmm0, xmm0
+    jp      .Lcsvr_bad
+    xorpd   xmm1, xmm1
+    ucomisd xmm0, xmm1
+    jbe     .Lcsvr_bad
+    movsd   qword ptr [rdi + CL_FOG_VOID_RANGE], xmm0
+    mov     eax, 1
+    ret
+.Lcsvr_bad:
+    xor     eax, eax
+    ret
+.size client_set_void_range, . - client_set_void_range
+
+.global client_get_void_range
+.type client_get_void_range, @function
+client_get_void_range:
+    test    rdi, rdi
+    jz      .Lcgvr_null
+    movsd   xmm0, qword ptr [rdi + CL_FOG_VOID_RANGE]
+    ret
+.Lcgvr_null:
+    xorpd   xmm0, xmm0
+    ret
+.size client_get_void_range, . - client_get_void_range
+
+.global client_set_min_y
+.type client_set_min_y, @function
+client_set_min_y:
+    test    rdi, rdi
+    jz      .Lcsmy_bad
+    mov     dword ptr [rdi + CL_FOG_MINY], esi
+    mov     eax, 1
+    ret
+.Lcsmy_bad:
+    xor     eax, eax
+    ret
+.size client_set_min_y, . - client_set_min_y
+
+.global client_get_min_y
+.type client_get_min_y, @function
+client_get_min_y:
+    test    rdi, rdi
+    jz      .Lcgmy_null
+    mov     eax, dword ptr [rdi + CL_FOG_MINY]
+    ret
+.Lcgmy_null:
+    mov     eax, -1
+    ret
+.size client_get_min_y, . - client_get_min_y
+
+.global client_set_fog_skylight
+.type client_set_fog_skylight, @function
+client_set_fog_skylight:
+    test    rdi, rdi
+    jz      .Lcssl_bad
+    cmp     esi, 15
+    ja      .Lcssl_bad
+    mov     dword ptr [rdi + CL_FOG_SKYLIGHT], esi
+    mov     eax, 1
+    ret
+.Lcssl_bad:
+    xor     eax, eax
+    ret
+.size client_set_fog_skylight, . - client_set_fog_skylight
+
+.global client_get_fog_skylight
+.type client_get_fog_skylight, @function
+client_get_fog_skylight:
+    test    rdi, rdi
+    jz      .Lcgsl_null
+    mov     eax, dword ptr [rdi + CL_FOG_SKYLIGHT]
+    ret
+.Lcgsl_null:
+    mov     eax, -1
+    ret
+.size client_get_fog_skylight, . - client_get_fog_skylight
+
+# ---------------------------------------------------------------------------
 .global client_set_radius
 .type client_set_radius, @function
 client_set_radius:
@@ -667,7 +947,7 @@ client_render:
     test    rdi, rdi
     jz      .Lcfr_bad_direct
     push    rbx
-    sub     rsp, 128                    # entry 8 - 8 - 128 = 0 mod16; RT(112)+temps
+    sub     rsp, 176                    # entry 8 - 8 - 176 = 0 mod16; RT(144)+temps
     mov     rbx, rdi
     cmp     qword ptr [rbx + CL_WORLD], 0
     je      .Lcfr_bad
@@ -700,6 +980,17 @@ client_render:
     mov     dword ptr [rsp + RT_SKYBOT], eax
     mov     eax, dword ptr [rbx + CL_CLOUDRANGE]
     mov     dword ptr [rsp + RT_CLOUDRANGE], eax
+    # Slice 47: copy fog effect/environment state to RT ext2
+    movsd   xmm0, qword ptr [rbx + CL_FOG_WATERVISION]
+    movsd   qword ptr [rsp + RT_FOG_WATERVISION], xmm0
+    movsd   xmm0, qword ptr [rbx + CL_FOG_DARKEN]
+    movsd   qword ptr [rsp + RT_FOG_DARKEN], xmm0
+    movsd   xmm0, qword ptr [rbx + CL_FOG_VOID_RANGE]
+    movsd   qword ptr [rsp + RT_FOG_VOIDRANGE], xmm0
+    mov     eax, dword ptr [rbx + CL_FOG_MINY]
+    mov     dword ptr [rsp + RT_FOG_MINY], eax
+    mov     eax, dword ptr [rbx + CL_FOG_SKYLIGHT]
+    mov     dword ptr [rsp + RT_FOG_SKYLIGHT], eax
     # Slice 46: zero extended fog fields and default deltaTicks=1.0
     mov     qword ptr [rsp + RT_FOGFLUID], 0    # fluid + flags dwords
     mov     dword ptr [rsp + RT_FOGBOSS], 0
@@ -710,6 +1001,7 @@ client_render:
     je      .Lcfr_no_fogbit
     or      eax, 64                             # Slice 45: bit6 official fog pass
     or      eax, 128                            # Slice 46: bit7 extended fog fields valid
+    or      eax, 256                            # Slice 47: bit8 fog effects extension valid
 .Lcfr_no_fogbit:
     mov     ecx, dword ptr [rbx + CL_CLOUDS]
     test    ecx, ecx
@@ -767,27 +1059,27 @@ client_render:
     lea     rdx, [rbx + CL_CAM]
     mov     rcx, rsp
     call    world_render_frame
-    mov     dword ptr [rsp + 112], eax
+    mov     dword ptr [rsp + 144], eax
     mov     edi, 1
     call    sky_set_flat_cloud
-    mov     eax, dword ptr [rsp + 112]
+    mov     eax, dword ptr [rsp + 144]
     test    eax, eax
     js      .Lcfr_bad
     mov     rdx, qword ptr [rsp + RT_QUADS]
     mov     qword ptr [rbx + CL_QUADS], rdx
     mov     rdx, qword ptr [rsp + RT_TRIS]
     mov     qword ptr [rbx + CL_TRIS], rdx
-    mov     dword ptr [rsp + 116], eax  # preserve quads return across HUD
+    mov     dword ptr [rsp + 148], eax  # preserve quads return across HUD
     cmp     dword ptr [rbx + CL_HUD], 0
     je      .Lcfr_done
     mov     rdi, rbx
     call    .Lcfr_draw_hud
-    mov     eax, dword ptr [rsp + 116]
+    mov     eax, dword ptr [rsp + 148]
     jmp     .Lcfr_done
 .Lcfr_bad:
     mov     rax, -1
 .Lcfr_done:
-    add     rsp, 128
+    add     rsp, 176
     pop     rbx
     ret
 .Lcfr_bad_direct:

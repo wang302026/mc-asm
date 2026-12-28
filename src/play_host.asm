@@ -95,6 +95,7 @@ ph_daytime: .quad 6000
 ph_seed26:  .quad 26
 ph_eye_h:   .double 1.62
 ph_wx_step: .double 0.01
+ph_100:     .double 100.0
 .align 8
 ph_yaw_table:
     .double 0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0
@@ -188,6 +189,14 @@ s_cmd_fog_fluid_lava:   .asciz "fog fluid lava"
 s_cmd_fog_fluid_powder: .asciz "fog fluid powder"
 s_cmd_fog_boss_on:      .asciz "fog boss on"
 s_cmd_fog_boss_off:     .asciz "fog boss off"
+s_cmd_fog_blind:        .asciz "fog blindness "
+s_cmd_fog_dark:         .asciz "fog darkness "
+s_cmd_fog_nv:           .asciz "fog nightvision "
+s_cmd_fog_wv:           .asciz "fog watervision "
+s_cmd_fog_darken:       .asciz "fog darken "
+s_cmd_fog_vr:           .asciz "fog voidrange "
+s_cmd_fog_skl:          .asciz "fog skylight "
+s_cmd_fog_miny:         .asciz "fog miny "
 ph_hotbar_states:
     .long 6, 310, 311, 300, 301, 4, 314, 313, 318
 
@@ -1300,6 +1309,91 @@ ph_parse_cloudrange_cmd:
     xor     edx, edx
     ret
 
+# ---------------------------------------------------------------------------
+# ph_parse_prefixed_int(rdi=line, rsi=prefix, edx=min signed, ecx=max signed)
+#   -> rax=value, r8d=1 ok / 0 fail.  Prefix must match exactly; optional
+#   spaces/tabs after prefix, optional '-', decimal digits, trailing spaces.
+# ---------------------------------------------------------------------------
+.type ph_parse_prefixed_int, @function
+ph_parse_prefixed_int:
+    mov     r9d, edx
+    mov     r10d, ecx
+    xor     r8d, r8d
+.Lpppi_pre:
+    movzx   eax, byte ptr [rsi + r8]
+    test    al, al
+    jz      .Lpppi_pre_end
+    cmp     al, byte ptr [rdi + r8]
+    jne     .Lpppi_bad
+    inc     r8
+    jmp     .Lpppi_pre
+.Lpppi_pre_end:
+    add     rdi, r8
+.Lpppi_skip:
+    movzx   eax, byte ptr [rdi]
+    cmp     al, ' '
+    je      .Lpppi_adv
+    cmp     al, 9
+    jne     .Lpppi_sign
+.Lpppi_adv:
+    inc     rdi
+    jmp     .Lpppi_skip
+.Lpppi_sign:
+    xor     r11d, r11d
+    cmp     al, '-'
+    jne     .Lpppi_first
+    mov     r11d, 1
+    inc     rdi
+    movzx   eax, byte ptr [rdi]
+.Lpppi_first:
+    cmp     al, '0'
+    jb      .Lpppi_bad
+    cmp     al, '9'
+    ja      .Lpppi_bad
+    xor     eax, eax
+.Lpppi_digits:
+    movzx   edx, byte ptr [rdi]
+    cmp     dl, '0'
+    jb      .Lpppi_end
+    cmp     dl, '9'
+    ja      .Lpppi_end
+    sub     edx, '0'
+    imul    rax, rax, 10
+    add     rax, rdx
+    cmp     rax, 10000000
+    jg      .Lpppi_bad
+    inc     rdi
+    jmp     .Lpppi_digits
+.Lpppi_end:
+    movzx   edx, byte ptr [rdi]
+    test    dl, dl
+    jz      .Lpppi_range
+    cmp     dl, ' '
+    je      .Lpppi_trail
+    cmp     dl, 9
+    jne     .Lpppi_bad
+.Lpppi_trail:
+    inc     rdi
+    jmp     .Lpppi_end
+.Lpppi_range:
+    test    r11d, r11d
+    jz      .Lpppi_chk
+    neg     rax
+.Lpppi_chk:
+    movsxd  rdx, r9d
+    cmp     rax, rdx
+    jl      .Lpppi_bad
+    movsxd  rdx, r10d
+    cmp     rax, rdx
+    jg      .Lpppi_bad
+    mov     r8d, 1
+    ret
+.Lpppi_bad:
+    xor     eax, eax
+    xor     r8d, r8d
+    ret
+.size ph_parse_prefixed_int, . - ph_parse_prefixed_int
+
 .global play_session_apply_line
 .type play_session_apply_line, @function
 play_session_apply_line:
@@ -1447,6 +1541,62 @@ play_session_apply_line:
     call    rt_strcmp
     test    eax, eax
     jz      .Lpsa_fog_boss_off
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_blind]
+    mov     edx, -1
+    mov     ecx, 72000
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_blind
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_dark]
+    xor     edx, edx
+    mov     ecx, 100
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_dark
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_nv]
+    xor     edx, edx
+    mov     ecx, 100
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_nv
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_wv]
+    xor     edx, edx
+    mov     ecx, 100
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_wv
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_darken]
+    xor     edx, edx
+    mov     ecx, 100
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_darken
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_vr]
+    mov     edx, 1
+    mov     ecx, 1024
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_vr
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_skl]
+    xor     edx, edx
+    mov     ecx, 15
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_skl
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_miny]
+    mov     edx, -512
+    mov     ecx, 512
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_miny
     mov     rdi, r12
     call    ph_parse_cloudrange_cmd
     test    edx, edx
@@ -1609,6 +1759,70 @@ play_session_apply_line:
 .Lpsa_fog_flags_set:
     mov     rdi, qword ptr [rbx + PS_CLIENT]
     call    client_set_fog_flags
+    test    eax, eax
+    jz      .Lpsa_bad_inner
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_fog_blind:
+    cvtsi2sd xmm0, rax
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_blindness
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_dark:
+    cvtsi2sd xmm0, rax
+    divsd   xmm0, qword ptr [rip + ph_100]
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_darkness
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_nv:
+    cvtsi2sd xmm0, rax
+    divsd   xmm0, qword ptr [rip + ph_100]
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_night_vision
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_wv:
+    cvtsi2sd xmm0, rax
+    divsd   xmm0, qword ptr [rip + ph_100]
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_water_vision
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_darken:
+    cvtsi2sd xmm0, rax
+    divsd   xmm0, qword ptr [rip + ph_100]
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_darken_world
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_vr:
+    cvtsi2sd xmm0, rax
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_void_range
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_skl:
+    mov     esi, eax
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_fog_skylight
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_miny:
+    mov     esi, eax
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_min_y
+.Lpsa_fog_done:
     test    eax, eax
     jz      .Lpsa_bad_inner
     mov     eax, 1

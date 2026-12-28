@@ -104,7 +104,7 @@ SELFTEST_SRCS=(
   src/selftest20c.asm src/selftest20d.asm src/selftest20e.asm src/selftest20f.asm src/selftest20g.asm
   src/selftest21.asm src/selftest21b.asm src/selftest22.asm src/selftest22b.asm src/selftest23.asm
   src/selftest24.asm src/selftest25.asm src/selftest26.asm src/selftest27.asm src/selftest28.asm
-  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm
+  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm src/selftest47.asm
 )
 OBJS=()
 compile_group() {
@@ -121,8 +121,8 @@ compile_group build/obj_handwritten "${HANDWRITTEN_SRCS[@]}"
 compile_group build/obj_generated_rules "${GEN_RULE_SRCS[@]}"
 compile_group build/obj_generated_data "${GEN_DATA_SRCS[@]}"
 compile_group build/obj_selftest "${SELFTEST_SRCS[@]}"
-"$LD" -o build/mc-asm-slice46 "${OBJS[@]}"
-echo "built: build/mc-asm-slice46"
+"$LD" -o build/mc-asm-slice47 "${OBJS[@]}"
+echo "built: build/mc-asm-slice47"
 echo "  A 手写/直接汇编: ${#HANDWRITTEN_SRCS[@]} 个文件"
 echo "  B1 mcgen 规则模块: ${#GEN_RULE_SRCS[@]} 个文件"
 echo "  B2 mcgen/原版资源数据表: ${#GEN_DATA_SRCS[@]} 个文件"

@@ -11,7 +11,7 @@
 
 .section .bss
 .align 16
-t34_client: .skip 704
+t34_client: .skip 768
 t34_fb:     .skip 128*72*4
 t34_cloud:  .skip 64*48*4
 t34_cam:    .skip 544

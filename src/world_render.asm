@@ -16,7 +16,8 @@
 #                    bit4 FANCY 3D extruded cloud pass after terrain,
 #                    bit5 FAST flat CloudRenderer mesh,
 #                    bit6 official 26.3 fog pass over depth<1 geometry,
-#                    bit7 Slice 46 extended fog fields at +84..+111 are valid)
+#                    bit7 Slice 46 extended fog fields at +84..+111 are valid,
+#                    bit8 Slice 47 fog effects extension at +104..+135 valid)
 #   +40 qword quadsDrawn (written)
 #   +48 qword trianglesDrawn (written)
 #   +56 qword dayTime (flags bit2)
@@ -28,7 +29,12 @@
 #   +88 dword fogFlags (FogParameters flags bit0..5)
 #   +92 dword fogBossOverlay (nonzero => FogParameters flag bit6 world fog clamp)
 #   +96 double fogDeltaTicks (<0/0 => 1.0 tick)
-#   +104 qword reserved
+#   --- Slice 47 extensions, read only when flags bit8 (0x100) is set ---
+#   +104 double fogWaterVision (default 1.0 when bit8 clear)
+#   +112 double fogDarkenWorld (default 0.0)
+#   +120 double fogVoidRange (>0, default 32.0)
+#   +128 dword fogMinY (default -64)
+#   +132 dword fogSkyLight (0..15, default 15)
 #
 # API:
 #   world_render_frame(rdi=world, rsi=blockTable, rdx=camera, rcx=target)
@@ -68,7 +74,13 @@
 .equ WR_T_FOGFLAGS, 88   # FogParameters flags bit0..5
 .equ WR_T_FOGBOSS, 92    # nonzero => FogParameters flag bit6
 .equ WR_T_FOGDELTA, 96   # double deltaTicks (<=0 => 1.0)
+.equ WR_T_FOG_WATERVISION, 104 # Slice 47 ext2 (valid with bit8): double
+.equ WR_T_FOG_DARKEN, 112       # Slice 47 ext2: double darkenWorldAmount
+.equ WR_T_FOG_VOIDRANGE, 120    # Slice 47 ext2: double voidDarknessOnsetRange
+.equ WR_T_FOG_MINY, 128         # Slice 47 ext2: dword minY
+.equ WR_T_FOG_SKYLIGHT, 132     # Slice 47 ext2: dword skyLight 0..15
 .equ WR_T_FLAG_FOG_EXT, 128
+.equ WR_T_FLAG_FOG_EXT2, 256
 
 .equ CAM_X, 0
 .equ CAM_Z, 16
@@ -1110,13 +1122,16 @@ world_render_frame:
     mov     dword ptr [rsi + 84], -64
     mov     rax, 0x4040000000000000       # 32.0 voidDarknessOnsetRange
     mov     qword ptr [rsi + 40], rax
+    # Slice 47: LocalPlayer.getWaterVision() default 0.0 (only ramps while
+    # the eye is in water; non-water entities use 0.0 as well).
+    mov     qword ptr [rsi + 32], 0
     # Slice 46: stateful per-frame rain easing is always active
     lea     rax, [rip + wr_fog_state]
     mov     qword ptr [rsi + 96], rax
     movsd   xmm0, qword ptr [rip + wr_one_d]
     movsd   qword ptr [rsi + 104], xmm0
     test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT
-    jz      .Lwrf_fog_ext_done
+    jz      .Lwrf_fog_ext2_chk
     # extended fog fields (flags bit7): fluid/flags/boss/delta
     mov     eax, dword ptr [r15 + WR_T_FOGFLAGS]
     and     eax, 63
@@ -1134,7 +1149,7 @@ world_render_frame:
     mov     eax, dword ptr [r15 + WR_T_FOGFLUID]
     and     eax, 3
     jnz     .Lwrf_fog_fluid_set
-    # auto-detect fluid at camera eye block (builtin state low byte 3=water, 8=lava)
+    # auto-detect fluid at camera eye block (builtin state low byte 3=water, 8=lava, 9=powder_snow)
     movsd   xmm0, qword ptr [r14 + CAM_X]
     call    mth_floor_d
     mov     dword ptr [rsp + WR_STATE], eax
@@ -1157,14 +1172,45 @@ world_render_frame:
     jmp     .Lwrf_fog_auto_done
 .Lwrf_fog_chk_lava:
     cmp     eax, 8
-    jne     .Lwrf_fog_auto_done
+    jne     .Lwrf_fog_chk_powder
     mov     ecx, 2
+    jmp     .Lwrf_fog_auto_done
+.Lwrf_fog_chk_powder:
+    cmp     eax, 9
+    jne     .Lwrf_fog_auto_done
+    mov     ecx, 3
 .Lwrf_fog_auto_done:
     lea     rsi, [rip + wr_fog_params]
     mov     dword ptr [rsi + 68], ecx
-    jmp     .Lwrf_fog_ext_done
+    jmp     .Lwrf_fog_ext2_chk
 .Lwrf_fog_fluid_set:
     mov     dword ptr [rsi + 68], eax
+.Lwrf_fog_ext2_chk:
+    test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT2
+    jz      .Lwrf_fog_ext_done
+    lea     rsi, [rip + wr_fog_params]
+    movsd   xmm0, qword ptr [r15 + WR_T_FOG_WATERVISION]
+    movsd   qword ptr [rsi + 32], xmm0
+    movsd   xmm0, qword ptr [r15 + WR_T_FOG_DARKEN]
+    movsd   qword ptr [rsi + 24], xmm0
+    movsd   xmm0, qword ptr [r15 + WR_T_FOG_VOIDRANGE]
+    xorpd   xmm1, xmm1
+    ucomisd xmm0, xmm1
+    jbe     .Lwrf_fog_vr_default
+    movsd   qword ptr [rsi + 40], xmm0
+.Lwrf_fog_vr_default:
+    mov     eax, dword ptr [r15 + WR_T_FOG_MINY]
+    mov     dword ptr [rsi + 84], eax
+    mov     eax, dword ptr [r15 + WR_T_FOG_SKYLIGHT]
+    test    eax, eax
+    jns     .Lwrf_fog_skl_pos
+    xor     eax, eax
+.Lwrf_fog_skl_pos:
+    cmp     eax, 15
+    jle     .Lwrf_fog_skl_ok
+    mov     eax, 15
+.Lwrf_fog_skl_ok:
+    mov     dword ptr [rsi + 76], eax
 .Lwrf_fog_ext_done:
     mov     rdi, r14
     lea     rdx, [rip + wr_fog_data]

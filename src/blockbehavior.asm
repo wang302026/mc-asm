@@ -40,8 +40,9 @@
 #   bb_get_ptr_field(rdi=table, esi=stateId, edx=offset) -> rax ptr or 0
 #   bb_get_collision_shape / bb_get_outline_shape -> rax ptr or 0
 #   bb_effective_flags(rdi=table, esi=stateId) -> eax flags or 0
-#   bb_builtin_table() -> rax=table with 8 built-in states (0 air, 1 stone,
-#       2 glass, 3 water, 4 sand, 5 torch, 6 grass_block, 7 chest)
+#   bb_builtin_table() -> rax=table with 10 built-in states (0 air, 1 stone,
+#       2 glass, 3 water, 4 sand, 5 torch, 6 grass_block, 7 chest,
+#       8 lava, 9 powder_snow)
 # ---------------------------------------------------------------------------
 
 .equ BB_STATE, 0
@@ -63,7 +64,7 @@
 .equ BB_TCAP, 4
 .equ BB_TENTRIES, 8
 .equ BB_TABLE_SIZE, 32
-.equ BB_INIT_CAP, 8
+.equ BB_INIT_CAP, 16
 
 .equ BB_F_SOLID, 0x01
 .equ BB_F_OPAQUE, 0x02
@@ -116,6 +117,16 @@ bb_builtin_specs:
     .long 7, BB_F_SOLID | BB_F_OPAQUE | BB_F_FULLCUBE | BB_F_BLOCKENTITY
     .float 2.5, 2.5
     .long 0, 0, 0, 1, 0xA0632E, 5
+    .quad 0, 0, 0
+    # 8 lava (Slice 47: official fluid block state id for fog auto-detection)
+    .long 8, BB_F_LIQUID
+    .float 100.0, 100.0
+    .long 15, 0, 1, 0, 0xD45A12, 2
+    .quad 0, 0, 0
+    # 9 powder_snow (Slice 47: official powder snow block state id for fog auto-detection)
+    .long 9, BB_F_SOLID | BB_F_FULLCUBE
+    .float 0.25, 0.25
+    .long 0, 0, 0, 0, 0xF0F0F0, 12
     .quad 0, 0, 0
 bb_builtin_specs_end:
 

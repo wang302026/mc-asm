@@ -791,7 +791,7 @@ selftest10_main:
     mov     qword ptr [rip + t10_table], rax
     mov     rdi, rax
     call    bb_table_count
-    T10_EAX 8, n10_bb_count
+    T10_EAX 10, n10_bb_count
     mov     rdi, qword ptr [rip + t10_table]
     mov     esi, 1
     call    bb_find_index

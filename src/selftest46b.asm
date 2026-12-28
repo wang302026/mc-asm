@@ -24,7 +24,7 @@ t46b_fb:         .skip S46B_BYTES
 t46b_zb:         .skip S46B_BYTES
 t46b_save0:      .skip S46B_BYTES
 t46b_save1:      .skip S46B_BYTES
-t46b_client:     .skip 704
+t46b_client:     .skip 768
 t46b_player:     .skip 128
 t46b_tgt:        .skip 112
 t46b_world:      .skip 8

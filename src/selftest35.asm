@@ -11,7 +11,7 @@
 
 .section .bss
 .align 16
-t35_client: .skip 704
+t35_client: .skip 768
 t35_inv:    .skip 1408
 t35_player: .skip 64
 t35_fb:     .skip 360*140*4

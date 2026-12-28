@@ -41,7 +41,7 @@ t46_fb_s:       .skip 64 * 48 * 4
 t46_zb_s:       .skip 64 * 48 * 4
 t46_save0:      .skip 64 * 48 * 4
 t46_save1:      .skip 64 * 48 * 4
-t46_client:     .skip 704
+t46_client:     .skip 768
 t46_player:     .skip 128
 t46_tgt:        .skip 96
 t46_world_ptr:  .skip 8

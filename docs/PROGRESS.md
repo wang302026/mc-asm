@@ -1,6 +1,20 @@
-# MC-ASM 进度报告（截至 2026-12-28 Slice 46）
+# MC-ASM 进度报告（截至 2026-12-29 Slice 47）
 
-## Slice 46：雾管线状态化 + 自动流体检测 + Boss clamp + fog_apply 优化（最新）
+## Slice 47：官方雾环境优先级 + 颜色源/致暗分离 + 药水雾控制 + Lava/PowderedSnow 内置状态（最新）
+
+- **生产净增 +633 行（生产 356 模块 / 180,722 行 / 6,049,588 字节；A 319/130,544/72.24%/3,384,467；B1 27/25,305/14.00%/556,997；B2 10/24,873/13.76%/2,108,124）**：
+  - `src/fog.asm`（1,371→1,441 行 / 48,540 B）：新增 `fog_environment_for` 按官方 `FOG_ENVIRONMENTS` 顺序 Lava→PowderedSnow→Blindness→Darkness→Water→Atmospheric；`fog_setup` 分离颜色源（fluid）与 `darknessModifyingEnvironment`（Blindness 先于 Darkness）；Blindness `endsWithin(19)` 边界（dur<20 才 max(dur/20,dark)，否则 1.0；无限=1.0）；默认 waterVision=0.0（`LocalPlayer.getWaterVision` 非水中为 0）。
+  - `src/blockbehavior.asm`（478→489 行 / 12,242 B）：内置状态 8 lava（LIQUID/hardness 100/emission 15/opacity 0/mapcolor 0xD45A12/sound 2）、9 powder_snow（SOLID|FULLCUBE/0.25/opacity 0/mapcolor 0xF0F0F0/sound 12）；`BB_INIT_CAP` 8→16；`selftest10` 计数 10。
+  - `src/world_render.asm`（1,623→1,669 行 / 53,480 B）：RenderTarget flags bit8 ext2 字段 +104 fogWaterVision（默认 0）、+112 fogDarkenWorld、+120 fogVoidRange（默认 32）、+128 fogMinY（默认 -64）、+132 fogSkyLight（默认 15，夹 0..15）；bit7 自动检测新增 state 9→PowderedSnow(3)。
+  - `src/client_frame.asm`（1,532→1,824 行 / 52,095 B）：CL_SIZE 768，+704 blindnessDur、+712 darknessBlend、+720 nightVisionScale、+728 waterVision（默认 0）、+736 darkenWorld、+744 voidRange（默认 32）、+752 minY（-64）、+756 fogSkyLight（15）；新增 8 组 set/get API，自动维护 flags bit2/3/4；NaN 拒绝、范围 clamp；client_render 栈帧 128→176 并填充 ext2 + 设置 flags bit8。
+  - `src/play_host.asm`（1,917→2,131 行 / 59,494 B）：`ph_parse_prefixed_int` + REPL `fog blindness/darkness/nightvision/watervision/darken/voidrange/skylight/miny`，help 同步；`src/game_main.asm` 帮助文本同步（字节 +243）。
+  - `src/selftest47.asm`（1,500 行 / 47,499 B，259 项断言）：环境顺序矩阵 20 组、fog_setup 全环境/颜色源×致暗矩阵、blockbehavior 8/9、client 默认/空指针/NaN/clamp/flags、64×48 平台 client vs direct flags 0x1CD 对拍 7 组（含真实像素差）、state9 自动 Powder 对拍、REPL 8 命令合法/非法。
+- **核验**：`tools/verify.sh` 7/7 PASS（`docs/slice47-verify.log`）；全量自测 **264,494 通过 / 0 失败**；`audit_asm.py` 496 文件 / 1,456,910 行 / 1,072,633 指令 / 0 未引用局部标签 / 1,404,059 disassembled / 214,149 symbols；`deep_audit.py` 17,257 FUNC / 1,384,645 reachable / 0 issues / 0 warnings / 0 source_unreachable / 132 selftest mains / missing=[]。
+- **规模**：自测 132 文件 / 1,275,146 行 / 29,938,482 字节；`src/` 494 条目；二进制 `build/mc-asm-slice47` 18,735,264 字节，SHA-256 `2dc83ec58a2136d8b110900f2fd37c357b5f66c97be35bc3a489af42569156ee`。
+- **真实运行**：`--repl` 输出 640×360 PPM（atmos/blindness10/darkness80/nightvision60 午夜/watervision100+water/voidrange200/darken60），PNG 最近邻 2× 放大与四联/三联拼图，无生图；`artifacts/slice47/`。相对 atmos 正午基线：blindness 74,879(max255)、darkness 74,879(255)、watervision 120,375(224)、voidrange 120,494(255)、darken 120,494(255)。
+- 详细报告：`docs/SLICE47-REPORT.md`。**边界**：仍非完整原版；waterVision 仅手动值未接眼睛在水中的爬升状态机；Blindness/Darkness 为参数化近似（无药水堆叠/UI/duration 衰减）；自动检测仅内置状态低 8 位 3/8/9；dimension 属性仍固定默认；float32 vs double 个别像素可能 1 LSB；Boss overlay 未接 Boss 血条 UI；panoramic/斜投影/半透明/实体/粒子/HUD 雾未处理；仍无窗口/GPU/实体 AI/音效/完整协议/世界生成/完整生存。
+
+## Slice 46：雾管线状态化 + 自动流体检测 + Boss clamp + fog_apply 优化（历史）
 
 - **生产净增 +462 行（生产 356 模块 / 180,089 行 / 6,030,231 字节；A 319/129,911/72.14%/3,365,110；B1 27/25,305/14.05%/556,997；B2 10/24,873/13.81%/2,108,124）**：
   - `src/fog.asm`（1,177→1,371 行 / 46,300 B）：新增 `FogState`（16 B）+ `fog_state_init` / `fog_state_get_rain` / `fog_rain_update`，官方 `updateRainFogState` 逐帧缓动；`FogParameters +96 state` / `+104 deltaTicks`、`flags bit6` Boss overlay clamp（envStart<=10、envEnd<=96、skyEnd=cloudEnd=envEnd）；`fog_apply` 内联 `fog_total`/`fog_apply_color`、外提雾色 ×255/alpha、预计算距离倒数、复用 ox²+oz²。

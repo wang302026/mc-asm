@@ -13,10 +13,10 @@ t20f_table:   .skip 8
 t20f_player:  .skip 8
 t20f_out2:    .skip 8
 t20f_input:   .skip 64
-t20f_client:  .skip 704
+t20f_client:  .skip 768
 t20f_fb:      .skip 96 * 72 * 4
 t20f_zb:      .skip 96 * 72 * 4
-t20f_tmp_zeroed: .skip 704
+t20f_tmp_zeroed: .skip 768
 
 .section .rodata
 .align 16

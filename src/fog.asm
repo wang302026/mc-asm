@@ -235,6 +235,56 @@ fog_rain_update:
 .size fog_rain_update, . - fog_rain_update
 
 # ---------------------------------------------------------------------------
+# fog_environment_for(rdi=FogParameters*) -> eax environment id / -1 invalid
+# Official 26.3 FogRenderer.FOG_ENVIRONMENTS setupFog order:
+#   Lava -> PowderedSnow -> Blindness -> Darkness -> Water -> Atmospheric
+# Ids: 0 Atmospheric, 1 Water, 2 Lava, 3 PowderedSnow, 4 Blindness, 5 Darkness.
+# Colour source and darkness modifier are selected separately by fog_setup,
+# matching FogRenderer.computeFogColor (colour from fluid; blindness before
+# darkness for getModifiedDarkness).
+# ---------------------------------------------------------------------------
+.global fog_environment_for
+.type fog_environment_for, @function
+fog_environment_for:
+    test    rdi, rdi
+    jz      .Lfef_bad
+    mov     eax, dword ptr [rdi + FP_FLUID]
+    cmp     eax, 3
+    ja      .Lfef_bad
+    mov     ecx, dword ptr [rdi + FP_FLAGS]
+    cmp     eax, 2
+    je      .Lfef_lava
+    cmp     eax, 3
+    je      .Lfef_powder
+    test    ecx, FPF_BLINDNESS
+    jnz     .Lfef_blind
+    test    ecx, FPF_DARKNESS
+    jnz     .Lfef_dark
+    cmp     eax, 1
+    je      .Lfef_water
+    xor     eax, eax
+    ret
+.Lfef_lava:
+    mov     eax, 2
+    ret
+.Lfef_powder:
+    mov     eax, 3
+    ret
+.Lfef_blind:
+    mov     eax, 4
+    ret
+.Lfef_dark:
+    mov     eax, 5
+    ret
+.Lfef_water:
+    mov     eax, 1
+    ret
+.Lfef_bad:
+    mov     eax, -1
+    ret
+.size fog_environment_for, . - fog_environment_for
+
+# ---------------------------------------------------------------------------
 # fog_linear(xmm0=dist, xmm1=start, xmm2=end) -> xmm0
 # ---------------------------------------------------------------------------
 .global fog_linear
@@ -563,20 +613,56 @@ fog_setup:
     maxsd   xmm1, qword ptr [rip + fog_zero]
     minsd   xmm1, qword ptr [rip + fog_one]
     movsd   qword ptr [rsp + 24], xmm1   # darkness
-    # environment selection
-    mov     eax, dword ptr [rsp + 96]    # flags
-    test    eax, 4
-    jnz     .Lfs_blindness
-    test    eax, 8
-    jnz     .Lfs_darkness_eff
-    mov     ecx, dword ptr [rsp + 100]   # fluid
-    cmp     ecx, 1
-    je      .Lfs_water
-    cmp     ecx, 2
+    # Official computeFogColor: darknessModifyingEnvironment is chosen
+    # independently from the selected distance environment.  Blindness comes
+    # before Darkness in FOG_ENVIRONMENTS, so it wins getModifiedDarkness.
+    mov     eax, dword ptr [rsp + 96]
+    test    eax, FPF_BLINDNESS
+    jnz     .Lfs_mod_blind
+    test    eax, FPF_DARKNESS
+    jnz     .Lfs_mod_dark
+    jmp     .Lfs_mod_done
+.Lfs_mod_blind:
+    # instance.endsWithin(19) ? max(dur/20, darkness) : 1.0;
+    # infinite duration (dur < 0) => 1.0
+    movsd   xmm0, qword ptr [r12 + FP_BLIND_DUR]
+    ucomisd xmm0, qword ptr [rip + fog_zero]
+    jb      .Lfs_mod_blind_one
+    ucomisd xmm0, qword ptr [rip + fog_20]
+    jb      .Lfs_mod_blind_short
+.Lfs_mod_blind_one:
+    movsd   xmm0, qword ptr [rip + fog_one]
+    movsd   qword ptr [rsp + 24], xmm0
+    jmp     .Lfs_mod_done
+.Lfs_mod_blind_short:
+    divsd   xmm0, qword ptr [rip + fog_20]
+    maxsd   xmm0, qword ptr [rsp + 24]
+    movsd   qword ptr [rsp + 24], xmm0
+    jmp     .Lfs_mod_done
+.Lfs_mod_dark:
+    movsd   xmm0, qword ptr [r12 + FP_DARK_BLEND]
+    maxsd   xmm0, qword ptr [rip + fog_zero]
+    minsd   xmm0, qword ptr [rip + fog_one]
+    maxsd   xmm0, qword ptr [rsp + 24]
+    movsd   qword ptr [rsp + 24], xmm0
+.Lfs_mod_done:
+    # Official FogRenderer.setupFog environment order:
+    # Lava -> PowderedSnow -> Blindness -> Darkness -> Water -> Atmospheric
+    mov     rdi, r12
+    call    fog_environment_for
+    mov     dword ptr [rsp + 104], eax
+    cmp     eax, 2
     je      .Lfs_lava
-    cmp     ecx, 3
+    cmp     eax, 3
     je      .Lfs_powder
+    cmp     eax, 4
+    je      .Lfs_blindness
+    cmp     eax, 5
+    je      .Lfs_darkness_eff
+    cmp     eax, 1
+    je      .Lfs_water
     # ---- Atmospheric ----
+    mov     eax, dword ptr [rsp + 96]
     # rainFogMultiplier (steady-state target): rain * clamp((skyLight-8)/7,0,1)
     # * (rainsInBiome ? 1 : 0.5)
     movsd   xmm0, qword ptr [r12 + FP_RAIN]
@@ -651,25 +737,10 @@ fog_setup:
     mulsd   xmm2, xmm0
     addsd   xmm2, qword ptr [rsp + 32]
     movsd   qword ptr [rsp + 40], xmm2
-    # getModifiedDarkness: endsWithin(19): dur <= 19 -> max(dur/20, dark)
-    # else dark = 1.0
-    movsd   xmm3, qword ptr [r12 + FP_BLIND_DUR]
-    ucomisd xmm3, qword ptr [rip + fog_20]
-    jb      .Lfs_blind_short
-    movsd   xmm3, qword ptr [rip + fog_one]
-    movsd   qword ptr [rsp + 24], xmm3
-    jmp     .Lfs_blind_d_done
-.Lfs_blind_short:
-    divsd   xmm3, qword ptr [rip + fog_20]
-    maxsd   xmm3, qword ptr [rsp + 24]
-    movsd   qword ptr [rsp + 24], xmm3
-.Lfs_blind_d_done:
     jmp     .Lfs_blind_dist
 .Lfs_blind_inf:
     movsd   xmm2, qword ptr [rip + fog_five]
     movsd   qword ptr [rsp + 40], xmm2
-    movsd   xmm3, qword ptr [rip + fog_one]
-    movsd   qword ptr [rsp + 24], xmm3
 .Lfs_blind_dist:
     movsd   xmm2, qword ptr [rsp + 40]
     movapd  xmm0, xmm2
@@ -698,9 +769,6 @@ fog_setup:
     movsd   qword ptr [rsp + 56], xmm2
     movsd   qword ptr [rsp + 80], xmm2
     movsd   qword ptr [rsp + 88], xmm2
-    # darkness = max(blend, darkness)
-    maxsd   xmm0, qword ptr [rsp + 24]
-    movsd   qword ptr [rsp + 24], xmm0
     jmp     .Lfs_after_env
 
 .Lfs_water:
@@ -715,6 +783,7 @@ fog_setup:
     jmp     .Lfs_after_env
 
 .Lfs_lava:
+    mov     eax, dword ptr [rsp + 96]
     test    eax, 1                       # spectator
     jz      .Lfs_lava_nospec
     movsd   xmm0, qword ptr [rip + fog_neg8]
@@ -743,6 +812,7 @@ fog_setup:
     jmp     .Lfs_after_env
 
 .Lfs_powder:
+    mov     eax, dword ptr [rsp + 96]
     test    eax, 1
     jz      .Lfs_powder_nospec
     movsd   xmm0, qword ptr [rip + fog_neg8]

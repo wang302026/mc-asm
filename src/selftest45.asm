@@ -37,7 +37,7 @@ t45_faces:     .skip 70000 * 8
 t45_world:     .skip 64
 t45_player:    .skip 128
 t45_table:     .skip 16
-t45_client:    .skip 704
+t45_client:    .skip 768
 t45_tgt:       .skip 96
 t45_session:   .skip 8
 
