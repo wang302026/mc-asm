@@ -1,0 +1,48 @@
+name: sync-slice46
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-slice46.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify Slice 46 archive
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o /tmp/slice46.zip "https://aka.doubaocdn.com/s/6vXR48YmNi"
+          echo "2eea719e709453595e6836eb58f5fd83940d92c2561144e3186da2092626cee6  /tmp/slice46.zip" | sha256sum -c -
+          rm -rf /tmp/unpack && mkdir -p /tmp/unpack
+          unzip -q /tmp/slice46.zip -d /tmp/unpack
+      - name: Commit Slice 46 snapshot (preserve GitHub README)
+        run: |
+          set -euo pipefail
+          cp README.md /tmp/github-README.md
+          for p in src docs artifacts tools lang build.sh rewrite-backlog.csv; do
+            rm -rf "$p"
+            cp -a "/tmp/unpack/$p" "$p"
+          done
+          cp /tmp/github-README.md README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Slice 46: fog state/auto fluid/boss clamp + fog_apply optimization (full snapshot)"
+            git push
+          fi
+      - name: Remove one-time sync workflow
+        run: |
+          set -euo pipefail
+          git rm -f .github/workflows/sync-slice46.yml
+          git commit -m "Remove one-time sync workflow (Slice 46)"
+          git push
