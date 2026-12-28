@@ -1,0 +1,39 @@
+name: Sync Slice 47 snapshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-slice47.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.repository == 'wang302026/mc-asm'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download, verify and import Slice 47 archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 -o /tmp/mc-asm-slice47.zip "https://aka.doubaocdn.com/s/b724k87U8x"
+          echo "d9d4cdf28e1859c0df8048d153c6f664ab6b0fcbc20f70b324138f0742f1e052  /tmp/mc-asm-slice47.zip" | sha256sum -c -
+          rm -rf /tmp/mc-asm-slice47 && mkdir -p /tmp/mc-asm-slice47
+          unzip -q /tmp/mc-asm-slice47.zip -d /tmp/mc-asm-slice47
+          for d in src docs artifacts tools lang; do rm -rf "$d"; cp -a "/tmp/mc-asm-slice47/$d" "$d"; done
+          cp /tmp/mc-asm-slice47/build.sh build.sh
+          cp /tmp/mc-asm-slice47/rewrite-backlog.csv rewrite-backlog.csv
+          git config user.name "wang302026"
+          git config user.email "wang302026@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no snapshot changes"; else git commit -m "Sync Slice 47 snapshot: fog environment priority, effect APIs, lava/powder states"; git push; fi
+      - name: Remove one-shot workflow
+        run: |
+          git pull --rebase
+          git rm .github/workflows/sync-slice47.yml
+          git commit -m "Remove one-shot Slice 47 sync workflow"
+          git push
