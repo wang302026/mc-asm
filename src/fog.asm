@@ -363,15 +363,41 @@ fog_atmospheric_color:
     mov     r13, rdx                    # out3
     # locals: +0 time, +8 rain, +16 thunder, +24..47 sunDir,
     #         +48..71 color rgb, +72 renderChunks dword, +76 sunriseARGB dword,
-    #         +80 looking double
+    #         +80 looking double, +88 dimension id (-1 = overworld/legacy)
     mov     rax, qword ptr [r12 + FP_TIME]
     mov     qword ptr [rsp + 0], rax
     movsd   xmm0, qword ptr [r12 + FP_RAIN]
     movsd   qword ptr [rsp + 8], xmm0
     movsd   xmm1, qword ptr [r12 + FP_THUNDER]
     movsd   qword ptr [rsp + 16], xmm1
-    mov     rdi, rax
+    mov     dword ptr [rsp + 88], -1
+    test    dword ptr [r12 + FP_FLAGS], FPF_DIM_ENV
+    jz      .Lfac_dim_ready
+    mov     eax, dword ptr [r12 + FP_DIM_ID]
+    cmp     eax, 0
+    jl      .Lfac_dim_ready
+    cmp     eax, 2
+    jg      .Lfac_dim_ready
+    mov     dword ptr [rsp + 88], eax
+.Lfac_dim_ready:
+    # Slice 49: dimensions 1/2 use their fixed base FOG_COLOR attributes;
+    # overworld/legacy keeps the Slice 43 timeline + weather vector path.
+    mov     edi, dword ptr [rsp + 88]
+    cmp     edi, 1
+    jl      .Lfac_fog_legacy
+    cmp     edi, 2
+    jg      .Lfac_fog_legacy
+    mov     rsi, qword ptr [rsp + 0]
+    movsd   xmm0, qword ptr [rsp + 8]
+    movsd   xmm1, qword ptr [rsp + 16]
+    call    sky_env_fog_vec_dim
+    jmp     .Lfac_fog_ready
+.Lfac_fog_legacy:
+    mov     rdi, qword ptr [rsp + 0]
+    movsd   xmm0, qword ptr [rsp + 8]
+    movsd   xmm1, qword ptr [rsp + 16]
     call    sky_env_fog_vec             # xmm0/1/2 = fog rgb
+.Lfac_fog_ready:
     movsd   qword ptr [rsp + 48], xmm0
     movsd   qword ptr [rsp + 56], xmm1
     movsd   qword ptr [rsp + 64], xmm2
@@ -379,6 +405,8 @@ fog_atmospheric_color:
     mov     dword ptr [rsp + 72], eax
     cmp     eax, 4
     jl      .Lfac_sky_mix
+    cmp     dword ptr [rsp + 88], 1     # Nether/End: no day timeline, sunrise alpha 0
+    jge     .Lfac_sky_mix
     # sunX = sin(SUN_ANGLE) > 0 ? -1 : 1.  sky_timeline_sun_dir gives
     # dir.x = -sin(angle), so sunX = dir.x > 0 ? 1 : -1.
     mov     rdi, qword ptr [rsp + 0]
@@ -459,10 +487,22 @@ fog_atmospheric_color:
     movsd   xmm1, qword ptr [rip + fog_one]
     subsd   xmm1, xmm0                       # xmm1 = mixFactor
     movsd   qword ptr [rsp + 80], xmm1
+    mov     edi, dword ptr [rsp + 88]
+    cmp     edi, 1
+    jl      .Lfac_sky_legacy
+    cmp     edi, 2
+    jg      .Lfac_sky_legacy
+    mov     rsi, qword ptr [rsp + 0]
+    movsd   xmm0, qword ptr [rsp + 8]
+    movsd   xmm1, qword ptr [rsp + 16]
+    call    sky_env_sky_color_dim            # Slice 49 dimension SKY_COLOR base
+    jmp     .Lfac_sky_done
+.Lfac_sky_legacy:
     mov     rdi, qword ptr [rsp + 0]
     movsd   xmm0, qword ptr [rsp + 8]
     movsd   xmm1, qword ptr [rsp + 16]
     call    sky_weather_sky_color            # eax 0xRRGGBB
+.Lfac_sky_done:
     mov     dword ptr [rsp + 76], eax
     movsd   xmm7, qword ptr [rsp + 80]        # mixFactor
     # red

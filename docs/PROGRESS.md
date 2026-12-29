@@ -1,6 +1,25 @@
-# MC-ASM 进度报告（截至 2026-12-29 Slice 48）
+# MC-ASM 进度报告（截至 2026-12-29 Slice 49）
 
-## Slice 48：官方 DimensionType 环境属性档案 + 动态水下视觉状态机（最新）
+## Slice 49：维度视觉属性接入渲染 + 官方 26.3 End skybox（最新）
+
+- **生产净增 +1,834 行（生产 360 模块 / 183,477 行 / 6,194,829 字节；A 322/132,573/72.26%/3,451,861；B1 27/25,305/13.79%/556,997；B2 11/25,599/13.95%/2,185,971）**：
+  - `src/dimension_visual.asm`（新增 A 282 行 / 9,958 B）：从 DimensionEnv 解析 FOG_COLOR / SKY_COLOR / CLOUD_COLOR / SKY_LIGHT_COLOR / FACTOR / LEVEL / AMBIENT_COLOR / skybox / cloudHeight / fixedTime 10 组 getter；非法 id 返回 -1 / -1.0 / 0.0。
+  - `tools/gen_vanilla_end_sky.py` + `src/vanilla_end_sky.asm`（新增 B2 726 行 / 77,847 B）：官方 `end_sky.png` 128×128 导出 768 B 调色板 + 16,384 B 索引表，`--check` 校验新鲜。
+  - `src/end_sky.asm`（新增 A 377 行 / 11,956 B）：`end_sky_sample` 按官方 `SkyRenderer.buildEndSky()` 六次 Matrix4f 旋转实现 cube 六面 UV 采样（0..16 重复、最近邻、0x28 顶点色量化）；`end_sky_render` 同款 FOV 投影逐像素渲染。
+  - `src/sky_environment.asm`（786→1,058 行 / 36,478 B）：6 个 `*_dim` 包装（dim0 逐位委派旧函数；Nether/End 固定基础色、忽略天气；lightmap.fsh 精确 RGBA8：Nether `0x605042`、End `0x728072`；修复 Blue 通道未写回 bug）。
+  - `src/sky_render.asm`（921→1,008 行 / 32,116 B）：`sky_render_frame_dim`（dim0 旧路径；Nether skybox NONE 全黑/无日出星云/天气强制清零/日月固定 base angle 0/FULL_MOON；End 尾跳 `end_sky_render`）；旧 `sky_render_frame/_wx` 设 r9d=-1 后转调。
+  - `src/fog.asm`（1,488→1,528 行 / 51,953 B）：`fog_atmospheric_color` 维度 FOG_COLOR/SKY_COLOR 基础混合（dim>=1 跳过日出）；默认 renderChunks=8 精确输出 Nether `(0.16265765859356654,0.0255149279669313,0.0255149279669313)`、End `(0.07654478087105895,0.06059795278531123,0.07654478087105895)`；`fog_setup` + `fog_pack_rgb` = `0x290707` / `0x140f14`。
+  - `src/world_render.asm`（1,693→1,727 行 / 55,952 B）：Sky/Lightmap/3D 云按 RenderTarget ext3 dimId 调用 dimension-aware 入口；`src/cloud3d.asm`（1,500→1,516 行 / 46,571 B）：新增 `cloud3d_render_dim`（Nether/End 跳过 3D 云）。
+  - **修复 Slice 48 REPL 潜在堆溢出**：`src/play_host.asm` `.equ CL_SIZE, 704` → `768`，与客户端结构 768 B 一致。此前 `CL_FOG_DIM`/`CL_WATER_TIME` 落在分配区外被 framebuffer 像素覆盖，REPL `step` 后维度回退、云色异常；修复后维度跨 tick 持久。
+  - `src/selftest49.asm`（新增 1,231 行 / 38,075 B，145 条断言）：维度视觉全 getter、sky_env dim wrappers 与 lightmap 精确值、End sky 六面采样/64×48 投射逐像素、sky_render_frame_dim 四路径/字节对比、fog 精确 double + pack、client_render 三维度端到端像素差、play_session 多 tick 维度持久回归。
+  - `build.sh` 更新（A 322 / B1 27 / B2 11 / 自测 134，输出 `build/mc-asm-slice49`）；`tools/verify.sh` 更新（含 `gen_vanilla_end_sky.py --check`）；`tools/build_bench_sky.sh`/`build_bench_fog.sh` 补链新依赖。
+- **核验**：`tools/verify.sh` 7/7 PASS（`docs/slice49-verify.log`）；全量自测 **264,877 通过 / 0 失败**（+145）；`audit_asm.py` 502 文件 / 1,462,415 行 / 1,076,010 指令 / 0 未引用局部标签 / 1,408,968 disassembled / 214,535 symbols；`deep_audit.py` 17,342 FUNC / 1,389,139 reachable / 0 issues / 0 warnings / 0 source_unreachable / 134 selftest mains / missing=[]。
+- **规模**：自测 134 文件 / 1,277,896 行 / 30,022,474 字节；`src/` 500 条目；二进制 `build/mc-asm-slice49` 18,791,456 字节，SHA-256 `474ff55aabd8467f0945cf63c93ba74224bb63333a4a844a0286a99206249ac4`。
+- **真实运行**：`--repl` 640×360 PPM（Overworld / Nether / End 正午，1280×720 最近邻放大、双联/三联拼图，无生图）；`artifacts/slice49/`。Overworld 与 Slice 48 基线逐字节一致；Nether/End 相对 Overworld 均 223,874 / 230,400 像素不同（max 255 / 252）；Nether vs End 223,874 像素不同（max 59）。Nether 全黑天空暖暗地形短红雾，End 官方暗紫 End sky 纹理。
+- 详细报告：`docs/SLICE49-REPORT.md`。**边界**：仍非完整原版；维度属性未消费 cardinalLight/coordinateScale/刷怪光照/minY 之外玩法；Nether 所有位置暂用 nether_wastes 单一 biome fog override；End sky 最近邻采样且未实现 End flash；Overworld 与 Slice 48 逐像素一致；仍无窗口/GPU/实体 AI/音效/完整协议/原版世界生成/完整生存。
+
+
+## Slice 48：官方 DimensionType 环境属性档案 + 动态水下视觉状态机（历史）
 
 - **生产净增 +921 行（生产 357 模块 / 181,643 行 / 6,079,026 字节；A 320/131,465/72.38%/3,413,905；B1 27/25,305/13.93%/556,997；B2 10/24,873/13.69%/2,108,124）**：
   - `src/dimension_env.asm`（新增 A 类 423 行 / 13,384 B）：144 B `DimensionEnv` + 官方 Overworld/Nether/End 三档案（fixedTime/skyLight/ceiling/dragonFight/minY/height/logicalHeight/ambient/scale/skybox/cardinalLight/skyLightLevel/skyLightFactor/fogStart/fogEnd/skyFogEnd/cloudFogEnd/cloudHeight/fogColor/skyColor/ambientLightColor/cloudColor/skyLightColor/monsterBlockLightLimit/min/max）+ `dimension_env_count/get/id_valid/copy/validate/apply_fog` + 27 getter；`apply_fog` 写 160 B `FogParameters` 的 minY/skyLight/ext3 四距离/dimId 并置 bit7 `FPF_DIM_ENV`。

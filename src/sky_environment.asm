@@ -102,6 +102,7 @@ se_alpha_rf:    .float 0.3125
 se_alpha_tf:    .float 0.52734375
 se_target_skyf_f: .float 0.23999999463558197
 se_target_skyl_f: .float 4.0
+se_255_f:       .float 255.0
 
 .section .text
 
@@ -776,6 +777,277 @@ sky_env_lightmap_rgb:
     call    se_pack_round
     add     rsp, 64
     ret
+
+
+# ===========================================================================
+# Slice 49 - dimension-aware environment attribute wrappers
+#
+# Overworld (dim <= 0 / legacy -1) delegates bit-exactly to the Slice 43
+# overworld timeline + weather path.  Nether (1) and End (2) have no day/weather
+# timeline tags (only IN_OVERWORLD day/moon/early_game + weather layers apply),
+# so their resolved base attributes from dimension_visual.asm are returned
+# directly.  These functions are computed, not stored in FogParameters, so no
+# struct ABI changes are required.
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# se_rgb_to_vec(edi=0x00RRGGBB) -> xmm0/1/2 double RGB
+#   ARGB.vector3fFromRGB24: float32 channel/255F widened to double.
+# ---------------------------------------------------------------------------
+.type se_rgb_to_vec, @function
+se_rgb_to_vec:
+    mov     eax, edi
+    shr     eax, 16
+    and     eax, 255
+    cvtsi2ss xmm0, eax
+    divss   xmm0, dword ptr [rip + se_255_f]
+    cvtss2sd xmm0, xmm0
+    mov     eax, edi
+    shr     eax, 8
+    and     eax, 255
+    cvtsi2ss xmm1, eax
+    divss   xmm1, dword ptr [rip + se_255_f]
+    cvtss2sd xmm1, xmm1
+    mov     eax, edi
+    and     eax, 255
+    cvtsi2ss xmm2, eax
+    divss   xmm2, dword ptr [rip + se_255_f]
+    cvtss2sd xmm2, xmm2
+    ret
+
+# ---------------------------------------------------------------------------
+# sky_env_fog_vec_dim(edi=dim, rsi=dayTime, xmm0=rainRaw, xmm1=thunderRaw)
+#   -> xmm0/1/2 double RGB (0..1).  Invalid dim (>2) -> 0,0,0.
+# ---------------------------------------------------------------------------
+.global sky_env_fog_vec_dim
+.type sky_env_fog_vec_dim, @function
+sky_env_fog_vec_dim:
+    cmp     edi, 0
+    jle     .Lsefgd_legacy
+    cmp     edi, 2
+    ja      .Lsefgd_invalid
+    sub     rsp, 8
+    call    dimension_visual_fog_color  # edi already dim
+    add     rsp, 8
+    cmp     eax, 0
+    jl      .Lsefgd_invalid
+    mov     edi, eax
+    jmp     se_rgb_to_vec
+.Lsefgd_legacy:
+    mov     rdi, rsi
+    jmp     sky_env_fog_vec
+.Lsefgd_invalid:
+    xorpd   xmm0, xmm0
+    xorpd   xmm1, xmm1
+    xorpd   xmm2, xmm2
+    ret
+.size sky_env_fog_vec_dim, . - sky_env_fog_vec_dim
+
+# ---------------------------------------------------------------------------
+# sky_env_fog_color_dim(edi=dim, rsi=dayTime, xmm0=rainRaw, xmm1=thunderRaw)
+#   -> eax 0x00RRGGBB or -1 invalid
+# ---------------------------------------------------------------------------
+.global sky_env_fog_color_dim
+.type sky_env_fog_color_dim, @function
+sky_env_fog_color_dim:
+    cmp     edi, 0
+    jle     .Lsefc_legacy
+    cmp     edi, 2
+    ja      .Lsefc_bad
+    sub     rsp, 8
+    call    dimension_visual_fog_color
+    add     rsp, 8
+    ret
+.Lsefc_legacy:
+    mov     rdi, rsi
+    jmp     sky_env_fog_color
+.Lsefc_bad:
+    mov     eax, -1
+    ret
+.size sky_env_fog_color_dim, . - sky_env_fog_color_dim
+
+# ---------------------------------------------------------------------------
+# sky_env_sky_color_dim(edi=dim, rsi=dayTime, xmm0=rainRaw, xmm1=thunderRaw)
+#   -> eax 0x00RRGGBB or -1 invalid
+# ---------------------------------------------------------------------------
+.global sky_env_sky_color_dim
+.type sky_env_sky_color_dim, @function
+sky_env_sky_color_dim:
+    cmp     edi, 0
+    jle     .Lsesc_legacy
+    cmp     edi, 2
+    ja      .Lsesc_bad
+    sub     rsp, 8
+    call    dimension_visual_sky_color
+    add     rsp, 8
+    ret
+.Lsesc_legacy:
+    mov     rdi, rsi
+    jmp     sky_weather_sky_color
+.Lsesc_bad:
+    mov     eax, -1
+    ret
+.size sky_env_sky_color_dim, . - sky_env_sky_color_dim
+
+# ---------------------------------------------------------------------------
+# sky_env_cloud_color_dim(edi=dim, rsi=dayTime, xmm0=rainRaw, xmm1=thunderRaw)
+#   -> eax 0xAARRGGBB or -1 invalid
+# ---------------------------------------------------------------------------
+.global sky_env_cloud_color_dim
+.type sky_env_cloud_color_dim, @function
+sky_env_cloud_color_dim:
+    cmp     edi, 0
+    jle     .Lsecc_legacy
+    cmp     edi, 2
+    ja      .Lsecc_bad
+    sub     rsp, 8
+    call    dimension_visual_cloud_color
+    add     rsp, 8
+    ret
+.Lsecc_legacy:
+    mov     rdi, rsi
+    jmp     sky_weather_cloud_color
+.Lsecc_bad:
+    mov     eax, -1
+    ret
+.size sky_env_cloud_color_dim, . - sky_env_cloud_color_dim
+
+# ---------------------------------------------------------------------------
+# sky_env_sunrise_color_dim(edi=dim, rsi=dayTime, xmm0=rainRaw, xmm1=thunderRaw)
+#   -> eax 0xAARRGGBB or -1 invalid; Nether/End sunrise attribute default 0
+#      (ARGB 0x00000000, fully transparent) because no day timeline applies.
+# ---------------------------------------------------------------------------
+.global sky_env_sunrise_color_dim
+.type sky_env_sunrise_color_dim, @function
+sky_env_sunrise_color_dim:
+    cmp     edi, 0
+    jle     .Lsesr_legacy
+    cmp     edi, 2
+    ja      .Lsesr_bad
+    xor     eax, eax
+    ret
+.Lsesr_legacy:
+    mov     rdi, rsi
+    jmp     sky_weather_sunrise_color
+.Lsesr_bad:
+    mov     eax, -1
+    ret
+.size sky_env_sunrise_color_dim, . - sky_env_sunrise_color_dim
+
+# ---------------------------------------------------------------------------
+# sky_env_lightmap_rgb_dim(edi=dim, rsi=dayTime, xmm0=rainRaw, xmm1=thunderRaw)
+#   -> eax 0x00RRGGBB or -1 invalid
+# Exact lightmap.fsh evaluation for dimension base attributes:
+#   sky_brightness = get_brightness(1.0) * SkyFactor = SkyFactor
+#   color = clamp(ambient + skyLightColor * skyFactor)
+#   notGamma = color * (1 - (1-max(color))^4) / max(color)
+#   out = mix(color, notGamma, gamma default 0.5), RGBA8 round-to-nearest.
+# For Nether/End SkyFactor is 0 so the chromatic ambient colour dominates.
+# ---------------------------------------------------------------------------
+.global sky_env_lightmap_rgb_dim
+.type sky_env_lightmap_rgb_dim, @function
+sky_env_lightmap_rgb_dim:
+    cmp     edi, 0
+    jle     .Lseld_legacy
+    cmp     edi, 2
+    ja      .Lseld_bad
+    push    rbx
+    sub     rsp, 96
+    mov     ebx, edi                    # dim
+    # ambient RGB -> double vec
+    mov     edi, ebx
+    call    dimension_visual_ambient_color
+    cmp     eax, 0
+    jl      .Lseld_bad_frame
+    mov     edi, eax
+    call    se_rgb_to_vec
+    movsd   qword ptr [rsp + 16], xmm0
+    movsd   qword ptr [rsp + 24], xmm1
+    movsd   qword ptr [rsp + 32], xmm2
+    # sky light colour -> double vec
+    mov     edi, ebx
+    call    dimension_visual_sky_light_color
+    cmp     eax, 0
+    jl      .Lseld_bad_frame
+    mov     edi, eax
+    call    se_rgb_to_vec
+    movsd   qword ptr [rsp + 40], xmm0
+    movsd   qword ptr [rsp + 48], xmm1
+    movsd   qword ptr [rsp + 56], xmm2
+    # sky light factor
+    mov     edi, ebx
+    call    dimension_visual_sky_light_factor
+    movsd   qword ptr [rsp + 64], xmm0
+    # color = clamp(ambient + skyColor * skyFactor)
+    movsd   xmm3, qword ptr [rsp + 64]
+    movsd   xmm0, qword ptr [rsp + 40]
+    mulsd   xmm0, xmm3
+    addsd   xmm0, qword ptr [rsp + 16]
+    call    se_clamp01
+    movsd   qword ptr [rsp + 16], xmm0
+    movsd   xmm0, qword ptr [rsp + 48]
+    mulsd   xmm0, xmm3
+    addsd   xmm0, qword ptr [rsp + 24]
+    call    se_clamp01
+    movsd   qword ptr [rsp + 24], xmm0
+    movsd   xmm0, qword ptr [rsp + 56]
+    mulsd   xmm0, xmm3
+    addsd   xmm0, qword ptr [rsp + 32]
+    call    se_clamp01
+    movsd   qword ptr [rsp + 32], xmm0
+    # notGamma ratio = (1 - (1-max)^4) / max
+    movsd   xmm4, qword ptr [rsp + 16]
+    maxsd   xmm4, qword ptr [rsp + 24]
+    maxsd   xmm4, qword ptr [rsp + 32]
+    movsd   xmm5, qword ptr [rip + se_one]
+    subsd   xmm5, xmm4
+    movapd  xmm6, xmm5
+    mulsd   xmm6, xmm5
+    mulsd   xmm6, xmm6
+    movsd   xmm7, qword ptr [rip + se_one]
+    subsd   xmm7, xmm6
+    divsd   xmm7, xmm4
+    # out = color + 0.5*(color*ratio - color)
+    movsd   xmm0, qword ptr [rsp + 16]
+    movapd  xmm1, xmm0
+    mulsd   xmm1, xmm7
+    subsd   xmm1, xmm0
+    mulsd   xmm1, qword ptr [rip + se_half]
+    addsd   xmm0, xmm1
+    movsd   qword ptr [rsp + 16], xmm0
+    movsd   xmm0, qword ptr [rsp + 24]
+    movapd  xmm1, xmm0
+    mulsd   xmm1, xmm7
+    subsd   xmm1, xmm0
+    mulsd   xmm1, qword ptr [rip + se_half]
+    addsd   xmm0, xmm1
+    movsd   qword ptr [rsp + 24], xmm0
+    movsd   xmm0, qword ptr [rsp + 32]
+    movapd  xmm1, xmm0
+    mulsd   xmm1, xmm7
+    subsd   xmm1, xmm0
+    mulsd   xmm1, qword ptr [rip + se_half]
+    addsd   xmm0, xmm1
+    movsd   qword ptr [rsp + 32], xmm0
+    movsd   xmm0, qword ptr [rsp + 16]
+    movsd   xmm1, qword ptr [rsp + 24]
+    movsd   xmm2, qword ptr [rsp + 32]
+    call    se_pack_round
+    add     rsp, 96
+    pop     rbx
+    ret
+.Lseld_bad_frame:
+    mov     eax, -1
+    add     rsp, 96
+    pop     rbx
+    ret
+.Lseld_legacy:
+    mov     rdi, rsi
+    jmp     sky_env_lightmap_rgb
+.Lseld_bad:
+    mov     eax, -1
+    ret
+.size sky_env_lightmap_rgb_dim, . - sky_env_lightmap_rgb_dim
 
 .section .note.GNU-stack,"",@progbits
 

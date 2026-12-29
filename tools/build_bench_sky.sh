@@ -20,5 +20,8 @@ as --64 -o /tmp/bench_c3d.o src/cloud3d.asm
 as --64 -o /tmp/bench_fog.o src/fog.asm
 as --64 -o /tmp/bench_de.o src/dimension_env.asm
 as --64 -o /tmp/bench_dn.o src/daynight.asm
-ld -o "$OUT" /tmp/bench_sky.o /tmp/bench_wr.o /tmp/bench_rt.o /tmp/bench_ras.o /tmp/bench_ws.o /tmp/bench_vt.o /tmp/bench_sr.o /tmp/bench_vs.o /tmp/bench_dn.o /tmp/bench_tl.o /tmp/bench_sun.o /tmp/bench_stars.o /tmp/bench_wx.o /tmp/bench_env.o /tmp/bench_c3d.o /tmp/bench_fog.o /tmp/bench_de.o
+as --64 -o /tmp/bench_dv.o src/dimension_visual.asm
+as --64 -o /tmp/bench_es.o src/end_sky.asm
+as --64 -o /tmp/bench_ves.o src/vanilla_end_sky.asm
+ld -o "$OUT" /tmp/bench_sky.o /tmp/bench_wr.o /tmp/bench_rt.o /tmp/bench_ras.o /tmp/bench_ws.o /tmp/bench_vt.o /tmp/bench_sr.o /tmp/bench_vs.o /tmp/bench_dn.o /tmp/bench_tl.o /tmp/bench_sun.o /tmp/bench_stars.o /tmp/bench_wx.o /tmp/bench_env.o /tmp/bench_c3d.o /tmp/bench_fog.o /tmp/bench_de.o /tmp/bench_dv.o /tmp/bench_es.o /tmp/bench_ves.o
 echo "built: $OUT"

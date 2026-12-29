@@ -648,10 +648,24 @@ world_render_frame:
     mov     edx, dword ptr [r15 + WR_T_W]
     mov     ecx, dword ptr [r15 + WR_T_H]
     mov     r8, qword ptr [r15 + WR_T_TIME]
+    xorpd   xmm0, xmm0
+    xorpd   xmm1, xmm1
     test    dword ptr [r15 + WR_T_FLAGS], 8
-    jz      .Lwrf_sky_no_wx
+    jz      .Lwrf_sky_weather_ready
     movsd   xmm0, qword ptr [r15 + WR_T_RAIN]
     movsd   xmm1, qword ptr [r15 + WR_T_THUNDER]
+.Lwrf_sky_weather_ready:
+    # Slice 49: RenderTarget ext3 (bit9) dimension-aware sky pass
+    test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT3
+    jz      .Lwrf_sky_legacy
+    mov     r9d, dword ptr [r15 + WR_T_DIM_ID]
+    cmp     r9d, 2
+    ja      .Lwrf_sky_legacy
+    call    sky_render_frame_dim
+    jmp     .Lwrf_sky_after
+.Lwrf_sky_legacy:
+    test    dword ptr [r15 + WR_T_FLAGS], 8
+    jz      .Lwrf_sky_no_wx
     call    sky_render_frame_wx
     jmp     .Lwrf_sky_after
 .Lwrf_sky_no_wx:
@@ -692,11 +706,22 @@ world_render_frame:
     xorpd   xmm0, xmm0
     xorpd   xmm1, xmm1
     test    dword ptr [r15 + WR_T_FLAGS], 8
-    jz      .Lwrf_lm_call
+    jz      .Lwrf_lm_weather_ready
     movsd   xmm0, qword ptr [r15 + WR_T_RAIN]
     movsd   xmm1, qword ptr [r15 + WR_T_THUNDER]
+.Lwrf_lm_weather_ready:
+    # Slice 49: dimension base AMBIENT / SKY_LIGHT_COLOR / SKY_LIGHT_FACTOR
+    test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT3
+    jz      .Lwrf_lm_call
+    mov     edi, dword ptr [r15 + WR_T_DIM_ID]
+    cmp     edi, 2
+    ja      .Lwrf_lm_call
+    mov     rsi, qword ptr [r15 + WR_T_TIME]
+    call    sky_env_lightmap_rgb_dim
+    jmp     .Lwrf_lm_store
 .Lwrf_lm_call:
     call    sky_env_lightmap_rgb
+.Lwrf_lm_store:
     mov     dword ptr [rsp + WR_LM], eax
 .Lwrf_lm_done:
     # camera chunk coordinates
@@ -1096,6 +1121,15 @@ world_render_frame:
     and     eax, 1
     mov     dword ptr [rsp + WR_CPARAM + 68], eax
     lea     rdi, [rsp + WR_CPARAM]
+    # Slice 49: Nether/End have CLOUD_COLOR alpha 0 -> no 3D clouds
+    test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT3
+    jz      .Lwrf_cloud_legacy
+    mov     esi, dword ptr [r15 + WR_T_DIM_ID]
+    cmp     esi, 2
+    ja      .Lwrf_cloud_legacy
+    call    cloud3d_render_dim
+    jmp     .Lwrf_no_cloud3d
+.Lwrf_cloud_legacy:
     call    cloud3d_render
 .Lwrf_no_cloud3d:
     # Slice 45: official 26.3 FogRenderer pass (flags bit6), after terrain and

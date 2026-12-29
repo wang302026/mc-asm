@@ -12,6 +12,10 @@
 #   vs_moon_phase_ptr(edi=phase 0..7) -> rax 32x32 RGB texture pointer
 #   sky_render_frame(rdi=cam, rsi=fb, edx=w, ecx=h, r8=dayTime) -> eax 1/0
 #   sky_render_frame_wx(..., xmm0=rainRaw, xmm1=thunderRaw) -> eax 1/0
+#   sky_render_frame_dim(..., r9d=dimId, xmm0=rainRaw, xmm1=thunderRaw) -> eax 1/0
+#       dimId 0/legacy delegates legacy overworld; 1 = Nether (skybox NONE,
+#       black sky, no sunrise/stars/clouds, base sun/moon dirs, full moon);
+#       2 = End -> end_sky_render (official end_sky.png cube + 0x282828 tint).
 #       cam: camera struct (+0 x,+8 y,+16 z, +464 fwd,+488 right,+512 up,
 #            +48 aspect)
 #       fb : 32-bit 0x00RRGGBB framebuffer
@@ -68,6 +72,7 @@
 .equ SK_RAIN, 376
 .equ SK_THUNDER, 384
 .equ SK_SCALE16, 392
+.equ SK_DIM, 400                   # Slice 49: 1 = Nether dimension-aware sky, 0 = legacy
 .equ SK_FRAME, 512
 
 .equ SKQ_BASEX, 0
@@ -497,7 +502,8 @@ sky_tex_quad:
 sky_render_frame:
     xorpd   xmm0, xmm0
     xorpd   xmm1, xmm1
-    jmp     sky_render_frame_wx
+    mov     r9d, -1
+    jmp     sky_render_frame_dim
 
 # ---------------------------------------------------------------------------
 # sky_render_frame_wx(rdi=cam, rsi=fb, edx=w, ecx=h, r8=dayTime,
@@ -508,6 +514,23 @@ sky_render_frame:
 .global sky_render_frame_wx
 .type sky_render_frame_wx, @function
 sky_render_frame_wx:
+    mov     r9d, -1
+    jmp     sky_render_frame_dim
+
+# ---------------------------------------------------------------------------
+# sky_render_frame_dim(rdi=cam, rsi=fb, edx=w, ecx=h, r8=dayTime, r9d=dimId,
+#                      xmm0=rainRaw, xmm1=thunderRaw) -> eax 1/0
+#   Slice 49 dimension-aware entry.  End (2) tail-jumps to end_sky_render;
+#   Nether (1) runs the standard sky pass with dimension base attributes
+#   (skybox NONE: sky #000000, no sunrise, no stars, clouds alpha 0, sun and
+#   moon at base angle 0 = (0,1,0), FULL_MOON phase 0).  dim 0 / negative
+#   delegates bit-exactly to the Slice 38-47 overworld path.
+# ---------------------------------------------------------------------------
+.global sky_render_frame_dim
+.type sky_render_frame_dim, @function
+sky_render_frame_dim:
+    cmp     r9d, 2
+    je      end_sky_render              # End skybox: official end_sky cube
     test    rdi, rdi
     jz      .Lskf_bad
     test    rsi, rsi
@@ -529,6 +552,17 @@ sky_render_frame_wx:
     mov     rbx, r8                     # dayTime
     movsd   qword ptr [rsp + SK_RAIN], xmm0
     movsd   qword ptr [rsp + SK_THUNDER], xmm1
+    xor     eax, eax
+    cmp     r9d, 1
+    sete    al
+    mov     dword ptr [rsp + SK_DIM], eax
+    test    eax, eax
+    jz      .Lskf_dim_ready
+    # fixed-time Nether has no weather layers: force rain/thunder weights 0
+    xorpd   xmm0, xmm0
+    movsd   qword ptr [rsp + SK_RAIN], xmm0
+    movsd   qword ptr [rsp + SK_THUNDER], xmm0
+.Lskf_dim_ready:
     # vanilla celestial quad sizes: sun 30/100, moon 20/100 (half-angle / tan35 * h/2)
     cvtsi2sd xmm0, r15d
     mulsd   xmm0, qword ptr [rip + sk_sun_size]
@@ -603,17 +637,28 @@ sky_render_frame_wx:
     mov     eax, 65536
 .Lskf_scale_ok:
     mov     dword ptr [rsp + SK_SCALE16], eax
-    # official sky disc color with WeatherAttributes RAIN/THUNDER layers
-    mov     rdi, rbx
+    # sky disc colour: Slice 49 dimension base for Nether, else overworld path
     movsd   xmm0, qword ptr [rsp + SK_RAIN]
     movsd   xmm1, qword ptr [rsp + SK_THUNDER]
+    cmp     dword ptr [rsp + SK_DIM], 0
+    je      .Lskf_sky_legacy
+    mov     edi, 1
+    mov     rsi, rbx
+    call    sky_env_sky_color_dim
+    jmp     .Lskf_sky_color_done
+.Lskf_sky_legacy:
+    mov     rdi, rbx
     call    sky_weather_sky_color
+.Lskf_sky_color_done:
     mov     rdi, r13
     mov     esi, r14d
     mov     edx, r15d
     mov     ecx, eax
     call    raster_clear
-    # Slice 40: official sunrise/sunset fan, weather-adjusted color
+    # Slice 40: official sunrise/sunset fan, weather-adjusted color.
+    # Nether/End have no day timeline -> SUNRISE_SUNSET_COLOR default 0 (alpha 0).
+    cmp     dword ptr [rsp + SK_DIM], 0
+    jne     .Lskf_sunrise_skip
     mov     rdi, rbx
     movsd   xmm0, qword ptr [rsp + SK_RAIN]
     movsd   xmm1, qword ptr [rsp + SK_THUNDER]
@@ -625,6 +670,7 @@ sky_render_frame_wx:
     mov     ecx, r15d
     mov     r8, rbx
     call    sky_sunrise_render_color
+.Lskf_sunrise_skip:
     # cloudDy, drift
     movsd   xmm0, qword ptr [rip + sk_cloud_dy]
     movsd   qword ptr [rsp + SK_CLOUDDY], xmm0
@@ -639,18 +685,29 @@ sky_render_frame_wx:
     cvtsi2sd xmm0, rdx
     mulsd   xmm0, qword ptr [rip + sk_drift_c]
     movsd   qword ptr [rsp + SK_DRIFT], xmm0
-    # official cloud color (ARGB) from timeline + WeatherAttributes layers
-    mov     rdi, rbx
+    # cloud colour (ARGB): Nether base CLOUD_COLOR absent -> alpha 0, else timeline
     movsd   xmm0, qword ptr [rsp + SK_RAIN]
     movsd   xmm1, qword ptr [rsp + SK_THUNDER]
+    cmp     dword ptr [rsp + SK_DIM], 0
+    je      .Lskf_cloud_legacy
+    mov     edi, 1
+    mov     rsi, rbx
+    call    sky_env_cloud_color_dim
+    jmp     .Lskf_cloud_color_done
+.Lskf_cloud_legacy:
+    mov     rdi, rbx
     call    sky_weather_cloud_color
+.Lskf_cloud_color_done:
     mov     edx, eax
     and     eax, 0x00ffffff
     mov     dword ptr [rsp + SK_CLOUDCOL], eax
     shr     edx, 24
     and     edx, 255
     mov     dword ptr [rsp + SK_CLOUDALPHA], edx
-    # official STARS pipeline: weather-adjusted B, additive B*B
+    # official STARS pipeline: weather-adjusted B, additive B*B.
+    # Nether/End STAR_BRIGHTNESS base default 0.0 (no timeline) -> no stars.
+    cmp     dword ptr [rsp + SK_DIM], 0
+    jne     .Lskf_stars_skip
     mov     rdi, rbx
     movsd   xmm0, qword ptr [rsp + SK_RAIN]
     movsd   xmm1, qword ptr [rsp + SK_THUNDER]
@@ -661,16 +718,27 @@ sky_render_frame_wx:
     mov     ecx, r15d
     mov     r8, rbx
     call    sky_stars_render_b
+.Lskf_stars_skip:
 
     # rainBrightness == 0 -> CELESTIAL sun/moon alpha 0 contributes nothing
     cmp     dword ptr [rsp + SK_SCALE16], 0
     jle     .Lskf_clouds
     # ---------------- sun ----------------
+    cmp     dword ptr [rsp + SK_DIM], 0
+    je      .Lskf_sun_timeline
+    # fixed-time dimension: SUN_ANGLE base 0 -> dir (0, 1, 0)
+    mov     qword ptr [rsp + SK_SUNDIR], 0
+    mov     rax, qword ptr [rip + sk_one]
+    mov     qword ptr [rsp + SK_SUNDIR + 8], rax
+    mov     qword ptr [rsp + SK_SUNDIR + 16], 0
+    jmp     .Lskf_sun_dir_ready
+.Lskf_sun_timeline:
     mov     rdi, rbx
     lea     rsi, [rsp + SK_SUNDIR]
     call    sky_timeline_sun_dir
     test    eax, eax
     jz      .Lskf_moon
+.Lskf_sun_dir_ready:
     mov     rdi, r12
     lea     rsi, [rsp + SK_SUNDIR]
     movsd   xmm0, qword ptr [rsp + SK_TAN]
@@ -708,9 +776,19 @@ sky_render_frame_wx:
 
     # ---------------- moon (opposite sun, 8 phases by day = dayTime/24000) ----------------
 .Lskf_moon:
+    cmp     dword ptr [rsp + SK_DIM], 0
+    je      .Lskf_moon_timeline
+    # fixed-time dimension: MOON_ANGLE base 0 -> dir (0, 1, 0)
+    mov     qword ptr [rsp + SK_MOONDIR], 0
+    mov     rax, qword ptr [rip + sk_one]
+    mov     qword ptr [rsp + SK_MOONDIR + 8], rax
+    mov     qword ptr [rsp + SK_MOONDIR + 16], 0
+    jmp     .Lskf_moon_dir_ready
+.Lskf_moon_timeline:
     mov     rdi, rbx
     lea     rsi, [rsp + SK_MOONDIR]
     call    sky_timeline_moon_dir
+.Lskf_moon_dir_ready:
     mov     rdi, r12
     lea     rsi, [rsp + SK_MOONDIR]
     movsd   xmm0, qword ptr [rsp + SK_TAN]
@@ -732,11 +810,17 @@ sky_render_frame_wx:
     lea     eax, [r15d + 256]
     cmp     r9d, eax
     jge     .Lskf_clouds
+    cmp     dword ptr [rsp + SK_DIM], 0
+    je      .Lskf_moon_phase_timeline
+    xor     edi, edi                    # MOON_PHASE base = FULL_MOON (0)
+    jmp     .Lskf_moon_phase_ready
+.Lskf_moon_phase_timeline:
     mov     rax, rbx
     cqo
     mov     rcx, 24000
     idiv    rcx
     mov     edi, eax
+.Lskf_moon_phase_ready:
     call    vs_moon_phase_ptr
     mov     qword ptr [rsp + SK_TMP], rax
     mov     rdi, r13
@@ -755,6 +839,8 @@ sky_render_frame_wx:
 
     # ---------------- official 256x256 cloud mask on the cloud plane ----------------
 .Lskf_clouds:
+    cmp     dword ptr [rsp + SK_DIM], 0
+    jne     .Lskf_done                 # CLOUD_COLOR alpha 0 -> no Nether clouds
     cmp     dword ptr [rip + sk_flat_cloud_on], 0
     je      .Lskf_done
     movsd   xmm0, qword ptr [rip + sk_one]
@@ -917,5 +1003,6 @@ sky_render_frame_wx:
 .Lskf_bad:
     xor     eax, eax
     ret
+.size sky_render_frame_dim, . - sky_render_frame_dim
 
 .section .note.GNU-stack,"",@progbits

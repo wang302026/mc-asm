@@ -1497,4 +1497,20 @@ cloud3d_render:
     ret
 .size cloud3d_render, . - cloud3d_render
 
+# ---------------------------------------------------------------------------
+# Slice 49: cloud3d_render_dim(rdi=params, esi=dimId) -> eax faces / 0 / -1
+#   Nether (1) / End (2) have CLOUD_COLOR alpha 0 (attribute absent), so the
+#   official CloudRenderer produces no visible faces -> return 0 without
+#   touching params.  dim 0 / negative (legacy) tail-jumps cloud3d_render.
+#   Invalid dim > 2 -> 0 (no cloud pass).
+# ---------------------------------------------------------------------------
+.global cloud3d_render_dim
+.type cloud3d_render_dim, @function
+cloud3d_render_dim:
+    cmp     esi, 0
+    jle     cloud3d_render
+    xor     eax, eax
+    ret
+.size cloud3d_render_dim, . - cloud3d_render_dim
+
 .section .note.GNU-stack,"",@progbits

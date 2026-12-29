@@ -64,7 +64,7 @@ mat4,A_HANDWRITTEN,手写/直接汇编,src/mat4.asm,,709,21287
 camera,A_HANDWRITTEN,手写/直接汇编,src/camera.asm,,536,16435
 rasterizer,A_HANDWRITTEN,手写/直接汇编,src/rasterizer.asm,,1030,29996
 ppm,A_HANDWRITTEN,手写/直接汇编,src/ppm.asm,,231,5552
-world_render,A_HANDWRITTEN,手写/直接汇编,src/world_render.asm,,1693,54721
+world_render,A_HANDWRITTEN,手写/直接汇编,src/world_render.asm,,1727,55952
 input_state,A_HANDWRITTEN,手写/直接汇编,src/input_state.asm,,324,7886
 font,A_HANDWRITTEN,手写/直接汇编,src/font.asm,,327,8886
 hud,A_HANDWRITTEN,手写/直接汇编,src/hud.asm,,461,12821
@@ -346,13 +346,16 @@ world_shader,A_HANDWRITTEN,手写/直接汇编,src/world_shader.asm,,609,14594
 vanilla_textures,B2_DATA_TABLES,官方26.3资源派生-纹理数据表,src/vanilla_textures.asm,tools/gen_vanilla_textures.py,625,79155
 gui_draw,A_HANDWRITTEN,手写/直接汇编,src/gui_draw.asm,,787,22484
 vanilla_gui,B2_DATA_TABLES,官方26.3资源派生-GUI/字体/图标数据表,src/vanilla_gui.asm,tools/gen_vanilla_gui.py,5343,552850
-sky_render,A_HANDWRITTEN,手写/直接汇编,src/sky_render.asm,,921,28449
+sky_render,A_HANDWRITTEN,手写/直接汇编,src/sky_render.asm,,1008,32116
 vanilla_sky,B2_DATA_TABLES,官方26.3资源派生-天空数据表,src/vanilla_sky.asm,tools/gen_vanilla_sky.py,3160,322462
 sky_timeline,A_HANDWRITTEN,手写/直接汇编,src/sky_timeline.asm,,712,22249
 sky_sunrise,A_HANDWRITTEN,手写/直接汇编,src/sky_sunrise.asm,,809,24251
 sky_stars,A_HANDWRITTEN,手写/直接汇编-官方STARS星点quad光栅化,src/sky_stars.asm,,595,19148
 sky_weather,A_HANDWRITTEN,手写/直接汇编-官方WeatherAttributes天气层,src/sky_weather.asm,,435,15222
-sky_environment,A_HANDWRITTEN,手写/直接汇编-官方26.3环境属性/全天空lightmap,src/sky_environment.asm,,786,27481
-cloud3d,A_HANDWRITTEN,手写/直接汇编-官方26.3 CloudRenderer 3D/FAST云,src/cloud3d.asm,,1500,45864
-fog,A_HANDWRITTEN,手写/直接汇编-官方26.3 FogRenderer/环境雾/像素雾混合/逐帧雨雾状态、boss clamp 与维度雾距离 ext3,src/fog.asm,,1488,50513
+sky_environment,A_HANDWRITTEN,手写/直接汇编-官方26.3环境属性/全天空lightmap,src/sky_environment.asm,,1058,36478
+cloud3d,A_HANDWRITTEN,手写/直接汇编-官方26.3 CloudRenderer 3D/FAST云,src/cloud3d.asm,,1516,46571
+fog,A_HANDWRITTEN,手写/直接汇编-官方26.3 FogRenderer/环境雾/像素雾混合/逐帧雨雾状态、boss clamp 与维度雾距离 ext3,src/fog.asm,,1528,51953
 dimension_env,A_HANDWRITTEN,手写/直接汇编-官方26.3 DimensionType/EnvironmentAttributes 三维度属性档案与水下视觉状态机,src/dimension_env.asm,,423,13384
+dimension_visual,A_HANDWRITTEN,手写/直接汇编-官方26.3维度视觉属性解析（雾/天空/云/天空光/环境光/天空盒/云高/固定时间）,src/dimension_visual.asm,,282,9958
+end_sky,A_HANDWRITTEN,手写/直接汇编-官方26.3 End skybox纹理立方体采样与天空渲染,src/end_sky.asm,,377,11956
+vanilla_end_sky,B2_DATA_TABLES,官方26.3资源派生-End天幕调色板/索引数据表,src/vanilla_end_sky.asm,tools/gen_vanilla_end_sky.py,726,77847

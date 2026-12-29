@@ -94,6 +94,7 @@ ci_members,src/class_index.asm,same_file_only
 ci_package_count,src/class_index.asm,orphan
 ci_size_bucket,src/class_index.asm,orphan
 ci_span_len,src/class_index.asm,orphan
+cloud3d_render_dim,src/cloud3d.asm,cross_module
 cmd_out_char,src/command.asm,same_file_only
 cmd_out_cstr,src/command.asm,cross_module
 cmd_out_double,src/command.asm,same_file_only
@@ -339,6 +340,9 @@ tree_leaf_set,src/tree_gen.asm,same_file_only
 tree_place_layer_full,src/tree_gen.asm,same_file_only
 tree_place_layer_skip,src/tree_gen.asm,same_file_only
 vec3_distance_to_sqr,src/vec.asm,orphan
+ves_indices,src/vanilla_end_sky.asm,cross_module
+ves_palette,src/vanilla_end_sky.asm,cross_module
+ves_size,src/vanilla_end_sky.asm,orphan
 vg_ascii_alpha_data,src/vanilla_gui.asm,cross_module
 vg_ascii_widths,src/vanilla_gui.asm,same_file_only
 vg_crosshair_data,src/vanilla_gui.asm,cross_module

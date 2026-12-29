@@ -70,7 +70,7 @@
 .equ PS_THUNDER, 168
 .equ PS_SIZE, 176
 
-.equ CL_SIZE, 704
+.equ CL_SIZE, 768
 .equ PS_MIN_W, 16
 .equ PS_MAX_W, 640
 .equ PS_MIN_H, 12
