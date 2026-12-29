@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/sync-slice51.yml'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,16 +13,30 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Download and verify archive
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mark sync started
         run: |
-          curl -fsSL -o /tmp/mc-asm-slice51.zip "https://aka.doubaocdn.com/s/DVvoFbKpjZ"
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          date -u > docs/slice51-sync-started.txt
+          git add docs/slice51-sync-started.txt
+          git commit -m "ci: Slice 51 sync started" || true
+          git push origin HEAD:main || true
+
+      - name: Download, verify and sync Slice 51 snapshot
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 -o /tmp/mc-asm-slice51.zip "https://aka.doubaocdn.com/s/DVvoFbKpjZ"
           echo "be356aa8b651cee0403929d819bea6698b9af8b1ecc8a0cbce7984d177d25498  /tmp/mc-asm-slice51.zip" | sha256sum -c -
           rm -rf /tmp/mc-asm-slice51 && mkdir -p /tmp/mc-asm-slice51
           unzip -q /tmp/mc-asm-slice51.zip -d /tmp/mc-asm-slice51
-      - name: Sync source, docs, artifacts, tools and lang
-        run: |
           for d in src docs artifacts tools lang; do
+            mkdir -p "$d"
             rsync -a --delete "/tmp/mc-asm-slice51/$d/" "$d/"
           done
           cp /tmp/mc-asm-slice51/build.sh build.sh
@@ -33,6 +48,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
-            git commit -m "sync: Slice 51 End Gateway state + beam renderer + official end_gateway_beam table"
+            git commit -m "Sync Slice 51 snapshot: official End Gateway state + beam renderer + end_gateway_beam table"
             git push origin HEAD:main
           fi
