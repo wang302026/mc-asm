@@ -1145,6 +1145,20 @@ world_render_frame:
 .Lwrf_cloud_legacy:
     call    cloud3d_render
 .Lwrf_no_cloud3d:
+    # Slice 51: official 26.3 End gateway beam pass (THE_END dim 2 only),
+    # after terrain + clouds and before the FogRenderer pass.  Dormant global
+    # state (age=200, cd=0) draws nothing, keeping all earlier frames identical.
+    test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT3
+    jz      .Lwrf_no_gateway
+    cmp     dword ptr [r15 + WR_T_DIM_ID], 2
+    jne     .Lwrf_no_gateway
+    mov     rdi, r14
+    mov     rsi, qword ptr [r15 + WR_T_FB]
+    mov     rdx, qword ptr [r15 + WR_T_ZBUF]
+    mov     ecx, dword ptr [r15 + WR_T_W]
+    mov     r8d, dword ptr [r15 + WR_T_H]
+    call    end_gateway_global_render
+.Lwrf_no_gateway:
     # Slice 45: official 26.3 FogRenderer pass (flags bit6), after terrain and
     # clouds, over every pixel with depth < 1.0 (sky pixels untouched).
     test    dword ptr [r15 + WR_T_FLAGS], 64

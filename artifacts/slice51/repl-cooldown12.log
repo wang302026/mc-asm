@@ -1,0 +1,27 @@
+mc-asm repl: type help for commands, quit to save and exit
+commands: +w -w +a -a +d -d +space -space +shift -shift +ctrl -ctrl
+          mouse DX DY | hotbar N | attack down|up | use down|up
+          mine | place[_stone|_grass|_dirt|_wood|_sand|_snow]
+          place_hotbar (use) : consume 1 item and place selected block
+          inventory : toggle 27-slot backpack screen (mined drops)
+          time TICKS : absolute dayTime (0=06:00, 6000=noon, 12000=18:00, 18000=midnight; +24000/day)
+          weather clear|rain|thunder : 24000 ticks; rain/thunder levels ramp 0.01/tick
+          clouds off|fast|fancy : FANCY 3D extruded mesh (default), FAST flat CloudRenderer mesh, OFF
+          cloudrange N : CloudRenderer range in chunks (2..128, default 32)
+          fog on|off : official 26.3 FogRenderer pass (default on)
+          fog fluid auto|water|lava|powder | fog boss on|off
+          fog blindness TICKS | fog darkness PCT | fog nightvision PCT
+          fog watervision PCT | fog darken PCT | fog voidrange N
+          fog skylight 0..15 | fog miny N
+          fog waterauto on|off | fog watertime 0..600
+          dimension overworld|nether|end
+          endflash clock N | endflash reset : EndFlashState clock (600 ticks/seed)
+          gateway age N | gateway cooldown N | gateway gametime N | gateway pos X Y Z | gateway reset
+          step N | save | stats | help | quit
+> frame=1 quads=69074 ticks=1
+> frame=2 quads=69074 ticks=2
+> frame=3 quads=69074 ticks=3
+> frame=4 quads=69074 ticks=4
+> frame=5 quads=69074 ticks=5
+> frame=6 quads=69074 ticks=6
+> repl: saved regions=4

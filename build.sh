@@ -67,7 +67,7 @@ HANDWRITTEN_SRCS=(
   src/azalea_bloom.asm src/copper_bulb.asm src/pot_crack.asm src/warden_sonic.asm src/sculk_charge.asm
   src/composter_fill.asm src/campfire_progress.asm src/cauldron_water.asm src/hive_honey.asm
   src/bulk_states.asm
-  src/player_physics.asm src/input_script.asm src/world_shader.asm src/play_host.asm src/game_main.asm src/cloud3d.asm src/fog.asm src/dimension_env.asm src/dimension_visual.asm src/end_sky.asm src/end_flash.asm
+  src/player_physics.asm src/input_script.asm src/world_shader.asm src/play_host.asm src/game_main.asm src/cloud3d.asm src/fog.asm src/dimension_env.asm src/dimension_visual.asm src/end_sky.asm src/end_flash.asm src/end_gateway_beam.asm
 )
 GEN_RULE_SRCS=(
   src/block_edit.asm src/combat.asm src/spawn_rules.asm src/tree_gen.asm src/container_io.asm
@@ -79,7 +79,7 @@ GEN_RULE_SRCS=(
 )
 GEN_DATA_SRCS=(
   src/recipe_data.asm src/loot_data.asm src/advancement_data.asm src/worldgen_data.asm src/tag_data.asm
-  src/trade_data.asm src/class_index.asm src/vanilla_textures.asm src/vanilla_gui.asm src/vanilla_sky.asm src/vanilla_end_sky.asm src/vanilla_end_flash.asm
+  src/trade_data.asm src/class_index.asm src/vanilla_textures.asm src/vanilla_gui.asm src/vanilla_sky.asm src/vanilla_end_sky.asm src/vanilla_end_flash.asm src/vanilla_end_gateway_beam.asm
 )
 SELFTEST_SRCS=(
   src/selftest.asm src/selftest1.asm src/selftest2.asm src/selftest3.asm src/selftest4.asm src/selftest5.asm
@@ -104,7 +104,7 @@ SELFTEST_SRCS=(
   src/selftest20c.asm src/selftest20d.asm src/selftest20e.asm src/selftest20f.asm src/selftest20g.asm
   src/selftest21.asm src/selftest21b.asm src/selftest22.asm src/selftest22b.asm src/selftest23.asm
   src/selftest24.asm src/selftest25.asm src/selftest26.asm src/selftest27.asm src/selftest28.asm
-  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm src/selftest47.asm src/selftest48.asm src/selftest49.asm src/selftest50.asm
+  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm src/selftest47.asm src/selftest48.asm src/selftest49.asm src/selftest50.asm src/selftest51.asm
 )
 OBJS=()
 compile_group() {
@@ -121,8 +121,8 @@ compile_group build/obj_handwritten "${HANDWRITTEN_SRCS[@]}"
 compile_group build/obj_generated_rules "${GEN_RULE_SRCS[@]}"
 compile_group build/obj_generated_data "${GEN_DATA_SRCS[@]}"
 compile_group build/obj_selftest "${SELFTEST_SRCS[@]}"
-"$LD" -o build/mc-asm-slice50 "${OBJS[@]}"
-echo "built: build/mc-asm-slice50"
+"$LD" -o build/mc-asm-slice51 "${OBJS[@]}"
+echo "built: build/mc-asm-slice51"
 echo "  A 手写/直接汇编: ${#HANDWRITTEN_SRCS[@]} 个文件"
 echo "  B1 mcgen 规则模块: ${#GEN_RULE_SRCS[@]} 个文件"
 echo "  B2 mcgen/原版资源数据表: ${#GEN_DATA_SRCS[@]} 个文件"

@@ -81,6 +81,10 @@
 .equ PH_LOG_STATE, 300
 .equ PH_LEAVES_STATE, 301
 
+.section .bss
+.align 4
+ph_gw_tmp_pos: .skip 12
+
 .section .rodata
 .align 8
 ph_half:    .double 0.5
@@ -205,6 +209,11 @@ s_cmd_dim_nether:       .asciz "dimension nether"
 s_cmd_dim_end:          .asciz "dimension end"
 s_cmd_ef_clock:         .asciz "endflash clock "
 s_cmd_ef_reset:         .asciz "endflash reset"
+s_cmd_gw_reset:         .asciz "gateway reset"
+s_cmd_gw_age:           .asciz "gateway age "
+s_cmd_gw_cd:            .asciz "gateway cooldown "
+s_cmd_gw_gt:            .asciz "gateway gametime "
+s_cmd_gw_pos:           .asciz "gateway pos "
 ph_hotbar_states:
     .long 6, 310, 311, 300, 301, 4, 314, 313, 318
 
@@ -1402,6 +1411,100 @@ ph_parse_prefixed_int:
     ret
 .size ph_parse_prefixed_int, . - ph_parse_prefixed_int
 
+# ---------------------------------------------------------------------------
+# ph_parse_prefixed_xyz(rdi=line, rsi=prefix, rdx=out int[3]) -> eax 1/0
+# Parses "<prefix>X Y Z" with signed decimal ints -30000000..30000000.
+# ---------------------------------------------------------------------------
+.type ph_parse_prefixed_xyz, @function
+ph_parse_prefixed_xyz:
+    xor     r8d, r8d
+.Lppx_pre:
+    movzx   eax, byte ptr [rsi + r8]
+    test    al, al
+    jz      .Lppx_pre_end
+    cmp     al, byte ptr [rdi + r8]
+    jne     .Lppx_bad
+    inc     r8
+    jmp     .Lppx_pre
+.Lppx_pre_end:
+    add     rdi, r8
+    xor     r10d, r10d
+.Lppx_num:
+.Lppx_nskip:
+    movzx   eax, byte ptr [rdi]
+    cmp     al, ' '
+    je      .Lppx_nadv
+    cmp     al, 9
+    jne     .Lppx_sign
+.Lppx_nadv:
+    inc     rdi
+    jmp     .Lppx_nskip
+.Lppx_sign:
+    xor     r11d, r11d
+    cmp     al, '-'
+    jne     .Lppx_first
+    mov     r11d, 1
+    inc     rdi
+    movzx   eax, byte ptr [rdi]
+.Lppx_first:
+    cmp     al, '0'
+    jb      .Lppx_bad
+    cmp     al, '9'
+    ja      .Lppx_bad
+    xor     eax, eax
+.Lppx_digits:
+    movzx   ecx, byte ptr [rdi]
+    cmp     cl, '0'
+    jb      .Lppx_num_end
+    cmp     cl, '9'
+    ja      .Lppx_num_end
+    sub     ecx, '0'
+    imul    rax, rax, 10
+    add     rax, rcx
+    cmp     rax, 100000000
+    jg      .Lppx_bad
+    inc     rdi
+    jmp     .Lppx_digits
+.Lppx_num_end:
+    test    r11d, r11d
+    jz      .Lppx_nonneg
+    neg     rax
+.Lppx_nonneg:
+    cmp     rax, -30000000
+    jl      .Lppx_bad
+    cmp     rax, 30000000
+    jg      .Lppx_bad
+    mov     dword ptr [rdx + r10 * 4], eax
+    inc     r10d
+    cmp     r10d, 3
+    je      .Lppx_tail
+    movzx   eax, byte ptr [rdi]
+    cmp     al, ' '
+    je      .Lppx_sep
+    cmp     al, 9
+    jne     .Lppx_bad
+.Lppx_sep:
+    inc     rdi
+    jmp     .Lppx_num
+.Lppx_tail:
+    movzx   eax, byte ptr [rdi]
+    test    al, al
+    jz      .Lppx_ok
+    cmp     al, ' '
+    je      .Lppx_tadv
+    cmp     al, 9
+    jne     .Lppx_bad
+.Lppx_tadv:
+    inc     rdi
+    jmp     .Lppx_tail
+.Lppx_ok:
+    mov     eax, 1
+    ret
+.Lppx_bad:
+    xor     eax, eax
+    ret
+.size ph_parse_prefixed_xyz, . - ph_parse_prefixed_xyz
+
 .global play_session_apply_line
 .type play_session_apply_line, @function
 play_session_apply_line:
@@ -1593,6 +1696,38 @@ play_session_apply_line:
     call    ph_parse_prefixed_int
     test    r8d, r8d
     jnz     .Lpsa_ef_clock
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_gw_reset]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_gw_reset
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_gw_age]
+    xor     edx, edx
+    mov     ecx, 10000000
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_gw_age
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_gw_cd]
+    xor     edx, edx
+    mov     ecx, 1000
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_gw_cd
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_gw_gt]
+    xor     edx, edx
+    mov     ecx, 10000000
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_gw_gt
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_gw_pos]
+    lea     rdx, [rip + ph_gw_tmp_pos]
+    call    ph_parse_prefixed_xyz
+    test    eax, eax
+    jnz     .Lpsa_gw_pos
     mov     rdi, r12
     lea     rsi, [rip + s_cmd_fog_blind]
     mov     edx, -1
@@ -1823,6 +1958,30 @@ play_session_apply_line:
     mov     rdi, rax
     call    end_flash_global_set_clock
     mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_gw_reset:
+    call    end_gateway_global_reset
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_gw_age:
+    mov     rdi, rax
+    call    end_gateway_global_set_age
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_gw_cd:
+    mov     edi, eax
+    call    end_gateway_global_set_cooldown
+    jmp     .Lpsa_done
+.Lpsa_gw_gt:
+    mov     rdi, rax
+    call    end_gateway_global_set_gametime
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_gw_pos:
+    mov     edi, dword ptr [rip + ph_gw_tmp_pos]
+    mov     esi, dword ptr [rip + ph_gw_tmp_pos + 4]
+    mov     edx, dword ptr [rip + ph_gw_tmp_pos + 8]
+    call    end_gateway_global_set_pos
     jmp     .Lpsa_done
 .Lpsa_fog_blind:
     cvtsi2sd xmm0, rax

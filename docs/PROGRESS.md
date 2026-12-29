@@ -1,4 +1,17 @@
-# MC-ASM 进度报告（截至 2026-12-29 Slice 50）
+# MC-ASM 进度报告（截至 2026-12-29 Slice 51）
+
+## Slice 51：官方 26.3 End Gateway 状态机 + 光束渲染 + 官方 `end_gateway_beam.png` B2 表（最新）
+
+- **生产净增 +2,116 行（生产 364 模块 / 187,302 行 / 6,338,511 字节；A 324/136,001/72.61%/3,562,206；B1 27/25,305/13.51%/556,997；B2 13/25,996/13.88%/2,219,308）**：
+  - `src/end_gateway_beam.asm`（新增 A 1,820 行 / 59,260 B）：`EndGatewayState`（age/teleportCooldown）+ `beam_tick`（age%2400==0 → cooldown=40）/`portal_tick`（冷却递减）；`egb_extract_render_state` 复刻 `TheEndGatewayRenderer.extractRenderState` 的 spawning/cooling 优先级、MAGENTA `0xFFC74EBD`/PURPLE `0xFF8932B8`、End maxY=255/冷却距离 50、`Mth.sin(percent·π)`、`height=floor(scale·dist)`、`floorMod(gameTime,40)+partial`；`egb_beam_uv` 精确 float32（off/vv2/solid vv1/glow vv1）；`egb_beam_sample` 16×16 wrap 最近邻；`end_gateway_beam_render` 视图投影/近裁剪/透视除法/深度测试三角扇光栅（solid r=0.15 不透明写深度，glow r=0.175 alpha=32/255 混合不写深度）、官方 4 quad 顶点顺序与 `Ry(anim·2.25°-45°)`；全局 reset/tick_next/set_age/set_cooldown/set_pos/set_gametime/render（默认 age=200 休眠，partial=0、maxY=255、中心 pos+0.5,y,pos+0.5）。
+  - `tools/gen_vanilla_end_gateway_beam.py` + `src/vanilla_end_gateway_beam.asm`（新增 B2 119 行 / 7,399 B）：官方 `end_gateway_beam.png` 16×16 导出 768 B 调色板 + 256 B 索引表与 `veg_size=16`，`--check` 校验新鲜。
+  - `src/world_render.asm`（1,740→1,754 行 / 57,145 B）：`.Lwrf_no_cloud3d` 后、Fog 前，当 `flags & 0x200` 且 dim==2 调 `end_gateway_global_render`。`src/client_frame.asm`（2,185→2,189 行 / 63,308 B）：`client_init` reset、`client_frame_step` 每 tick 调 `end_gateway_global_tick_next`。`src/play_host.asm`（2,224→2,383 行 / 66,098 B）：新增 REPL `gateway reset/age N/cooldown N/gametime N/pos X Y Z`（`ph_parse_prefixed_xyz` + `ph_gw_tmp_pos`）；`src/game_main.asm` help 更新（669 行不变）。
+  - `src/selftest51.asm`（新增 817 行 / 26,947 B，194 条断言）：A 状态 API/边界/beam+portal tick；B 20 组 extractRenderState float32 位矢量（含 both 优先级、gt=-1/40/41）；C 官方纹理 9 个样点含 wrap；D 6 组 UV float32 位精确值；E 64×48 合成相机渲染（背景、变化像素 16..2000、alpha=0xFF、zbuf 深度写入、height=0 返回 0、NULL 返回 -1、global 休眠不写像素、age=50 绘制返回 1）；F REPL gateway 命令、client reset、malformed pos、`dimension end` + `play_session_step` age/cooldown/gametime 推进。
+  - 调试修复：删 `egb_state_spawn_percent` 多余 `maxss`；`eb_raster_tri` 用 `r14d` 替代 `ebx` 保存像素索引以保住 p0；全局状态从 `.bss` 零值改为 `.data` age=200 睡眠。
+  - `build.sh` 更新（A 324 / B1 27 / B2 13 / 自测 136，输出 `build/mc-asm-slice51`）；`src/selftest.asm` 接入 `selftest51_main` 并改 PASS 文本为 slice 51；`tools/verify.sh` 断言 265,328 + `gen_vanilla_end_gateway_beam.py --check`；`tools/build_bench_sky.sh` 补链；`tools/deep_audit.py` 摘要 header 使用实际 BIN。
+  - 核验：`tools/verify.sh` 7/7 PASS（`docs/slice51-verify.log`）；全量自测 **265,328 通过 / 0 失败**（+194，`docs/slice51-test.log`）；`audit_asm.py` 508 文件 / 1,467,916 行 / 1,079,513 指令 / 0 unused local labels / 214,952 symbols；`deep_audit.py build/mc-asm-slice51` 17,412 FUNC / 1,393,001 reachable / 0 cfg_conflicts / 0 issues / 0 warnings / 0 source_unreachable / 136 selftest_mains / missing=[]；二进制 18,833,056 B，SHA-256 `7b74484bd6594d3cecc51a9c57eee52069136ce2f28ad8b812d7c16522c15e07`。
+  - 真实截图（`artifacts/slice51/`，`build/mc-asm-slice51 --repl` 真实 PPM 2× 最近邻拼图，无生图/改图）：baseline diff=0；spawn50 diff=1,984 max=368 bbox(527..617,0..348) MAGENTA 长光束；spawn100-gt10 diff=2,522 max=372 bbox(527..618,0..348)，相对 spawn50 diff=2,474 max=316；cooldown12 diff=1,528 max=286 bbox(527..604,54..348) PURPLE 较短光束。报告见 `docs/SLICE51-REPORT.md`。
+  - 边界：未实现官方 `submitCube(..., RenderTypes.endGateway())` end portal 程序化 cube shader；beam 未做背面剔除，glow 为 alpha 32/255 正常混合；仍为 640×360 无头软件渲染，End 玩法（末影龙/返回传送门/折跃门交互）未完整。
 
 ## Slice 50：官方 26.3 EndFlashState + End flash 天空叠加 + End lightmap 增强（最新）
 

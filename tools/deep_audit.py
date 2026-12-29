@@ -412,7 +412,7 @@ def refs_html(xs):
 
 with open('docs/deep-audit-summary.md', 'w') as f:
     f.write('# Deep audit summary\n\n')
-    f.write('Scope: every ELF `FUNC` symbol in `build/mc-asm-slice33`, CFG-sensitive control-flow / stack / ABI-reachability check, plus source-level unreachable-line scan and export-vs-selftest token coverage.\n\n')
+    f.write(f'Scope: every ELF `FUNC` symbol in `{BIN}`, CFG-sensitive control-flow / stack / ABI-reachability check, plus source-level unreachable-line scan and export-vs-selftest token coverage.\n\n')
     f.write('## Machine-code audit\n\n')
     f.write(f'- FUNC symbols analyzed: {len(rows)}\n')
     f.write(f'- reachable machine instructions: {sum(r["reachable_insns"] for r in rows)}\n')
