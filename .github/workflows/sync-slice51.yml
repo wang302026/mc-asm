@@ -18,29 +18,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Mark sync started
+      - name: Download, verify and sync Slice 51 delta
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          date -u > docs/slice51-sync-started.txt
-          git add docs/slice51-sync-started.txt
-          git commit -m "ci: Slice 51 sync started" || true
-          git push origin HEAD:main || true
-
-      - name: Download, verify and sync Slice 51 snapshot
-        run: |
-          set -euo pipefail
-          curl -fsSL --retry 5 -o /tmp/mc-asm-slice51.zip "https://aka.doubaocdn.com/s/DVvoFbKpjZ"
-          echo "be356aa8b651cee0403929d819bea6698b9af8b1ecc8a0cbce7984d177d25498  /tmp/mc-asm-slice51.zip" | sha256sum -c -
-          rm -rf /tmp/mc-asm-slice51 && mkdir -p /tmp/mc-asm-slice51
-          unzip -q /tmp/mc-asm-slice51.zip -d /tmp/mc-asm-slice51
-          for d in src docs artifacts tools lang; do
-            mkdir -p "$d"
-            rsync -a --delete "/tmp/mc-asm-slice51/$d/" "$d/"
-          done
-          cp /tmp/mc-asm-slice51/build.sh build.sh
-          cp /tmp/mc-asm-slice51/rewrite-backlog.csv rewrite-backlog.csv
+          curl -fsSL --retry 5 -o /tmp/slice51-delta.zip "https://aka.doubaocdn.com/s/7wsHpa2S2e"
+          echo "7e7dbacb0325a4126b3e4653bb4279ad4e42b24f011dbd33a2b753db87b3b718  /tmp/slice51-delta.zip" | sha256sum -c -
+          unzip -q -o /tmp/slice51-delta.zip -d .
+          rm -f docs/slice51-sync-started.txt
           chmod +x build.sh tools/*.sh
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
