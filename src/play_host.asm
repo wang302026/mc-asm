@@ -203,6 +203,8 @@ s_cmd_fog_wtime:        .asciz "fog watertime "
 s_cmd_dim_overworld:    .asciz "dimension overworld"
 s_cmd_dim_nether:       .asciz "dimension nether"
 s_cmd_dim_end:          .asciz "dimension end"
+s_cmd_ef_clock:         .asciz "endflash clock "
+s_cmd_ef_reset:         .asciz "endflash reset"
 ph_hotbar_states:
     .long 6, 310, 311, 300, 301, 4, 314, 313, 318
 
@@ -1580,6 +1582,18 @@ play_session_apply_line:
     test    eax, eax
     jz      .Lpsa_dim_end
     mov     rdi, r12
+    lea     rsi, [rip + s_cmd_ef_reset]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_ef_reset
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_ef_clock]
+    xor     edx, edx
+    mov     ecx, 1000000000
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_ef_clock
+    mov     rdi, r12
     lea     rsi, [rip + s_cmd_fog_blind]
     mov     edx, -1
     mov     ecx, 72000
@@ -1799,6 +1813,15 @@ play_session_apply_line:
     call    client_set_fog_flags
     test    eax, eax
     jz      .Lpsa_bad_inner
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_ef_reset:
+    call    end_flash_global_reset
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_ef_clock:
+    mov     rdi, rax
+    call    end_flash_global_set_clock
     mov     eax, 1
     jmp     .Lpsa_done
 .Lpsa_fog_blind:

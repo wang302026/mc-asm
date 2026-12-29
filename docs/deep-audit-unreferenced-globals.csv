@@ -112,6 +112,9 @@ em_at,src/entity.asm,orphan
 em_clear,src/entity.asm,orphan
 em_find_by_id,src/entity.asm,same_file_only
 em_remove_at,src/entity.asm,same_file_only
+end_flash_global_get_x_angle,src/end_flash.asm,same_file_only
+end_flash_global_get_y_angle,src/end_flash.asm,same_file_only
+end_flash_render_global,src/end_flash.asm,cross_module
 end_portal_frame_clear,src/end_portal_frame.asm,orphan
 entity_add_motion,src/entity.asm,orphan
 entity_discard,src/entity.asm,cross_module
@@ -219,6 +222,7 @@ mth_lerp2_d,src/mth.asm,orphan
 mth_positive_modulo_d,src/mth.asm,orphan
 mth_positive_modulo_f,src/mth.asm,orphan
 mth_positive_modulo_i,src/mth.asm,orphan
+mth_sin_table,src/mth.asm,cross_module
 mth_wrap_degrees_l,src/mth.asm,orphan
 net_serve,src/net.asm,orphan
 noise_grad2,src/noise.asm,same_file_only
@@ -340,6 +344,8 @@ tree_leaf_set,src/tree_gen.asm,same_file_only
 tree_place_layer_full,src/tree_gen.asm,same_file_only
 tree_place_layer_skip,src/tree_gen.asm,same_file_only
 vec3_distance_to_sqr,src/vec.asm,orphan
+vef_indices,src/vanilla_end_flash.asm,cross_module
+vef_palette,src/vanilla_end_flash.asm,cross_module
 ves_indices,src/vanilla_end_sky.asm,cross_module
 ves_palette,src/vanilla_end_sky.asm,cross_module
 ves_size,src/vanilla_end_sky.asm,orphan

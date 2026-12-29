@@ -530,7 +530,7 @@ sky_render_frame_wx:
 .type sky_render_frame_dim, @function
 sky_render_frame_dim:
     cmp     r9d, 2
-    je      end_sky_render              # End skybox: official end_sky cube
+    je      .Lskf_end_sky               # End skybox: end_sky cube + EndFlashState
     test    rdi, rdi
     jz      .Lskf_bad
     test    rsi, rsi
@@ -1002,6 +1002,43 @@ sky_render_frame_dim:
     ret
 .Lskf_bad:
     xor     eax, eax
+    ret
+
+# Slice 50: End skybox pass = official end_sky cube followed by the official
+# EndFlashState quad overlay (global state, partialTicks=1.0).
+.Lskf_end_sky:
+    test    rdi, rdi
+    jz      .Lskf_bad
+    test    rsi, rsi
+    jz      .Lskf_bad
+    test    edx, edx
+    jle     .Lskf_bad
+    test    ecx, ecx
+    jle     .Lskf_bad
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    sub     rsp, 8
+    mov     r12, rdi
+    mov     r13, rsi
+    mov     r14d, edx
+    mov     ebx, ecx
+    call    end_sky_render
+    test    eax, eax
+    jz      .Lskf_end_zero
+    mov     rdi, r12
+    mov     rsi, r13
+    mov     edx, r14d
+    mov     ecx, ebx
+    call    end_flash_render_global
+    mov     eax, 1
+.Lskf_end_zero:
+    add     rsp, 8
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
     ret
 .size sky_render_frame_dim, . - sky_render_frame_dim
 

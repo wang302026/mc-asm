@@ -1,4 +1,18 @@
-# MC-ASM 进度报告（截至 2026-12-29 Slice 49）
+# MC-ASM 进度报告（截至 2026-12-29 Slice 50）
+
+## Slice 50：官方 26.3 EndFlashState + End flash 天空叠加 + End lightmap 增强（最新）
+
+- **生产净增 +1,709 行（生产 362 模块 / 185,186 行 / 6,266,880 字节；A 323/134,004/72.36%/3,497,974；B1 27/25,305/13.66%/556,997；B2 12/25,877/13.97%/2,211,909）**：
+  - `src/end_flash.asm`（新增 A 1,336 行 / 43,006 B）：官方 `EndFlashState` 32 B 结构 + `tick(clockTime)` 600 tick/seed 随机与 `Mth.sin` 强度曲线、getters、`flashStarted` 边沿、partial lerp；全局状态 reset/set_clock/tick_next；`end_flash_sample` 最近邻 64×64 采样；`end_flash_render` 按 `SkyRenderer.renderEndFlash` 的 `Ry(180-yAngle)·Rx(-90-xAngle)`、60×60 平面 + y=100、近裁剪、透视校正重心 UV、top-left 光栅化与 OVERLAY `texRGB*I²` 加色 clamp；`render_state/global` 包装。
+  - `tools/gen_vanilla_end_flash.py` + `src/vanilla_end_flash.asm`（新增 B2 278 行 / 25,938 B）：官方 `end_flash.png` 64×64 导出 768 B 调色板 + 4,096 B 索引表与 `vef_size=64`，`--check` 校验新鲜。
+  - `src/sky_render.asm`（1,008→1,045 行）：dim2 End 分支 `end_sky_render` 后调用 `end_flash_render_global(1.0)`；clock 0 时画面与 Slice 49 逐字节一致。`src/sky_environment.asm`（1,058→1,075 行）：新增 `sky_env_lightmap_rgb_dim_ef`，End 把 `endFlashIntensity` 加到 `skyFactor`（0.5→`0xbc96d0`、1.0→`0xeba7ff`、0 保持 `0x728072`；Nether 忽略）。
+  - `src/world_render.asm`（1,727→1,740 行）：dim2 lightmap 调用 `end_flash_global_get_intensity` 并走 `_ef` 版本（新增 `WR_LM_EF=832` 临时槽）。`src/client_frame.asm`（2,181→2,185 行）：`client_init` reset、`client_frame_step` 每 tick 推进全局 clock；`src/play_host.asm`（2,201→2,224 行）新增 `endflash clock N`（0..1e9）/`endflash reset`，`src/game_main.asm` help 更新；`src/mth.asm` 导出 `mth_sin_table`。
+  - `src/selftest50.asm`（新增 859 行 / 27,936 B，257 条断言）：Java 参考向量 26×7 字段（clock 0..5999）、started 边沿与 886 partial lerp、官方纹理样点、精确投影/UV/强度平方/加色/clamp/拒绝/886 角度中心、lightmap 精确值、`sky_render_frame_dim` dim2 与手工 End sky+flash 逐字节一致、no-flash 与 Slice 49 逐字节一致、REPL `endflash` 命令与 `play_session_step` clock 递增。
+  - `build.sh` 更新（A 323 / B1 27 / B2 12 / 自测 135，输出 `build/mc-asm-slice50`）；`tools/verify.sh` 更新断言数 265,134 与 `gen_vanilla_end_flash.py --check`；`tools/build_bench_sky.sh` 补链 `end_flash`/`vanilla_end_flash`/`mth`/`random` 并移除 `bench_sky.asm` 的 `mth_floor_d` stub 冲突。
+- **核验**：`tools/verify.sh` 7/7 PASS（`docs/slice50-verify.log`）；全量自测 **265,134 通过 / 0 失败**（+257）；`audit_asm.py` 505 文件 / 1,464,982 行 / 1,077,606 指令 / 0 未引用局部标签 / 1,410,914 disassembled / 214,725 symbols；`deep_audit.py` 17,375 FUNC / 1,390,909 reachable / 0 issues / 0 warnings / 0 source_unreachable / 135 selftest mains / missing=[]。
+- **规模**：自测 135 文件 / 1,278,756 行 / 30,050,438 字节；`src/` 503 条目 / 36,624,686 字节；二进制 `build/mc-asm-slice50` 18,812,416 字节，SHA-256 `144ca92c54907e6fe1ff78450edf31a23d1bc0dd8c3a8c58d4a1809d4d233064`。
+- **真实运行**：`--repl` 640×360 PPM（End 仰视无闪光 / clock886 / clock1486 / clock2030，1280×720 最近邻放大与四联/三联拼图，无生图）；`artifacts/slice50/`。相对无闪光基线变化像素 43,317 / 57,749 / 6,686（/230,400），呈现不同角度的紫色椭圆、圆盘与薄条闪光。
+- 详细报告：`docs/SLICE50-REPORT.md`。**边界**：仍非完整原版；End 仅实现 skybox + End flash + 维度视觉/天光属性，未实现末地城/末影龙/返回传送门/折跃门等玩法；无窗口/GPU/实体 AI/音效/完整协议/原版世界生成/完整生存；End flash 旋转用官方 `Mth.sin` float 查表。
 
 ## Slice 49：维度视觉属性接入渲染 + 官方 26.3 End skybox（最新）
 

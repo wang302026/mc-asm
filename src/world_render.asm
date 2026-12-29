@@ -131,6 +131,7 @@
 .equ WR_CLIPUV, 672
 .equ WR_LM, 660      # Slice 43: terrain lightmap RGB tint (0x00RRGGBB)
 .equ WR_CPARAM, 760  # Slice 44: cloud3d_render params (72 bytes, 760..831)
+.equ WR_LM_EF, 832   # Slice 50: temp save rain/thunder around End flash intensity call
 .equ WR_FRAME, 848
 
 .equ WR_FACE0_SHADE, 140
@@ -717,7 +718,19 @@ world_render_frame:
     cmp     edi, 2
     ja      .Lwrf_lm_call
     mov     rsi, qword ptr [r15 + WR_T_TIME]
-    call    sky_env_lightmap_rgb_dim
+    xorpd   xmm2, xmm2
+    cmp     edi, 2
+    jne     .Lwrf_lm_dim_go
+    # Slice 50: EndFlashState intensity boosts End lightmap skyFactor
+    movsd   qword ptr [rsp + WR_LM_EF], xmm0
+    movsd   qword ptr [rsp + WR_LM_EF + 8], xmm1
+    movsd   xmm0, qword ptr [rip + wr_one_d]
+    call    end_flash_global_get_intensity
+    movapd  xmm2, xmm0
+    movsd   xmm0, qword ptr [rsp + WR_LM_EF]
+    movsd   xmm1, qword ptr [rsp + WR_LM_EF + 8]
+.Lwrf_lm_dim_go:
+    call    sky_env_lightmap_rgb_dim_ef
     jmp     .Lwrf_lm_store
 .Lwrf_lm_call:
     call    sky_env_lightmap_rgb

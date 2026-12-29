@@ -247,6 +247,8 @@ client_init:
     jz      .Lcfi_bad
     # Slice 46: each new client/session starts with zero rainFogMultiplier
     call    world_render_reset_fog_state
+    # Slice 50: reset global EndFlashState + THE_END clock to Java defaults
+    call    end_flash_global_reset
     mov     eax, 1
     jmp     .Lcfi_done
 .Lcfi_bad:
@@ -1150,6 +1152,8 @@ client_frame_step:
     # Slice 48: official LocalPlayer waterVisionTime update + getWaterVision
     mov     rdi, rbx
     call    client_water_vision_tick
+    # Slice 50: advance THE_END clock and tick official EndFlashState
+    call    end_flash_global_tick_next
     mov     rdi, rbx
     call    client_render
     test    eax, eax

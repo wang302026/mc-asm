@@ -23,6 +23,7 @@
 
 .section .rodata
 .align 16
+.global mth_sin_table
 mth_sin_table:
     .incbin "src/sin_table.bin"
 .align 16

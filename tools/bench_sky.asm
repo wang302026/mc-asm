@@ -11,8 +11,6 @@ bsky_hdr: .asciz "world_render_fill_sky_500x320x240_ns="
 # Dummy stubs for unrelated world_render_frame dependencies.
 .global mat4_transform_point
 mat4_transform_point: ret
-.global mth_floor_d
-mth_floor_d: pxor xmm0, xmm0; ret
 .global world_get_block
 world_get_block: xor eax, eax; ret
 .global voxelmesh_section

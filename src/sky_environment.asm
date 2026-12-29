@@ -947,6 +947,17 @@ sky_env_sunrise_color_dim:
 .global sky_env_lightmap_rgb_dim
 .type sky_env_lightmap_rgb_dim, @function
 sky_env_lightmap_rgb_dim:
+    xorpd   xmm2, xmm2                  # Slice 50: no End flash boost by default
+    jmp     sky_env_lightmap_rgb_dim_ef
+.size sky_env_lightmap_rgb_dim, . - sky_env_lightmap_rgb_dim
+
+.global sky_env_lightmap_rgb_dim_ef
+.type sky_env_lightmap_rgb_dim_ef, @function
+# sky_env_lightmap_rgb_dim_ef(edi=dim, rsi=dayTime, xmm0=rain, xmm1=thunder,
+#                             xmm2=endFlashIntensity)
+# Same as sky_env_lightmap_rgb_dim, but for dim 2 adds endFlashIntensity to
+# the sky light factor (LightmapRenderStateExtractor: skyFactor += flash).
+sky_env_lightmap_rgb_dim_ef:
     cmp     edi, 0
     jle     .Lseld_legacy
     cmp     edi, 2
@@ -954,6 +965,11 @@ sky_env_lightmap_rgb_dim:
     push    rbx
     sub     rsp, 96
     mov     ebx, edi                    # dim
+    cmp     ebx, 2
+    je      .Lseld_ef_dim_ok
+    xorpd   xmm2, xmm2
+.Lseld_ef_dim_ok:
+    movsd   qword ptr [rsp + 72], xmm2  # End flash skyFactor boost
     # ambient RGB -> double vec
     mov     edi, ebx
     call    dimension_visual_ambient_color
@@ -977,6 +993,7 @@ sky_env_lightmap_rgb_dim:
     # sky light factor
     mov     edi, ebx
     call    dimension_visual_sky_light_factor
+    addsd   xmm0, qword ptr [rsp + 72]
     movsd   qword ptr [rsp + 64], xmm0
     # color = clamp(ambient + skyColor * skyFactor)
     movsd   xmm3, qword ptr [rsp + 64]
@@ -1047,7 +1064,7 @@ sky_env_lightmap_rgb_dim:
 .Lseld_bad:
     mov     eax, -1
     ret
-.size sky_env_lightmap_rgb_dim, . - sky_env_lightmap_rgb_dim
+.size sky_env_lightmap_rgb_dim_ef, . - sky_env_lightmap_rgb_dim_ef
 
 .section .note.GNU-stack,"",@progbits
 

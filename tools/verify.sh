@@ -1,11 +1,11 @@
 #!/bin/bash
-# Automated verification for MC-ASM Slice 49: generated-source freshness,
+# Automated verification for MC-ASM Slice 50: generated-source freshness,
 # clean pure-asm build, full selftest, static purity, determinism, benchmarks,
 # and line-by-line source + binary audit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-BIN=build/mc-asm-slice49
+BIN=build/mc-asm-slice50
 fail() { echo "VERIFY FAIL: $*" >&2; exit 1; }
 
 echo "== 1/7 generated asm freshness =="
@@ -22,20 +22,22 @@ python3 tools/gen_vanilla_sky.py --check > /tmp/vanilla-sky.check.log || { cat /
 cat /tmp/vanilla-sky.check.log
 python3 tools/gen_vanilla_end_sky.py --check > /tmp/vanilla-end-sky.check.log || { cat /tmp/vanilla-end-sky.check.log; fail "src/vanilla_end_sky.asm is stale"; }
 cat /tmp/vanilla-end-sky.check.log
-echo "OK: lang/*.mc == src/*.asm + vanilla texture/GUI/sky/end-sky banks fresh"
+python3 tools/gen_vanilla_end_flash.py --check > /tmp/vanilla-end-flash.check.log || { cat /tmp/vanilla-end-flash.check.log; fail "src/vanilla_end_flash.asm is stale"; }
+cat /tmp/vanilla-end-flash.check.log
+echo "OK: lang/*.mc == src/*.asm + vanilla texture/GUI/sky/end-sky/end-flash banks fresh"
 
 echo "== 2/7 clean build =="
 rm -f build/*.o "$BIN"
-./build.sh > docs/slice49-build.log 2>&1 || { tail -30 docs/slice49-build.log; fail "build failed"; }
-grep -q "^built: $BIN$" docs/slice49-build.log || fail "missing build marker"
+./build.sh > docs/slice50-build.log 2>&1 || { tail -30 docs/slice50-build.log; fail "build failed"; }
+grep -q "^built: $BIN$" docs/slice50-build.log || fail "missing build marker"
 echo "OK: $(stat -c %s "$BIN") bytes"
 
 echo "== 3/7 full selftest =="
-timeout 180 "./$BIN" > docs/slice49-test.log 2>&1 || { tail -30 docs/slice49-test.log; fail "selftest exit nonzero"; }
-grep -q '^tests failed: 0$' docs/slice49-test.log || fail "selftest failures"
-grep -q '^tests passed: 264877$' docs/slice49-test.log || fail "unexpected assertion count"
-grep -q '^RESULT: PASS - mc-asm slice 49$' docs/slice49-test.log || fail "missing PASS summary"
-grep -E '^(tests passed|tests failed|RESULT):' docs/slice49-test.log
+timeout 180 "./$BIN" > docs/slice50-test.log 2>&1 || { tail -30 docs/slice50-test.log; fail "selftest exit nonzero"; }
+grep -q '^tests failed: 0$' docs/slice50-test.log || fail "selftest failures"
+grep -q '^tests passed: 265134$' docs/slice50-test.log || fail "unexpected assertion count"
+grep -q '^RESULT: PASS - mc-asm slice 50$' docs/slice50-test.log || fail "missing PASS summary"
+grep -E '^(tests passed|tests failed|RESULT):' docs/slice50-test.log
 
 echo "== 4/7 static purity checks =="
 if readelf -d "$BIN" | grep -q NEEDED; then fail "binary has dynamic dependencies"; fi
@@ -47,13 +49,13 @@ for f in src/*.asm; do
   [ "$(tail -c 1 "$f" | wc -l)" -eq 1 ] || { echo "missing trailing newline: $f"; bad_note=1; }
 done
 [ "$bad_note" -eq 0 ] || fail "GNU-stack note or EOF newline missing"
-if grep -q 'Warning:' docs/slice49-build.log; then fail "assembler warnings in build log"; fi
+if grep -q 'Warning:' docs/slice50-build.log; then fail "assembler warnings in build log"; fi
 if grep -Eq 't20[d-f]_mk[0-9]|^\s*(D_DONE|E_DONE)\b' src/selftest20*.asm; then fail "debug markers remain"; fi
 echo "OK: no NEEDED libs, no C/C++/Rust in src/, build.sh is as+ld only, all .asm have GNU-stack"
 
 echo "== 5/7 determinism (two runs) =="
 timeout 180 "./$BIN" > /tmp/mc-asm-run2.log 2>&1
-diff -q docs/slice49-test.log /tmp/mc-asm-run2.log >/dev/null || fail "selftest output not deterministic"
+diff -q docs/slice50-test.log /tmp/mc-asm-run2.log >/dev/null || fail "selftest output not deterministic"
 echo "OK: identical output across runs"
 
 echo "== 6/7 benchmarks (raster + sky + fog) =="
@@ -64,9 +66,9 @@ echo "== 6/7 benchmarks (raster + sky + fog) =="
   for i in 1 2 3; do ./build/bench-raster; done
   for i in 1 2 3; do ./build/bench-sky; done
   for i in 1 2 3; do ./build/bench-fog; done
-} | tee docs/slice49-bench.log
+} | tee docs/slice50-bench.log
 
 echo "== 7/7 line-by-line audit =="
-python3 tools/audit_asm.py "$BIN" | tee docs/slice49-audit.log
-grep -q '^AUDIT PASS:' docs/slice49-audit.log || fail "audit failed"
+python3 tools/audit_asm.py "$BIN" | tee docs/slice50-audit.log
+grep -q '^AUDIT PASS:' docs/slice50-audit.log || fail "audit failed"
 echo "VERIFY PASS"
