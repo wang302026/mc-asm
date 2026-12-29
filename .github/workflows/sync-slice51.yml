@@ -1,0 +1,38 @@
+name: sync-slice51
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-slice51.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify archive
+        run: |
+          curl -fsSL -o /tmp/mc-asm-slice51.zip "https://aka.doubaocdn.com/s/DVvoFbKpjZ"
+          echo "be356aa8b651cee0403929d819bea6698b9af8b1ecc8a0cbce7984d177d25498  /tmp/mc-asm-slice51.zip" | sha256sum -c -
+          rm -rf /tmp/mc-asm-slice51 && mkdir -p /tmp/mc-asm-slice51
+          unzip -q /tmp/mc-asm-slice51.zip -d /tmp/mc-asm-slice51
+      - name: Sync source, docs, artifacts, tools and lang
+        run: |
+          for d in src docs artifacts tools lang; do
+            rsync -a --delete "/tmp/mc-asm-slice51/$d/" "$d/"
+          done
+          cp /tmp/mc-asm-slice51/build.sh build.sh
+          cp /tmp/mc-asm-slice51/rewrite-backlog.csv rewrite-backlog.csv
+          chmod +x build.sh tools/*.sh
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "sync: Slice 51 End Gateway state + beam renderer + official end_gateway_beam table"
+            git push origin HEAD:main
+          fi
