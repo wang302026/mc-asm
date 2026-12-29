@@ -197,6 +197,12 @@ s_cmd_fog_darken:       .asciz "fog darken "
 s_cmd_fog_vr:           .asciz "fog voidrange "
 s_cmd_fog_skl:          .asciz "fog skylight "
 s_cmd_fog_miny:         .asciz "fog miny "
+s_cmd_fog_wauto_on:     .asciz "fog waterauto on"
+s_cmd_fog_wauto_off:    .asciz "fog waterauto off"
+s_cmd_fog_wtime:        .asciz "fog watertime "
+s_cmd_dim_overworld:    .asciz "dimension overworld"
+s_cmd_dim_nether:       .asciz "dimension nether"
+s_cmd_dim_end:          .asciz "dimension end"
 ph_hotbar_states:
     .long 6, 310, 311, 300, 301, 4, 314, 313, 318
 
@@ -1542,6 +1548,38 @@ play_session_apply_line:
     test    eax, eax
     jz      .Lpsa_fog_boss_off
     mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_wauto_on]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_wauto_on
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_wauto_off]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_fog_wauto_off
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_fog_wtime]
+    xor     edx, edx
+    mov     ecx, 600
+    call    ph_parse_prefixed_int
+    test    r8d, r8d
+    jnz     .Lpsa_fog_wtime
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_dim_overworld]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_dim_overworld
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_dim_nether]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_dim_nether
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_dim_end]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_dim_end
+    mov     rdi, r12
     lea     rsi, [rip + s_cmd_fog_blind]
     mov     edx, -1
     mov     ecx, 72000
@@ -1827,6 +1865,38 @@ play_session_apply_line:
     jz      .Lpsa_bad_inner
     mov     eax, 1
     jmp     .Lpsa_done
+.Lpsa_fog_wauto_on:
+    mov     esi, 1
+    jmp     .Lpsa_fog_wauto
+.Lpsa_fog_wauto_off:
+    xor     esi, esi
+.Lpsa_fog_wauto:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_water_auto
+    jmp     .Lpsa_fog_done
+.Lpsa_fog_wtime:
+    mov     esi, eax
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_water_vision_time
+    jmp     .Lpsa_fog_done
+.Lpsa_dim_overworld:
+    xor     esi, esi
+    jmp     .Lpsa_dim
+.Lpsa_dim_nether:
+    mov     esi, 1
+    jmp     .Lpsa_dim
+.Lpsa_dim_end:
+    mov     esi, 2
+.Lpsa_dim:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_set_dimension
+    jmp     .Lpsa_fog_done
 .Lpsa_place_hotbar:
     mov     rdi, qword ptr [rbx + PS_CLIENT]
     call    client_get_hotbar

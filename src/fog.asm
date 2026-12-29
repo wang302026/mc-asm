@@ -30,6 +30,7 @@
 #                                        bit2 blindness, bit3 darkness,
 #                                        bit4 nightVision, bit5 noPrecipitation,
 #                                        bit6 boss overlay world fog clamp (Slice 46)
+#                                        bit7 Slice 48 dimension attribute distances at +112..+144 valid
 #   +76  dword skyLightLevel             (0..15, default 15)
 #   +80  dword cloudRangeChunks          (0 => 32, else 1..512)
 #   +84  dword minY                      (-64 overworld)
@@ -95,7 +96,13 @@
 .equ FP_NV_SCALE, 88
 .equ FP_STATE, 96      # Slice 46: optional FogState* (0 = stateless)
 .equ FP_DELTA, 104     # Slice 46: double deltaTicks for state easing
-.equ FP_SIZE, 112
+#   Slice 48 extensions, read only when flags bit7 (0x80) is set:
+.equ FP_FOG_START, 112  # double FOG_START_DISTANCE (EnvironmentAttributes)
+.equ FP_FOG_END, 120    # double FOG_END_DISTANCE
+.equ FP_SKY_END, 128    # double SKY_FOG_END_DISTANCE
+.equ FP_CLOUD_END, 136  # double CLOUD_FOG_END_DISTANCE
+.equ FP_DIM_ID, 144     # dword dimension id 0 overworld / 1 nether / 2 end
+.equ FP_SIZE, 160
 
 .equ FS_RAIN_MULT, 0   # Slice 46 FogState: double rainFogMultiplier
 .equ FS_SIZE, 16
@@ -107,6 +114,7 @@
 .equ FPF_NIGHTVISION, 16
 .equ FPF_NOPRECIP, 32
 .equ FPF_BOSS_FOG, 64
+.equ FPF_DIM_ENV, 128
 
 .equ FOG_R, 0
 .equ FOG_G, 8
@@ -686,6 +694,44 @@ fog_setup:
     movsd   xmm1, qword ptr [r12 + FP_DELTA]
     call    fog_rain_update
 .Lfs_atm_mult:
+    # Slice 48: official EnvironmentAttributes distances for this dimension.
+    # envStart = fogStart + -160*mult
+    # envEnd = max(min(96, fogEnd), fogEnd + -256*mult)
+    # skyEnd = min(renderBlocks, skyFogEnd)
+    # cloudEnd = min(cloudChunks*16, cloudFogEnd)
+    test    dword ptr [rsp + 96], FPF_DIM_ENV
+    jz      .Lfs_atm_legacy
+    movsd   xmm1, qword ptr [rip + fog_neg160]
+    mulsd   xmm1, xmm0
+    addsd   xmm1, qword ptr [r12 + FP_FOG_START]
+    movsd   qword ptr [rsp + 48], xmm1
+    movsd   xmm2, qword ptr [r12 + FP_FOG_END]
+    maxsd   xmm2, qword ptr [rip + fog_zero]
+    movsd   xmm1, qword ptr [rip + fog_96]
+    minsd   xmm1, xmm2
+    movsd   xmm3, qword ptr [rip + fog_neg256]
+    mulsd   xmm3, xmm0
+    addsd   xmm3, xmm2
+    maxsd   xmm1, xmm3
+    movsd   qword ptr [rsp + 56], xmm1
+    movsd   xmm1, qword ptr [r12 + FP_SKY_END]
+    maxsd   xmm1, qword ptr [rip + fog_zero]
+    minsd   xmm1, qword ptr [rsp + 32]
+    movsd   qword ptr [rsp + 80], xmm1
+    mov     edx, dword ptr [r12 + FP_CLOUD_CHUNKS]
+    test    edx, edx
+    jg      .Lfs_atm_dim_cloud_ok
+    mov     edx, 32
+.Lfs_atm_dim_cloud_ok:
+    cvtsi2sd xmm1, edx
+    mulsd   xmm1, qword ptr [rip + fog_16]
+    movsd   xmm2, qword ptr [r12 + FP_CLOUD_END]
+    maxsd   xmm2, qword ptr [rip + fog_zero]
+    minsd   xmm1, xmm2
+    movsd   qword ptr [rsp + 88], xmm1
+    jmp     .Lfs_atm_boss
+.Lfs_atm_legacy:
+    # legacy Slice 45/46 fixed defaults (flags bit7 clear)
     # envStart = 0 + -160*mult
     movsd   xmm1, qword ptr [rip + fog_neg160]
     mulsd   xmm1, xmm0
@@ -711,6 +757,7 @@ fog_setup:
     mulsd   xmm0, qword ptr [rip + fog_16]
     minsd   xmm0, qword ptr [rip + fog_2048]
     movsd   qword ptr [rsp + 88], xmm0
+.Lfs_atm_boss:
     # Slice 46: boss overlay world fog clamp (AtmosphericFogEnvironment)
     test    dword ptr [rsp + 96], FPF_BOSS_FOG
     jz      .Lfs_after_env

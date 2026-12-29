@@ -96,6 +96,10 @@
 .equ CL_FOG_VOID_RANGE, 744    # Slice 47 double >0 (default 32.0)
 .equ CL_FOG_MINY, 752          # Slice 47 dword (default -64)
 .equ CL_FOG_SKYLIGHT, 756      # Slice 47 dword 0..15 (default 15)
+.equ CL_FOG_DIM, 760           # Slice 48 dword dimension id 0..2, -1 = no override
+.equ CL_WATER_TIME, 764        # Slice 48 dword: bits0..15 waterVisionTime, bit16 auto tick enable
+.equ CL_WATER_TIME_MASK, 0xffff
+.equ CL_WATER_AUTO_BIT, 0x10000
 .equ CL_SIZE, 768
 
 .equ RT_FB, 0
@@ -121,7 +125,20 @@
 .equ RT_FOG_VOIDRANGE, 120
 .equ RT_FOG_MINY, 128
 .equ RT_FOG_SKYLIGHT, 132
-.equ RT_SIZE, 144
+.equ RT_FOG_START, 136         # Slice 48 ext3 (RT flag bit9)
+.equ RT_FOG_END, 144
+.equ RT_SKY_END, 152
+.equ RT_CLOUD_END, 160
+.equ RT_DIM_ID, 168
+.equ RT_SIZE, 192
+# DimensionEnv offsets consumed by client_render/client_set_dimension.
+.equ DE_ID, 0
+.equ DE_MIN_Y, 20
+.equ DE_SKY_LIGHT_LEVEL, 56
+.equ DE_FOG_START, 72
+.equ DE_FOG_END, 80
+.equ DE_SKY_FOG_END, 88
+.equ DE_CLOUD_FOG_END, 96
 
 .equ CAM_FOV, 40
 .equ CAM_NEAR, 56
@@ -213,6 +230,8 @@ client_init:
     mov     qword ptr [rbx + CL_FOG_VOID_RANGE], rax
     mov     dword ptr [rbx + CL_FOG_MINY], -64
     mov     dword ptr [rbx + CL_FOG_SKYLIGHT], 15
+    mov     dword ptr [rbx + CL_FOG_DIM], -1
+    mov     dword ptr [rbx + CL_WATER_TIME], CL_WATER_AUTO_BIT
     mov     rax, 0x3FC3333333333333       # 0.15
     mov     qword ptr [rbx + CL_SENS], rax
     cvtsi2sd xmm0, r12d
@@ -947,7 +966,7 @@ client_render:
     test    rdi, rdi
     jz      .Lcfr_bad_direct
     push    rbx
-    sub     rsp, 176                    # entry 8 - 8 - 176 = 0 mod16; RT(144)+temps
+    sub     rsp, 224                    # entry 8 - 8 - 224 = 0 mod16; RT(192)+temps
     mov     rbx, rdi
     cmp     qword ptr [rbx + CL_WORLD], 0
     je      .Lcfr_bad
@@ -1012,6 +1031,26 @@ client_render:
     or      eax, 32                             # bit5 FAST: flat mesh, cull off
 .Lcfr_flags_ok:
     mov     dword ptr [rsp + RT_FLAGS], eax
+    # Slice 48: when a dimension profile is active copy its EnvironmentAttributes
+    # distances into RT ext3 and set flags bit9 (0x200).
+    mov     edi, dword ptr [rbx + CL_FOG_DIM]
+    test    edi, edi
+    js      .Lcfr_no_dim
+    call    dimension_env_get
+    test    rax, rax
+    jz      .Lcfr_no_dim
+    movsd   xmm0, qword ptr [rax + DE_FOG_START]
+    movsd   qword ptr [rsp + RT_FOG_START], xmm0
+    movsd   xmm0, qword ptr [rax + DE_FOG_END]
+    movsd   qword ptr [rsp + RT_FOG_END], xmm0
+    movsd   xmm0, qword ptr [rax + DE_SKY_FOG_END]
+    movsd   qword ptr [rsp + RT_SKY_END], xmm0
+    movsd   xmm0, qword ptr [rax + DE_CLOUD_FOG_END]
+    movsd   qword ptr [rsp + RT_CLOUD_END], xmm0
+    mov     edx, dword ptr [rax + DE_ID]
+    mov     dword ptr [rsp + RT_DIM_ID], edx
+    or      dword ptr [rsp + RT_FLAGS], 512
+.Lcfr_no_dim:
     # Slice 46: propagate fog fluid override and effect flags; spectator game
     # mode automatically adds FogParameters flag bit0.
     mov     eax, dword ptr [rbx + CL_FOGFLUID]
@@ -1059,27 +1098,27 @@ client_render:
     lea     rdx, [rbx + CL_CAM]
     mov     rcx, rsp
     call    world_render_frame
-    mov     dword ptr [rsp + 144], eax
+    mov     dword ptr [rsp + 192], eax
     mov     edi, 1
     call    sky_set_flat_cloud
-    mov     eax, dword ptr [rsp + 144]
+    mov     eax, dword ptr [rsp + 192]
     test    eax, eax
     js      .Lcfr_bad
     mov     rdx, qword ptr [rsp + RT_QUADS]
     mov     qword ptr [rbx + CL_QUADS], rdx
     mov     rdx, qword ptr [rsp + RT_TRIS]
     mov     qword ptr [rbx + CL_TRIS], rdx
-    mov     dword ptr [rsp + 148], eax  # preserve quads return across HUD
+    mov     dword ptr [rsp + 196], eax  # preserve quads return across HUD
     cmp     dword ptr [rbx + CL_HUD], 0
     je      .Lcfr_done
     mov     rdi, rbx
     call    .Lcfr_draw_hud
-    mov     eax, dword ptr [rsp + 148]
+    mov     eax, dword ptr [rsp + 196]
     jmp     .Lcfr_done
 .Lcfr_bad:
     mov     rax, -1
 .Lcfr_done:
-    add     rsp, 176
+    add     rsp, 224
     pop     rbx
     ret
 .Lcfr_bad_direct:
@@ -1108,6 +1147,9 @@ client_frame_step:
     call    client_sync_camera
     test    eax, eax
     jz      .Lcffs_bad
+    # Slice 48: official LocalPlayer waterVisionTime update + getWaterVision
+    mov     rdi, rbx
+    call    client_water_vision_tick
     mov     rdi, rbx
     call    client_render
     test    eax, eax
@@ -1820,5 +1862,320 @@ client_paint_hud:
     pop     r12
     pop     rbx
     ret
+
+
+# ---------------------------------------------------------------------------
+# Slice 48: official DimensionType application + LocalPlayer water vision
+# ---------------------------------------------------------------------------
+
+# client_set_dimension(rdi=client, esi=id 0..2) -> eax 1/0
+.global client_set_dimension
+.type client_set_dimension, @function
+client_set_dimension:
+    test    rdi, rdi
+    jz      .Lcsd_bad_direct
+    push    rbx
+    mov     rbx, rdi
+    mov     edi, esi
+    call    dimension_env_get
+    test    rax, rax
+    jz      .Lcsd_bad
+    mov     edx, dword ptr [rax + DE_ID]
+    mov     dword ptr [rbx + CL_FOG_DIM], edx
+    mov     edx, dword ptr [rax + DE_MIN_Y]
+    mov     dword ptr [rbx + CL_FOG_MINY], edx
+    cvttsd2si edx, qword ptr [rax + DE_SKY_LIGHT_LEVEL]
+    test    edx, edx
+    jns     .Lcsd_skl_pos
+    xor     edx, edx
+.Lcsd_skl_pos:
+    cmp     edx, 15
+    jle     .Lcsd_skl_ok
+    mov     edx, 15
+.Lcsd_skl_ok:
+    mov     dword ptr [rbx + CL_FOG_SKYLIGHT], edx
+    mov     eax, 1
+    jmp     .Lcsd_done
+.Lcsd_bad:
+    xor     eax, eax
+.Lcsd_done:
+    pop     rbx
+    ret
+.Lcsd_bad_direct:
+    xor     eax, eax
+    ret
+.size client_set_dimension, . - client_set_dimension
+
+# client_get_dimension(rdi=client) -> eax id or -1 (null -> -1)
+.global client_get_dimension
+.type client_get_dimension, @function
+client_get_dimension:
+    test    rdi, rdi
+    jz      .Lcgd_null
+    mov     eax, dword ptr [rdi + CL_FOG_DIM]
+    ret
+.Lcgd_null:
+    mov     eax, -1
+    ret
+.size client_get_dimension, . - client_get_dimension
+
+# client_set_water_auto(rdi=client, esi=0/1) -> eax 1/0
+.global client_set_water_auto
+.type client_set_water_auto, @function
+client_set_water_auto:
+    test    rdi, rdi
+    jz      .Lcswa_bad
+    mov     eax, dword ptr [rdi + CL_WATER_TIME]
+    test    esi, esi
+    jz      .Lcswa_off
+    or      eax, CL_WATER_AUTO_BIT
+    jmp     .Lcswa_store
+.Lcswa_off:
+    and     eax, CL_WATER_TIME_MASK
+.Lcswa_store:
+    mov     dword ptr [rdi + CL_WATER_TIME], eax
+    mov     eax, 1
+    ret
+.Lcswa_bad:
+    xor     eax, eax
+    ret
+.size client_set_water_auto, . - client_set_water_auto
+
+# client_get_water_auto(rdi=client) -> eax 1/0 (null -> 0)
+.global client_get_water_auto
+.type client_get_water_auto, @function
+client_get_water_auto:
+    test    rdi, rdi
+    jz      .Lcgwa_no
+    mov     eax, dword ptr [rdi + CL_WATER_TIME]
+    shr     eax, 16
+    and     eax, 1
+    ret
+.Lcgwa_no:
+    xor     eax, eax
+    ret
+.size client_get_water_auto, . - client_get_water_auto
+
+# client_get_water_vision_time(rdi=client) -> eax 0..600
+.global client_get_water_vision_time
+.type client_get_water_vision_time, @function
+client_get_water_vision_time:
+    test    rdi, rdi
+    jz      .Lcgwt_null
+    mov     eax, dword ptr [rdi + CL_WATER_TIME]
+    and     eax, CL_WATER_TIME_MASK
+    ret
+.Lcgwt_null:
+    xor     eax, eax
+    ret
+.size client_get_water_vision_time, . - client_get_water_vision_time
+
+# client_set_water_vision_time(rdi=client, esi=ticks) -> eax 1/0 (clamp 0..600)
+.global client_set_water_vision_time
+.type client_set_water_vision_time, @function
+client_set_water_vision_time:
+    test    rdi, rdi
+    jz      .Lcswt_bad
+    test    esi, esi
+    jns     .Lcswt_pos
+    xor     esi, esi
+.Lcswt_pos:
+    cmp     esi, 600
+    jle     .Lcswt_ok
+    mov     esi, 600
+.Lcswt_ok:
+    mov     eax, dword ptr [rdi + CL_WATER_TIME]
+    and     eax, CL_WATER_AUTO_BIT
+    or      eax, esi
+    mov     dword ptr [rdi + CL_WATER_TIME], eax
+    mov     eax, 1
+    ret
+.Lcswt_bad:
+    xor     eax, eax
+    ret
+.size client_set_water_vision_time, . - client_set_water_vision_time
+
+# client_update_water_vision(rdi=client, esi=inWater!=0, edx=spectator!=0) -> eax new time
+# LocalPlayer.updatePlayerPose: eye in water => +10 spectator else +1,
+# clamp 0..600; otherwise if waterVisionTime > 0 => -10 clamp 0..600.
+.global client_update_water_vision
+.type client_update_water_vision, @function
+client_update_water_vision:
+    test    rdi, rdi
+    jz      .Lcuwv_null
+    mov     eax, dword ptr [rdi + CL_WATER_TIME]
+    and     eax, CL_WATER_TIME_MASK
+    test    esi, esi
+    jz      .Lcuwv_out
+    mov     ecx, 1
+    test    edx, edx
+    jz      .Lcuwv_in_add
+    mov     ecx, 10
+.Lcuwv_in_add:
+    add     eax, ecx
+    cmp     eax, 600
+    jle     .Lcuwv_store
+    mov     eax, 600
+    jmp     .Lcuwv_store
+.Lcuwv_out:
+    test    eax, eax
+    jz      .Lcuwv_store
+    sub     eax, 10
+    jns     .Lcuwv_store
+    xor     eax, eax
+.Lcuwv_store:
+    mov     ecx, dword ptr [rdi + CL_WATER_TIME]
+    and     ecx, CL_WATER_AUTO_BIT
+    or      ecx, eax
+    mov     dword ptr [rdi + CL_WATER_TIME], ecx
+    ret
+.Lcuwv_null:
+    xor     eax, eax
+    ret
+.size client_update_water_vision, . - client_update_water_vision
+
+# client_get_water_vision_auto(rdi=client, esi=inWater!=0) -> xmm0
+# LocalPlayer.getWaterVision():
+#   if !isEyeInFluid(WATER) return 0;
+#   if waterVisionTime >= 600 return 1;
+#   a = clamp(t/100, 0, 1); b = t<100 ? 0 : clamp((t-100)/500, 0, 1);
+#   return a*0.6f + b*0.39999998f.
+.global client_get_water_vision_auto
+.type client_get_water_vision_auto, @function
+client_get_water_vision_auto:
+    test    rdi, rdi
+    jz      .Lcgwa_zero
+    test    esi, esi
+    jz      .Lcgwa_zero
+    mov     eax, dword ptr [rdi + CL_WATER_TIME]
+    and     eax, CL_WATER_TIME_MASK
+    cmp     eax, 600
+    jge     .Lcgwa_one
+    cvtsi2sd xmm2, eax                  # t
+    movsd   xmm0, xmm2
+    divsd   xmm0, qword ptr [rip + cf_100]
+    maxsd   xmm0, qword ptr [rip + cf_zero]
+    minsd   xmm0, qword ptr [rip + cf_one]
+    mulsd   xmm0, qword ptr [rip + cf_wv_a]   # a * 0.6f
+    cmp     eax, 100
+    jl      .Lcgwa_ret
+    movsd   xmm1, xmm2
+    subsd   xmm1, qword ptr [rip + cf_100]
+    divsd   xmm1, qword ptr [rip + cf_500]
+    maxsd   xmm1, qword ptr [rip + cf_zero]
+    minsd   xmm1, qword ptr [rip + cf_one]
+    mulsd   xmm1, qword ptr [rip + cf_wv_b]   # b * 0.39999998f
+    addsd   xmm0, xmm1
+.Lcgwa_ret:
+    ret
+.Lcgwa_one:
+    movsd   xmm0, qword ptr [rip + cf_one]
+    ret
+.Lcgwa_zero:
+    xorpd   xmm0, xmm0
+    ret
+.size client_get_water_vision_auto, . - client_get_water_vision_auto
+
+# client_eye_in_water(rdi=client) -> eax 1/0
+# Official isEyeInFluid(WATER): floor(camera eye position) block low byte == 3.
+.global client_eye_in_water
+.type client_eye_in_water, @function
+client_eye_in_water:
+    test    rdi, rdi
+    jz      .Lceiw_no_direct
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    sub     rsp, 8                      # entry 8 - 32 - 8 = 0 mod16
+    mov     rbx, rdi
+    cmp     qword ptr [rbx + CL_WORLD], 0
+    je      .Lceiw_no
+    movsd   xmm0, qword ptr [rbx + CL_CAM + 0]
+    call    mth_floor_d
+    mov     r12d, eax
+    movsd   xmm0, qword ptr [rbx + CL_CAM + 8]
+    call    mth_floor_d
+    mov     r13d, eax
+    movsd   xmm0, qword ptr [rbx + CL_CAM + 16]
+    call    mth_floor_d
+    mov     r14d, eax
+    mov     rdi, qword ptr [rbx + CL_WORLD]
+    mov     esi, r12d
+    mov     edx, r13d
+    mov     ecx, r14d
+    call    world_get_block
+    and     eax, 255
+    cmp     eax, 3
+    sete    al
+    movzx   eax, al
+    jmp     .Lceiw_done
+.Lceiw_no:
+    xor     eax, eax
+.Lceiw_done:
+    add     rsp, 8
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+.Lceiw_no_direct:
+    xor     eax, eax
+    ret
+.size client_eye_in_water, . - client_eye_in_water
+
+# client_water_vision_tick(rdi=client) -> eax current time
+# Only active when CL_WATER_TIME auto bit is set.  Updates waterVisionTime and
+# writes LocalPlayer.getWaterVision() into CL_FOG_WATERVISION.
+.global client_water_vision_tick
+.type client_water_vision_tick, @function
+client_water_vision_tick:
+    test    rdi, rdi
+    jz      .Lcwvt_null_direct
+    mov     eax, dword ptr [rdi + CL_WATER_TIME]
+    test    eax, CL_WATER_AUTO_BIT
+    jnz     .Lcwvt_auto
+    and     eax, CL_WATER_TIME_MASK
+    ret
+.Lcwvt_auto:
+    push    rbx
+    push    r12
+    sub     rsp, 8                      # entry 8 - 16 - 8 = 0 mod16
+    mov     rbx, rdi
+    call    client_eye_in_water
+    mov     r12d, eax                   # inWater
+    xor     edx, edx                    # spectator = false
+    mov     rdi, qword ptr [rbx + CL_PLAYER]
+    test    rdi, rdi
+    jz      .Lcwvt_nospec
+    call    player_get_game_mode
+    cmp     eax, 3
+    sete    dl
+    movzx   edx, dl
+.Lcwvt_nospec:
+    mov     rdi, rbx
+    mov     esi, r12d
+    call    client_update_water_vision
+    mov     dword ptr [rsp], eax        # save new time
+    mov     rdi, rbx
+    mov     esi, r12d
+    call    client_get_water_vision_auto
+    movsd   qword ptr [rbx + CL_FOG_WATERVISION], xmm0
+    mov     eax, dword ptr [rsp]
+    add     rsp, 8
+    pop     r12
+    pop     rbx
+    ret
+.Lcwvt_null_direct:
+    xor     eax, eax
+    ret
+.size client_water_vision_tick, . - client_water_vision_tick
+
+.section .rodata
+.align 8
+cf_100:           .double 100.0
+cf_500:           .double 500.0
+cf_wv_a:          .quad 0x3fe3333340000000    # float32 0.6f
+cf_wv_b:          .quad 0x3fd9999980000000    # float32 0.39999998f
 
 .section .note.GNU-stack,"",@progbits

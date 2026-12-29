@@ -35,6 +35,12 @@
 #   +120 double fogVoidRange (>0, default 32.0)
 #   +128 dword fogMinY (default -64)
 #   +132 dword fogSkyLight (0..15, default 15)
+#   --- Slice 48 extensions, read only when flags bit9 (0x200) is set ---
+#   +136 double fogStartDistance (FOG_START_DISTANCE)
+#   +144 double fogEndDistance (FOG_END_DISTANCE)
+#   +152 double skyFogEndDistance (SKY_FOG_END_DISTANCE)
+#   +160 double cloudFogEndDistance (CLOUD_FOG_END_DISTANCE)
+#   +168 dword dimensionId (0 overworld, 1 nether, 2 end)
 #
 # API:
 #   world_render_frame(rdi=world, rsi=blockTable, rdx=camera, rcx=target)
@@ -79,8 +85,14 @@
 .equ WR_T_FOG_VOIDRANGE, 120    # Slice 47 ext2: double voidDarknessOnsetRange
 .equ WR_T_FOG_MINY, 128         # Slice 47 ext2: dword minY
 .equ WR_T_FOG_SKYLIGHT, 132     # Slice 47 ext2: dword skyLight 0..15
+.equ WR_T_FOG_START, 136        # Slice 48 ext3: double fogStartDistance
+.equ WR_T_FOG_END, 144          # Slice 48 ext3: double fogEndDistance
+.equ WR_T_SKY_END, 152          # Slice 48 ext3: double skyFogEndDistance
+.equ WR_T_CLOUD_END, 160        # Slice 48 ext3: double cloudFogEndDistance
+.equ WR_T_DIM_ID, 168           # Slice 48 ext3: dword dimension id 0..2
 .equ WR_T_FLAG_FOG_EXT, 128
 .equ WR_T_FLAG_FOG_EXT2, 256
+.equ WR_T_FLAG_FOG_EXT3, 512
 
 .equ CAM_X, 0
 .equ CAM_Z, 16
@@ -187,7 +199,7 @@ wr_quadbuf:
     .skip WR_MAX_QUADS * 32
 .align 16
 wr_fog_params:
-    .skip 112
+    .skip 160
 .align 16
 wr_fog_data:
     .skip 80
@@ -1092,7 +1104,7 @@ world_render_frame:
     jz      .Lwrf_no_fog
     lea     rdi, [rip + wr_fog_params]
     xor     eax, eax
-    mov     ecx, 14
+    mov     ecx, 20
     rep stosq
     lea     rsi, [rip + wr_fog_params]
     mov     rax, qword ptr [r15 + WR_T_TIME]
@@ -1187,7 +1199,7 @@ world_render_frame:
     mov     dword ptr [rsi + 68], eax
 .Lwrf_fog_ext2_chk:
     test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT2
-    jz      .Lwrf_fog_ext_done
+    jz      .Lwrf_fog_ext3_chk
     lea     rsi, [rip + wr_fog_params]
     movsd   xmm0, qword ptr [r15 + WR_T_FOG_WATERVISION]
     movsd   qword ptr [rsi + 32], xmm0
@@ -1211,6 +1223,18 @@ world_render_frame:
     mov     eax, 15
 .Lwrf_fog_skl_ok:
     mov     dword ptr [rsi + 76], eax
+.Lwrf_fog_ext3_chk:
+    test    dword ptr [r15 + WR_T_FLAGS], WR_T_FLAG_FOG_EXT3
+    jz      .Lwrf_fog_ext_done
+    # Slice 48: official DimensionType profile overrides minY/skyLight and
+    # supplies EnvironmentAttributes fog distances (FogParameters flags bit7).
+    mov     edi, dword ptr [r15 + WR_T_DIM_ID]
+    call    dimension_env_get
+    test    rax, rax
+    jz      .Lwrf_fog_ext_done
+    mov     rdi, rax
+    lea     rsi, [rip + wr_fog_params]
+    call    dimension_env_apply_fog
 .Lwrf_fog_ext_done:
     mov     rdi, r14
     lea     rdx, [rip + wr_fog_data]

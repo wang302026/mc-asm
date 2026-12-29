@@ -90,9 +90,9 @@ s_passed:
 s_failed:
     .asciz "tests failed: "
 s_pass:
-    .asciz "RESULT: PASS - mc-asm slice 47\n"
+    .asciz "RESULT: PASS - mc-asm slice 48\n"
 s_fail:
-    .asciz "RESULT: FAIL - mc-asm slice 47\n"
+    .asciz "RESULT: FAIL - mc-asm slice 48\n"
 
 nm_varint_len:      .asciz "varint.len"
 nm_varint_bytes:    .asciz "varint.bytes"
@@ -541,6 +541,7 @@ selftest_main:
     call    selftest46_main
     call    selftest46b_main
     call    selftest47_main
+    call    selftest48_main
 
 # ---------------- summary ----------------
     call    rt_get_passed

@@ -1,4 +1,19 @@
-# MC-ASM 进度报告（截至 2026-12-29 Slice 47）
+# MC-ASM 进度报告（截至 2026-12-29 Slice 48）
+
+## Slice 48：官方 DimensionType 环境属性档案 + 动态水下视觉状态机（最新）
+
+- **生产净增 +921 行（生产 357 模块 / 181,643 行 / 6,079,026 字节；A 320/131,465/72.38%/3,413,905；B1 27/25,305/13.93%/556,997；B2 10/24,873/13.69%/2,108,124）**：
+  - `src/dimension_env.asm`（新增 A 类 423 行 / 13,384 B）：144 B `DimensionEnv` + 官方 Overworld/Nether/End 三档案（fixedTime/skyLight/ceiling/dragonFight/minY/height/logicalHeight/ambient/scale/skybox/cardinalLight/skyLightLevel/skyLightFactor/fogStart/fogEnd/skyFogEnd/cloudFogEnd/cloudHeight/fogColor/skyColor/ambientLightColor/cloudColor/skyLightColor/monsterBlockLightLimit/min/max）+ `dimension_env_count/get/id_valid/copy/validate/apply_fog` + 27 getter；`apply_fog` 写 160 B `FogParameters` 的 minY/skyLight/ext3 四距离/dimId 并置 bit7 `FPF_DIM_ENV`。
+  - `src/fog.asm`（1,441→1,488 行 / 50,513 B）：`FogParameters` 112→160，新增 `FP_FOG_START/END/SKY_END/CLOUD_END/DIM_ID` 与 `FP_FLAGS bit7`；Atmospheric 分支 ext3：`envStart=fogStart-160*mult`、`envEnd=max(min(96,fogEnd),fogEnd-256*mult)`、`skyEnd=min(renderBlocks,skyFogEnd)`、`cloudEnd=min(cloudChunks*16,cloudFogEnd)`；旧 flags 路径保持 0/1024/512/2048。
+  - `src/world_render.asm`（1,669→1,693 行 / 54,721 B）：RenderTarget ext3（+136 fogStart、+144 fogEnd、+152 skyEnd、+160 cloudEnd、+168 dimId，flags bit9=0x200）；`wr_fog_params` 160 B，ext3 检查取 dimId 调 `dimension_env_get/apply_fog` 覆盖 ext2 的 minY/skyLight 并注入维度距离。
+  - `src/client_frame.asm`（1,824→2,181 行 / 62,864 B）：CL_SIZE 768，+760 `CL_FOG_DIM`（默认 -1）、+764 `CL_WATER_TIME`（低 16 位时间，bit16 auto 默认开）；`client_render` 栈帧 176→224、RT_SIZE 192，按维度填 ext3 并置 flags bit9；新增 `client_set/get_dimension`、`client_set/get_water_auto`、`client_get/set_water_vision_time(0..600)`、`client_update_water_vision`（水中 +1 / spectator +10 / 离水 -10 / clamp）、`client_get_water_vision_auto`（官方 float32 0.6/0.4 双段公式）、`client_eye_in_water`（相机方块 == 3）、`client_water_vision_tick`（auto 开启时更新 time 并写 `CL_FOG_WATERVISION`）；`client_frame_step` 接入 tick。
+  - `src/play_host.asm`（2,131→2,201 行 / 61,468 B）：REPL 新增 `fog waterauto on|off`、`fog watertime 0..600`、`dimension overworld|nether|end`，越界/非法返回失败且不改变状态；`help` 同步；`src/game_main.asm` 帮助文本字节 +97（669 行不变）。
+  - `src/selftest48.asm`（1,517 行 / 45,861 B，238 条断言）：三档案全字段与 15 项 validate 变异、copy/apply_fog、fog ext3 距离公式（Nether 10/96、雨倍率 0、Overworld rain1 -160/768、自定义 sky/cloud 截断、旧 flags 兼容）、client 维度切换/非法拒绝、getWaterVision 8 个精确时间点 + clamp + auto 保持、水中 +1/+10/离水 -10/clamp/眼睛 Water→Stone 检测、自动 tick 1/100/600/离水 590/auto off、64×48 场景 client vs direct flags 0x3DD 逐字节 0 差异 + Overworld/Nether 像素差、REPL 命令合法/非法。
+  - `tools/build_bench_sky.sh` 增链 `src/dimension_env.asm`（world_render 新引用）；`build.sh`/`tools/verify.sh`/`selftest.asm` 更新到 Slice 48。
+- **核验**：`tools/verify.sh` 7/7 PASS（`docs/slice48-verify.log`）；全量自测 **264,732 通过 / 0 失败**（+238）；`audit_asm.py` 498 文件 / 1,459,349 行 / 1,074,395 指令 / 0 未引用局部标签 / 1,406,751 disassembled / 214,375 symbols；`deep_audit.py` 17,310 FUNC / 1,387,154 reachable / 0 issues / 0 warnings / 0 source_unreachable / 133 selftest mains（132/132 调用）/ missing=[]。
+- **规模**：自测 133 文件 / 1,276,664 行 / 29,984,371 字节；`src/` 496 条目；二进制 `build/mc-asm-slice48` 18,752,480 字节，SHA-256 `af147d24077d15b3d83685d5691d7c92f1e06dbd0371d462085f8fcbcf27f15d`。
+- **真实运行**：`--repl` 输出 640×360 PPM（Overworld / Nether / End 正午，日志与 1280×720 PNG 最近邻放大、双联/三联拼图，无生图）；`artifacts/slice48/`。Nether 相对 Overworld 107,478 像素不同（max 58，远山因 10/96 短雾淡出）；End 与 Overworld 逐字节一致（雾距离相同且渲染器暂未消费维度颜色）。REPL 新命令合法/非法日志 `repl-commands.log`。
+- 详细报告：`docs/SLICE48-REPORT.md`。**边界**：仍非完整原版；维度档案仅 fogStart/fogEnd/skyFogEnd/cloudFogEnd/minY/skyLightLevel 进渲染，fogColor/skyColor/ambient/cloud/skyLightColor、skybox、cardinalLight、coordinateScale、刷怪光照限制已存查但未驱动渲染；无维度传送门/跨维度迁移；waterVision 自动 tick 已接入但 REPL 无传送/游泳控制所以截图未展示水下自动爬升（selftest 逐值验证）；float32 vs double 个别像素可能 1 LSB；Boss overlay 未接血条 UI；panoramic/斜投影/半透明/实体/粒子/HUD 雾未处理；旧 REPL `step N` N>=99 静默问题仍在。
 
 ## Slice 47：官方雾环境优先级 + 颜色源/致暗分离 + 药水雾控制 + Lava/PowderedSnow 内置状态（最新）
 
