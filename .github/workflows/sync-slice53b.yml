@@ -1,0 +1,27 @@
+name: sync-slice53b
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-slice53b.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Marker
+        run: |
+          set -euo pipefail
+          echo "slice53 sync runner alive" > docs/slice53-sync-marker.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/slice53-sync-marker.txt
+          git commit -m "Slice 53 sync runner marker"
+          git push origin HEAD:main
