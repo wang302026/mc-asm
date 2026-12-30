@@ -1,6 +1,9 @@
 name: sync-slice53
 
 on:
+  push:
+    paths:
+      - .github/workflows/sync-slice53.yml
   workflow_dispatch:
 
 permissions:
