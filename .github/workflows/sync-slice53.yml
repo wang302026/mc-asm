@@ -1,0 +1,25 @@
+name: sync-slice53
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply Slice 53 delta
+        run: |
+          curl -L --retry 3 --fail -o /tmp/delta.zip "https://aka.doubaocdn.com/s/nRTaWVddrE"
+          echo "16a65e25fe99112931255695e702e3b006662c940c71c80bf94ca5794720a490  /tmp/delta.zip" | sha256sum -c -
+          unzip -o /tmp/delta.zip -d .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Slice 53: dual-wield, 26.3 Wilderness Bound rules, 73-item feature audit"
+          git push origin HEAD:main
