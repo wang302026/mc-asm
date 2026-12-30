@@ -96,7 +96,8 @@
 .equ MS_DIRECT_BUF, 1792
 .equ MS_DIRECT_PORT, 1920
 .equ MS_WORLD_COUNT, 1924
-.equ MS_SIZE, 2048
+.equ MS_SIZE, 4096
+.equ MS_EXT_BASE, 2048
 
 .equ VO_FRAMERATE, 0
 .equ VO_VSYNC, 1
@@ -142,7 +143,19 @@
 .equ SC_REALMS, 4
 .equ SC_WORLDS, 5
 .equ SC_DIRECT, 6
-.equ SC_MAX, 6
+# Slice 54 extended Options screens
+.equ SC_SOUND, 7
+.equ SC_CONTROLS, 8
+.equ SC_MOUSE, 9
+.equ SC_LANGUAGE, 10
+.equ SC_PACKS, 11
+.equ SC_ACCESS, 12
+.equ SC_CHAT, 13
+.equ SC_SKIN, 14
+.equ SC_ONLINE, 15
+.equ SC_TELEMETRY, 16
+.equ SC_CREDITS, 17
+.equ SC_MAX, 17
 
 .equ K_UP, 1
 .equ K_DOWN, 2
@@ -348,6 +361,8 @@ menu_state_init:
     inc     ecx
     jmp     .Lmsi_cp
 .Lmsi_done:
+    mov     rdi, rbx
+    call    oext_init
     pop     rbx
     ret
 .size menu_state_init, . - menu_state_init
@@ -632,7 +647,11 @@ menu_rect:
     je      .Lmr_worlds
     cmp     eax, SC_DIRECT
     je      .Lmr_direct
-    jmp     .Lmr_bad
+    cmp     eax, SC_SOUND
+    jl      .Lmr_bad
+    cmp     eax, SC_MAX
+    jg      .Lmr_bad
+    jmp     oext_rect
 
 .Lmr_title:
     cmp     esi, 3
@@ -956,6 +975,13 @@ ms_control_count:
     je      .Lmcc_3
     cmp     eax, SC_DIRECT
     je      .Lmcc_2
+    cmp     eax, SC_SOUND
+    jl      .Lmcc_zero
+    cmp     eax, SC_MAX
+    jg      .Lmcc_zero
+    mov     edi, eax
+    jmp     oext_control_count
+.Lmcc_zero:
     xor     eax, eax
     ret
 .Lmcc_8:
@@ -1186,12 +1212,67 @@ menu_options_action:
     je      .Lmoa_video
     cmp     esi, 12
     je      .Lmoa_done
+    # Slice 54: Options buttons 1..11 open the matching settings screen
+    # table order is index 1..11 -> screen 15,14,7,2,8,10,13,11,12,16,17
+    # handled by explicit compares (keeps state machine obvious)
+    cmp     esi, 1
+    je      .Lmoa_online
+    cmp     esi, 2
+    je      .Lmoa_skin
+    cmp     esi, 3
+    je      .Lmoa_sound
+    cmp     esi, 5
+    je      .Lmoa_controls
+    cmp     esi, 6
+    je      .Lmoa_lang
+    cmp     esi, 7
+    je      .Lmoa_chat
+    cmp     esi, 8
+    je      .Lmoa_packs
+    cmp     esi, 9
+    je      .Lmoa_access
+    cmp     esi, 10
+    je      .Lmoa_telemetry
+    cmp     esi, 11
+    je      .Lmoa_credits
     jmp     .Lmoa_ok
 .Lmoa_fov:
     call    menu_fov_cycle
     jmp     .Lmoa_ok
 .Lmoa_video:
     mov     esi, SC_VIDEO
+    call    menu_set_screen
+    jmp     .Lmoa_ok
+.Lmoa_online:
+    mov     esi, SC_ONLINE
+    jmp     .Lmoa_open
+.Lmoa_skin:
+    mov     esi, SC_SKIN
+    jmp     .Lmoa_open
+.Lmoa_sound:
+    mov     esi, SC_SOUND
+    jmp     .Lmoa_open
+.Lmoa_controls:
+    mov     esi, SC_CONTROLS
+    jmp     .Lmoa_open
+.Lmoa_lang:
+    mov     esi, SC_LANGUAGE
+    jmp     .Lmoa_open
+.Lmoa_chat:
+    mov     esi, SC_CHAT
+    jmp     .Lmoa_open
+.Lmoa_packs:
+    mov     esi, SC_PACKS
+    jmp     .Lmoa_open
+.Lmoa_access:
+    mov     esi, SC_ACCESS
+    jmp     .Lmoa_open
+.Lmoa_telemetry:
+    mov     esi, SC_TELEMETRY
+    jmp     .Lmoa_open
+.Lmoa_credits:
+    mov     esi, SC_CREDITS
+.Lmoa_open:
     call    menu_set_screen
     jmp     .Lmoa_ok
 .Lmoa_done:
@@ -1788,13 +1869,39 @@ menu_key:
     mov     eax, dword ptr [rbx + MS_SCREEN]
     test    eax, eax
     jz      .Lmk_yes
+    cmp     eax, SC_CONTROLS
+    jne     .Lmk_esc_norm
+    mov     rdi, rbx
+    call    oext_capture_status
+    test    eax, eax
+    js      .Lmk_esc_norm
+    mov     rdi, rbx
+    mov     esi, 27
+    call    oext_controls_capture_key
+    jmp     .Lmk_yes
+.Lmk_esc_norm:
     mov     esi, dword ptr [rbx + MS_LAST]
     cmp     esi, eax
     jne     .Lmk_esc_set
     xor     esi, esi
 .Lmk_esc_set:
+    mov     dword ptr [rsp], esi
     mov     rdi, rbx
     call    menu_set_screen
+    # Keep MS_LAST meaningful for nested screens: Options->Title,
+    # Controls->Options, Mouse->Controls.  Fixes Options/Video bounce too.
+    mov     ecx, dword ptr [rsp]
+    xor     edx, edx
+    cmp     ecx, SC_CONTROLS
+    jne     .Lmk_esc_chk_mouse
+    mov     edx, SC_OPTIONS
+    jmp     .Lmk_esc_store
+.Lmk_esc_chk_mouse:
+    cmp     ecx, SC_MOUSE
+    jne     .Lmk_esc_store
+    mov     edx, SC_CONTROLS
+.Lmk_esc_store:
+    mov     dword ptr [rbx + MS_LAST], edx
     jmp     .Lmk_yes
 .Lmk_nav:
     mov     rdi, rbx
@@ -1825,8 +1932,24 @@ menu_key:
     call    ms_video_ensure_scroll
     jmp     .Lmk_yes
 .Lmk_lr:
-    cmp     dword ptr [rbx + MS_SCREEN], SC_VIDEO
-    jne     .Lmk_yes
+    mov     eax, dword ptr [rbx + MS_SCREEN]
+    cmp     eax, SC_VIDEO
+    je      .Lmk_lr_video
+    cmp     eax, SC_SOUND
+    jl      .Lmk_yes
+    cmp     eax, SC_MAX
+    jg      .Lmk_yes
+    mov     ecx, 1
+    cmp     r12d, K_LEFT
+    jne     .Lmk_lr_ext
+    mov     ecx, -1
+.Lmk_lr_ext:
+    mov     rdi, rbx
+    mov     esi, eax
+    mov     edx, dword ptr [rbx + MS_FOCUS]
+    call    oext_adjust
+    jmp     .Lmk_yes
+.Lmk_lr_video:
     mov     esi, dword ptr [rbx + MS_FOCUS]
     cmp     esi, MV_ROW_COUNT
     jge     .Lmk_yes
@@ -1886,6 +2009,13 @@ ms_activate_control:
     je      .Lmac_worlds
     cmp     eax, SC_DIRECT
     je      .Lmac_direct
+    cmp     eax, SC_SOUND
+    jl      .Lmac_done
+    cmp     eax, SC_MAX
+    jg      .Lmac_done
+    mov     rdi, rbx
+    mov     esi, r12d
+    call    oext_activate
     jmp     .Lmac_done
 .Lmac_title:
     mov     rdi, rbx

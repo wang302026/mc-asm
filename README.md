@@ -2,41 +2,44 @@
 
 目标：从零开始，用 **纯 x86-64 汇编**（GNU `as` `.intel_syntax noprefix` + `ld`，无 libc、无 C 运行时，仅 Linux syscall）重写 Minecraft: Java Edition 26.3 的行为。clean-room 行为重写：只依据公开协议、数据格式、行为语义与本地反编译源码的“理解”，不复制、不逐行翻译、不随附 Mojang 源码。
 
-## 当前进度（截至 2026-12-30 Slice 53：副手/正手双持 + 26.3 Wilderness Bound 规则层 + 原版功能审计）
+## 当前进度（截至 2026-12-31 Slice 54：Options 11 个扩展设置子屏 + 按键重绑 + 真实软件渲染）
 
-- **代码来源边界**：生产汇编分为 A 手写/直接汇编 **330 个模块 / 143,643 行（71.44%）**、B1 mcgen 规则模块 **27 个 / 25,305 行（12.59%）**、B2 数据表/索引 **14 个 / 32,127 行（15.98%）**。详见 `docs/SOURCE-BOUNDARY.md`、`docs/module-classification.csv` 与 `docs/SLICE53-REPORT.md`。
-- **当前生产汇编：201,075 行 / 371 个模块 / 7,184,494 字节**；自测 **139 个文件 / 1,283,233 行 / 30,184,774 字节**；`src/` 共 **516 个文件条目 / 37,673,456 字节**。行数仅作规模参考，不等于功能完成度。
-- **Slice 53 新增（生产净增 +1,702 行；双持 + 26.3 新内容规则层）**：
-  - 副手/正手双持：`src/dual_wield.asm`（新增 A 411 行 / 11,559 B）+ `inventory.asm` 槽 40 精确 API + `player.asm` `PL_MAIN_ARM`/双手栈/Swap Offhand/按手消耗 + `client_frame.asm` HUD 左右利手镜像、主/副手图标/数量/第一人称手持方块、背包 (77,62) 副手槽 + `gui_draw.asm` kind 5/6 + 官方 `hotbar_offhand_left/right.png` 精灵（`tools/gen_vanilla_gui.py` 生成 `vanilla_gui.asm`）。
-  - 26.3 “Wilderness Bound” 规则层：`src/content26_3.asm`（新增 A 451 行 / 13,194 B），30 项本地内容索引、杨树三色叶/树苗变体、架子蘑菇骨粉与掉落、红灌木索引、蜡烛垫合成/颜色/放置/活塞/支撑破坏、稻草床合成/使用/不设重生点/维度毁坏、羊毛/混凝土楼梯台阶配方、18 营地群系、16 探索地图、旁观者传送门判定、Gothic 探测=0。
-  - 真实缺陷修复：`client_apply_input` 快捷栏滚动只改 `CL_HOTSEL` 未同步 `PlayerInventory.selectedSlot`，导致换手/进食/放置用错槽位；已修并补 2 条断言。
-  - 功能盘点：`docs/FEATURE-AUDIT-26.3.md` + `docs/feature-matrix-26.3.csv`（73 项，官方 26.3 发布/Snapshot 1/6/10 + 本地官方分析源计数：878 方块/1,218 物品/163 实体/67 群系/43 附魔/40 效果/1,682 声音事件/2,042 配方/1,447 战利品表/1,866 进度/883 标签/1,511 结构文件/1,144 worldgen/391 村民交易文件）。状态：已实现 6、部分实现 42、规则/数据层 10、未实现 14、路线冲突 1。
-- **自动核验（Slice 53）**：全量自测 **265,700 通过 / 0 失败**；`tools/verify.sh` 7/7 PASS；`tools/audit_asm.py` 518 文件 / 1,485,380 行 / 1,087,778 指令 / 0 未引用局部标签 / 1,422,162 disassembled / 216,076 symbols；`tools/deep_audit.py build/mc-asm-slice53` 17,565 个 `FUNC` / 1,401,837 条可达机器指令，**0 问题、0 警告、0 源码不可达、0 cfg_conflicts** / 139 selftest main / missing=[]。
-- **真实运行证据（Slice 53）**：全部由 `build/mc-asm-slice53 --repl ...` 真实输出 640×360 PPM 后最近邻 2× 放大/2×2 拼图，**未使用任何图片生成/编辑模型或技能**；见 `artifacts/slice53/`（副手槽、副手放置、左手镜像、背包副手槽 4 图 + contact sheet + 3 份 REPL 日志）。
-- **参考二进制**：`build/mc-asm-slice53`，ELF64 x86-64 静态可执行，**19,119,216 bytes**，SHA-256 `e804064637c16141466bac1ee6bd985edf254564a55d70fc8e3ea01760e6f920`。
-- **仍然不是完整原版 Minecraft**：`--play`/`--repl`/`--menu` 为无头软件渲染（640×360 PPM）；无窗口实时输入、无 GPU/Vulkan/OpenGL 后端、无实体模型/163 种生物 AI/音效；完整协议 777 客户端包集（login/config/play、加密）、原版世界生成、完整合成/生存系统与 878 方块/1,218 物品注册仍未完成。**Java 版模组兼容与纯汇编无 JVM 路线根本冲突**：Fabric/Forge/NeoForge 模组是 JVM 字节码 + 加载器 API，本项目未实现、也不能声称兼容任何 Java 模组。多人菜单 Join 仅置连接请求标志，LAN 组播 `224.0.2.60:4445` 发现、DNS/SRV 解析尚未实现；26.3 新内容目前仅规则/数据层，未接入注册表/纹理/世界生成。
+- **代码来源边界**：生产汇编分为 A 手写/直接汇编 **332 个模块 / 145,826 行（71.74%）**、B1 mcgen 规则模块 **27 个 / 25,305 行（12.45%）**、B2 数据表/索引 **14 个 / 32,127 行（15.81%）**。详见 `docs/SOURCE-BOUNDARY.md`、`docs/module-classification.csv` 与 `docs/SLICE54-REPORT.md`。
+- **当前生产汇编：203,258 行 / 373 个模块 / 7,242,002 字节**；自测 **140 个文件 / 1,284,570 行 / 30,221,378 字节**；`src/` 共 **519 个文件条目 / 37,766,652 字节**。行数仅作规模参考，不等于功能完成度。
+- **Slice 54 新增（生产源码净增 +2,151 行；扩展设置状态机 + 真实 11 屏渲染）**：
+  - `src/options_ext.asm`（新增 A 1,520 行 / 40,245 B）：`MenuState` 扩至 4096 B，新增 Music & Sounds（11 路音量）、Controls（12 动作键位、捕获、冲突交换、重置）、Mouse（5 项）、Language（8 语言选择）、Resource Packs（3 内置包/恢复默认）、Accessibility（8 项）、Chat（6 项）、Skin Customization（7 部位）、Online（2 项）、Telemetry Data、Credits（滚动）共 11 个设置屏的状态 API、范围夹紧、步进/回绕、Enter/左右键/按钮路由与键位冲突交换。
+  - `src/menu_render_ext.asm`（新增 A 307 行 / 8,695 B）：11 个扩展设置屏的真实 640×360 软件渲染——panorama 背景 + `gui_dim_screen` 调暗、居中标题、焦点行高亮、右对齐数值、底部按钮、Credits 正文与 Controls “Press a key...” 捕获提示。
+  - 接入：`title_screen.asm` Options 的 11 个按钮（Online/Skin/Music/Controls/Language/Chat/Packs/Accessibility/Telemetry/Credits）全部打开对应子屏，嵌套父级 ESC 链（Mouse→Controls→Options→Title，修正 Video→Options 回退），Controls 行 Enter 开始捕获；`menu_render.asm` 扩展屏分派；`menu_cli.asm` 支持 `sound/controls/mouse/language/packs/access/chat/skin/online/telemetry/credits` 与数字 7–17 及正确 control 行数日志。
+  - `src/selftest54.asm`（新增 1,336 行 / 36,576 B，**199 条断言**）：11 屏行数/按钮数/默认值/夹紧/调整/枚举字符串/标签/几何、键位捕获与冲突交换、Options 路由、嵌套 ESC、全部 11 屏真实渲染非空像素。自测 265,700 → **265,899**。
+  - 功能审计更新：73 项中 已实现 6 / 部分实现 47 / 规则数据层 10 / 未实现 9 / 路线冲突 1（Controls、Sound、Language、Resource Packs、Accessibility 由未实现改为部分实现；仍明确不含真实音频、翻译、资源包加载与字幕行为）。
+- **自动核验（Slice 54）**：全量自测 **265,899 通过 / 0 失败**；`tools/verify.sh` 7/7 PASS；`tools/audit_asm.py` 521 文件 / 1,488,868 行 / 1,090,343 指令 / 0 未引用局部标签 / 1,425,574 disassembled / 216,497 symbols；`tools/deep_audit.py build/mc-asm-slice54` 17,589 个 `FUNC` / 1,405,178 条可达机器指令，**0 问题、0 警告、0 源码不可达、0 cfg_conflicts** / 140 selftest main / missing=[]。
+- **真实运行证据（Slice 54）**：全部由 `build/mc-asm-slice54 --menu artifacts/slice54 <screen>` 真实输出 640×360 PPM（**未使用任何图片生成/编辑模型或技能**），见 `artifacts/slice54/`：11 屏 PPM + PNG、3×4 contact sheet `slice54-options-contact-sheet-1278x1048.png` 与 `menu-cli.log`。
+- **参考二进制**：`build/mc-asm-slice54`，ELF64 x86-64 静态可执行，**19,151,312 bytes**，SHA-256 `dcbaed72263b669c8e4c371f3cd998b48d6126bcfbd23875a713089e9db59ff0`。
+- **仍然不是完整原版 Minecraft**：`--play`/`--repl`/`--menu` 为无头软件渲染（640×360 PPM）；无窗口实时输入循环、无 GPU/Vulkan/OpenGL 后端、无实体模型/163 种生物 AI/音效；扩展设置屏目前完成状态、导航与渲染，音量未接混音输出、语言索引未接翻译表、资源包开关未接 zip 加载器、键位表未接真实窗口键盘捕获；完整协议 777 客户端包集（login/config/play、加密）、原版世界生成、完整合成/生存系统与 878 方块/1,218 物品注册仍未完成。**Java 版模组兼容与纯汇编无 JVM 路线根本冲突**：Fabric/Forge/NeoForge 模组是 JVM 字节码 + 加载器 API，本项目未实现、也不能声称兼容任何 Java 模组。多人菜单 Join 仅置连接请求标志，LAN 组播 `224.0.2.60:4445` 发现、DNS/SRV 解析尚未实现；26.3 新内容目前仅规则/数据层，未接入注册表/纹理/世界生成。
 
 ## 构建与运行
 
 ```bash
 ./build.sh
-./build/mc-asm-slice53
+./build/mc-asm-slice54
 ./tools/verify.sh        # 7 阶段自动核验 + 基准 + 逐行审计，末尾输出 VERIFY PASS
 # 真实菜单渲染（640x360 PPM，无生图）
-./build/mc-asm-slice53 --menu /tmp/s52/title title
-./build/mc-asm-slice53 --menu /tmp/s52/options options
-./build/mc-asm-slice53 --menu /tmp/s52/video video
-./build/mc-asm-slice53 --menu /tmp/s52/multi servers
+./build/mc-asm-slice54 --menu /tmp/s54/title title
+./build/mc-asm-slice54 --menu /tmp/s54/options options
+./build/mc-asm-slice54 --menu /tmp/s54/video video
+./build/mc-asm-slice54 --menu /tmp/s54/controls controls
+./build/mc-asm-slice54 --menu /tmp/s54/sound sound
+./build/mc-asm-slice54 --menu /tmp/s54/multi servers
 # 真实协议 777 状态 Ping（需要先在 127.0.0.1:25599 启动 tools 或 artifacts/slice52/mock_mc777_server.py）
-./build/mc-asm-slice53 --menu /tmp/s52/ping ping 127.0.0.1 25599
+./build/mc-asm-slice54 --menu /tmp/s54/ping ping 127.0.0.1 25599
 ```
 
-期望结尾（完整日志见 `docs/slice53-test.log`）：
+期望结尾（完整日志见 `docs/slice54-test.log`）：
 
 ```text
-tests passed: 265700
+tests passed: 265899
 tests failed: 0
-RESULT: PASS - mc-asm slice 53
+RESULT: PASS - mc-asm slice 54
 ```
 
 ## 切片总览（生产汇编行数）
@@ -99,8 +102,11 @@ RESULT: PASS - mc-asm slice 53
 | **Slice 51** | **官方 26.3 End Gateway 状态机、EndGatewayRenderState 提取、BeaconRenderer 光束 UV/软件光栅（solid+glow）、官方 end_gateway_beam.png B2 表、REPL gateway** | `end_gateway_beam`（A 新增）`vanilla_end_gateway_beam`（B2 新增）`world_render` `client_frame` `play_host` `game_main` `selftest51` | **+2,116** | **187,302** | **265,328** |
 | **Slice 52** | **官方 26.3 标题主菜单/Options/Video Settings/多人服务器/Realms/Worlds/Direct 七屏界面与状态机、官方标题资源 B2 表、真实 TCP 协议 777 状态 Ping** | `title_screen` `menu_render` `menu_net` `menu_cli`（A 新增）`vanilla_title`（B2 新增）`selftest52` | **+12,071** | **199,373** | **265,507** |
 | **Slice 53** | **副手/正手双持完整链路（槽40/F换手/主手优先/精确槽位/官方 HUD 精灵/左右镜像/背包副手槽）+ 快捷栏选中同步修复 + 26.3 Wilderness Bound 规则层 + 73 项原版功能审计** | `dual_wield` `content26_3`（A 新增）`selftest53` `selftest53b` + `inventory`/`player`/`client_frame`/`gui_draw`/`play_host`/`vanilla_gui` 更新 | **+1,702** | **201,075** | **265,700** |
+| **Slice 54** | **Options 11 个扩展设置子屏（Music & Sounds/Controls/Mouse/Language/Resource Packs/Accessibility/Chat/Skin/Online/Telemetry/Credits）+ 12 动作键位捕获/冲突交换 + 嵌套 ESC 路由 + 真实 11 屏软件渲染** | `options_ext` `menu_render_ext`（A 新增）`selftest54` + `title_screen`/`menu_render`/`menu_cli` 更新 | **+2,151** | **203,258** | **265,899** |
 
 > Slice 10–12 合并交付：`mc-asm-slice10` 一次集成三个切片的模块，生产行数越过 30,000 行（10%）门槛。
+>
+> 口径注：Slice 53 旧 `module-classification.csv` 对 `boot.asm`（48→实际 54）、`game_main.asm`（669→680）、`gui_draw.asm`（787→802）漏记 32 行，Slice 53 实际生产源码为 201,107 行；Slice 54 实际代码净增 +2,151 行，累计 **203,258 行**（相对旧 CSV 表观差值 +2,183 行）。
 
 ## Slice 30 新增模块：成就 / 世界生成 / 标签 / 交易 / 类索引（单次 +2,234,349 行）
 
@@ -513,7 +519,7 @@ RESULT: PASS - mc-asm slice 53
 | `src/selftest16common.inc` | Batch AE–AO 公共自测宏与共享 24B wire 缓冲 |
 | `src/sin_table.bin` | 65,536 个 float32 sin 表（262,144 B） |
 | `src/testdata2.inc` / `testdata3.inc` / `testdata7.inc` | 压缩/chunk/heightmap 测试向量 |
-| `build.sh` | 汇编并链接到 `build/mc-asm-slice53` |
+| `build.sh` | 汇编并链接到 `build/mc-asm-slice54` |
 | `rewrite-backlog.csv` | 9,884 个 Java 命名类型台账（类型级状态待重审） |
 | `docs/PROGRESS.md` | 进度口径与切片台账（本轮到 Slice 52） |
 | `docs/SLICE44-REPORT.md` | Slice 44 报告（官方 CloudRenderer 3D/FAST 云、修复、自测、真实截图、核验、边界） |

@@ -2,22 +2,22 @@
 
 本文件明确区分生产汇编代码的来源；机器可读明细见 `docs/module-classification.csv`。B1/B2 已经过 mcgen 优化后端全量重写，逐模块前后对照见 `docs/b1b2-optimization.csv` 与 `docs/B1B2-OPTIMIZATION-REPORT.md`；深度静态核验见 `docs/DEEP-AUDIT-REPORT.md`。
 
-## 分类口径（Slice 53 当前值）
+## 分类口径（Slice 54 当前值）
 
 | 类别 | 含义 | 模块数 | 生产行数 | 占生产行数比例 | 生产字节 |
 |---|---|---:|---:|---:|---:|
-| **A_HANDWRITTEN** | 手写/直接编写的汇编模块（核心运行时、协议、NBT/Anvil、区块/光照、世界、网络、渲染、输入、玩法、物理/脚本输入/单机闭环、纹理采样与光栅/alpha/Mipmap、HUD/云/快捷栏、官方 GUI/字体/图标绘制、天象/云/雾/环境属性渲染、Slice 47 雾优先级与药水 API、Slice 48 三维度 DimensionType 档案与 waterVision 状态机、Slice 49 维度视觉属性解析、End sky 立方体采样与维度天空/雾/lightmap/云渲染分支、Slice 50 EndFlashState 周期闪光/End flash 天空叠加/End lightmap 天空光增强、Slice 51 EndGateway 状态机/状态提取/BeaconRenderer 光束 UV 与 CPU 光栅渲染、Slice 52 主菜单/Options/Video Settings/多人服务器与直连/Realms/Worlds 七屏状态机与布局几何、官方标题 logo/按钮/图标/旋转 splash 软件渲染、真实 TCP 协议 777 状态 Ping；Slice 53 副手/正手双持 `dual_wield` + 26.3 Wilderness Bound 规则层 `content26_3` 等） | 330 | 143,643 | 71.44% | 3,770,335 |
-| **B1_MCGEN_RULES** | 用重写后的 `mcgen.py` 从紧凑规则规格 `lang/*.mc` 生成的规则模块（Slice 21–27，已优化重生成） | 27 | 25,305 | 12.69% | 556,997 |
-| **B2_DATA_TABLES** | 从官方数据包/源码分析与官方 26.3 纹理/GUI/字体/天空 PNG/时间线与 End sky PNG 派生的 `.rodata` 查表 + 短访问器（Slice 28–30 已优化重生成；Slice 36 新增 `vanilla_textures`；Slice 37 新增 `vanilla_gui`；Slice 38–43 扩展 `vanilla_sky`；Slice 49 新增 `vanilla_end_sky`；Slice 50 新增 `vanilla_end_flash`；Slice 51 新增 `vanilla_end_gateway_beam`；Slice 52 新增 `vanilla_title`；Slice 53 扩展 `vanilla_gui` 官方副手槽精灵） | 14 | 32,127 | 15.98% | 2,857,162 |
-| **生产合计** | A + B1 + B2 | 371 | 201,075 | 100.00% | 7,184,494 |
+| **A_HANDWRITTEN** | 手写/直接编写的汇编模块（核心运行时、协议、NBT/Anvil、区块/光照、世界、网络、渲染、输入、玩法、物理/脚本输入/单机闭环、纹理采样与光栅/alpha/Mipmap、HUD/云/快捷栏、官方 GUI/字体/图标绘制、天象/云/雾/环境属性渲染、Slice 47 雾优先级与药水 API、Slice 48 三维度 DimensionType 档案与 waterVision 状态机、Slice 49 维度视觉属性解析、End sky 立方体采样与维度天空/雾/lightmap/云渲染分支、Slice 50 EndFlashState 周期闪光/End flash 天空叠加/End lightmap 天空光增强、Slice 51 EndGateway 状态机/状态提取/BeaconRenderer 光束 UV 与 CPU 光栅渲染、Slice 52 主菜单/Options/Video Settings/多人服务器与直连/Realms/Worlds 七屏状态机与布局几何、官方标题 logo/按钮/图标/旋转 splash 软件渲染、真实 TCP 协议 777 状态 Ping；Slice 53 副手/正手双持 `dual_wield` + 26.3 Wilderness Bound 规则层 `content26_3`；Slice 54 扩展设置 11 屏状态机 `options_ext` + 专用渲染 `menu_render_ext` 等） | 332 | 145,826 | 71.74% | 3,827,843 |
+| **B1_MCGEN_RULES** | 用重写后的 `mcgen.py` 从紧凑规则规格 `lang/*.mc` 生成的规则模块（Slice 21–27，已优化重生成） | 27 | 25,305 | 12.45% | 556,997 |
+| **B2_DATA_TABLES** | 从官方数据包/源码分析与官方 26.3 纹理/GUI/字体/天空 PNG/时间线与 End sky PNG 派生的 `.rodata` 查表 + 短访问器（Slice 28–30 已优化重生成；Slice 36 新增 `vanilla_textures`；Slice 37 新增 `vanilla_gui`；Slice 38–43 扩展 `vanilla_sky`；Slice 49 新增 `vanilla_end_sky`；Slice 50 新增 `vanilla_end_flash`；Slice 51 新增 `vanilla_end_gateway_beam`；Slice 52 新增 `vanilla_title`；Slice 53 扩展 `vanilla_gui` 官方副手槽精灵；Slice 54 无 B2 变更） | 14 | 32,127 | 15.81% | 2,857,162 |
+| **生产合计** | A + B1 + B2 | 373 | 203,258 | 100.00% | 7,242,002 |
 
-> 自测文件 139 个（1,283,233 行 / 30,184,774 字节）单独计入测试，不计入上表生产占比。`build.sh` 只调用 `as`/`ld`；`mcgen.py` 是制作期 authoring aid，不进入构建链。
+> 自测文件 140 个（1,284,570 行 / 30,221,378 字节）单独计入测试，不计入上表生产占比。`build.sh` 只调用 `as`/`ld`；`mcgen.py` 是制作期 authoring aid，不进入构建链。
 
 ## 关键结论
 
-- **A 手写/直接汇编占生产行数 71.44%（143,643 行 / 330 模块），A+B1 合计 84.02%**。
+- **A 手写/直接汇编占生产行数 71.74%（145,826 行 / 332 模块），A+B1 合计 84.19%**。
 - B1 经后端优化从 65,331 行降到 25,305 行（−61.27%）；B2 从 2,888,392 行降到 25,996 行（−99.10%，Slice 51 新增 119 行表后重新计算）；原先生成的 288 万行逐 case 分支已被查表压缩为短访问器 + `.rodata` 数据表。
-- Slice 53 净增 **+1,702 行**：新增 A 类 `dual_wield.asm`（411 行 / 11,559 B）、`content26_3.asm`（451 行 / 13,194 B）；扩展 `client_frame.asm`（+176）、`inventory.asm`（+180）、`player.asm`（+103）、`play_host.asm`（+197）A 类共 +1,518 行；B2 类 `vanilla_gui.asm`（+184 行 / +18,627 B，新增官方副手槽精灵）共 +184 行；生产合计 199,373 → **201,075 行**（+1,702）。`gui_draw.asm` 为小改（kind 5/6 + 拒绝 >6）。历史：Slice 52 净增 +12,071；Slice 51 +2,116；Slice 50 +1,709；Slice 49 +1,834。
+- Slice 54 生产源码净增 **+2,151 行 / +56,492 B**：新增 A 类 `options_ext.asm`（1,520 行 / 40,245 B，11 个扩展设置屏状态/键位捕获/路由）与 `menu_render_ext.asm`（307 行 / 8,695 B，11 屏真实软件渲染）；修改 `title_screen.asm`（+130）、`menu_render.asm`（+11）、`menu_cli.asm`（+183）；B1/B2 无变更。**口径修复**：Slice 53 旧 `module-classification.csv` 对 `boot.asm`（记为 48，实际 54）、`game_main.asm`（669→680）、`gui_draw.asm`（787→802）漏记 32 行，已按 Slice 53 zip 内源码重算修正；Slice 53 实际基线为 201,107 行 / 7,185,510 B，故本项目当前 **203,258 行 / 7,242,002 B**（相对旧文档 201,075 的表观差 +2,183 行 = 实际 +2,151 + 口径补正 32）。历史：Slice 53 表观 +1,702（实际源码 201,107）；Slice 52 +12,071；Slice 51 +2,116；Slice 50 +1,709。
 - B2 的 14 个模块是官方数据/分析数据/官方纹理、GUI、天空、End sky、End flash、End gateway beam 与标题界面资源派生的二进制表与访问器，`class_index`（6,114 行）是 Java 类分析索引，不是游戏运行时逻辑；不能把总行数或表规模等同于 Minecraft 功能完成度。
 
 ## 构建隔离
@@ -31,7 +31,7 @@
 | `GEN_DATA_SRCS`（B2） | `build/obj_generated_data/` |
 | `SELFTEST_SRCS`（自测） | `build/obj_selftest/` |
 
-最终链接为 `build/mc-asm-slice53`（19,119,216 字节，SHA-256 `e804064637c16141466bac1ee6bd985edf254564a55d70fc8e3ea01760e6f920`），构建只用 `as` 与 `ld`。
+最终链接为 `build/mc-asm-slice54`（19,151,312 字节，SHA-256 `dcbaed72263b669c8e4c371f3cd998b48d6126bcfbd23875a713089e9db59ff0`），构建只用 `as` 与 `ld`。
 
 ## B1 规则模块清单（27 个，mcgen 生成，当前 25,305 行）
 
@@ -58,4 +58,4 @@
 
 完整逐模块清单（含 `.mc` 规格路径、行数、字节）见 `docs/module-classification.csv`。
 
-> Slice 53 说明：`docs/module-classification.csv` 已按当前源码重新统计（`dual_wield` 411 行 / 11,559 B、`content26_3` 451 行 / 13,194 B、`client_frame` 2,365 行 / 68,701 B、`inventory` 910 行 / 22,853 B、`player` 918 行 / 23,858 B、`play_host` 2,580 行 / 71,691 B、`vanilla_gui` 5,527 行 / 571,477 B）；分项与合计如上表。
+> Slice 54 说明：`docs/module-classification.csv` 已按当前源码重新统计（`options_ext` 1,520 行 / 40,245 B、`menu_render_ext` 307 行 / 8,695 B、`title_screen` 2,496 行 / 64,457 B、`menu_render` 2,681 行 / 75,024 B、`menu_cli` 681 行 / 17,148 B）；并补正 Slice 53 对 `boot` 54 / `game_main` 680 / `gui_draw` 802 三行漏记的 32 行。分项与合计如上表。

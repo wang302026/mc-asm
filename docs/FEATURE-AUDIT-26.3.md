@@ -1,12 +1,13 @@
-# Minecraft Java 26.3 原版功能盘点 × 纯汇编版本差距矩阵（Slice 53）
+# Minecraft Java 26.3 原版功能盘点 × 纯汇编版本差距矩阵（Slice 54）
 
-生成日期：2026-12-30（UTC+8）。对应构建：`build/mc-asm-slice53`。机器可读明细：`docs/feature-matrix-26.3.csv`（73 项）。
+生成日期：2026-12-31（UTC+8）。对应构建：`build/mc-asm-slice54`。机器可读明细：`docs/feature-matrix-26.3.csv`（73 项）。
 
 ## 1. 结论先行
 
 - **原版规模（本地官方 26.3 分析源实测）**：方块 **878**、物品 **1,218**、实体类型 **163**、生物群系 **67**、附魔 **43**、状态效果 **40**、药水 **46**、声音事件 **1,682**；数据包含配方 **2,042**、战利品表 **1,447**、进度 **1,866**、标签 **883**、结构/模板相关文件 **1,511**、worldgen **1,144**、村民交易 **391** 个文件。
-- **当前纯汇编版本不是完整原版**。73 项功能审计：**已实现 6**（背包 41 槽、快捷栏、副手/正手双持、饥饿/进食核心、软件渲染子系统、协议 777 状态 Ping）、**部分实现 42**、**仅规则/数据层 10**、**未实现 14**、**路线冲突 1**（Java 模组）。
-- **Slice 53 本轮真实补全**：① 副手/正手双持完整链路（槽 40 API、F 换手、主手优先/副手回退、精确槽位放置与进食、主手独占攻击/破坏、官方 `hotbar_offhand_left/right.png` HUD、左右利手镜像、第一人称副手方块、背包副手槽）；② 修复快捷栏滚动没有同步 `PlayerInventory.selectedSlot` 的真实缺陷；③ 新增 26.3 “Wilderness Bound” 新内容规则层（30 项内容索引、18 种营地群系、16 种探索地图，以及蜡烛垫/稻草床/架子蘑菇/红灌木/杨树/楼梯等规则）。
+- **当前纯汇编版本不是完整原版**。73 项功能审计：**已实现 6**（背包 41 槽、快捷栏、副手/正手双持、饥饿/进食核心、软件渲染子系统、协议 777 状态 Ping）、**部分实现 47**、**仅规则/数据层 10**、**未实现 9**、**路线冲突 1**（Java 模组）。
+- **Slice 54 本轮真实补全**：Options 其余 11 个入口全部接入真实子屏与状态（Music & Sounds 11 路音量、Controls 12 动作键位+捕获/冲突交换/重置、Mouse 5 项、Language 8 语言选择、Resource Packs 3 开关/恢复默认、Accessibility 8 项、Chat 6 项、Skin 7 部位、Online 2 项、Telemetry、Credits 滚动）；`MenuState` 扩至 4096 B，新屏支持上下导航、左右调整、Enter 切换/捕获、ESC 父级回退与真实 640×360 软件渲染；新增 199 条断言。
+- **Slice 53 此轮补全**：① 副手/正手双持完整链路（槽 40 API、F 换手、主手优先/副手回退、精确槽位放置与进食、主手独占攻击/破坏、官方 `hotbar_offhand_left/right.png` HUD、左右利手镜像、第一人称副手方块、背包副手槽）；② 修复快捷栏滚动没有同步 `PlayerInventory.selectedSlot` 的真实缺陷；③ 新增 26.3 “Wilderness Bound” 新内容规则层（30 项内容索引、18 种营地群系、16 种探索地图，以及蜡烛垫/稻草床/架子蘑菇/红灌木/杨树/楼梯等规则）。
 - **26.3 新增内容**：官方列出的群系、杨树、架子蘑菇、红灌木、废弃营地、探索地图、蜡烛垫、稻草床、羊毛/混凝土楼梯台阶、旁观者传送门和 Gothic 语言**均已逐项登记**；当前只有规则/数据层，**尚未接入方块/物品注册表、纹理模型、世界生成与可玩 UI**。
 - **Java 模组兼容：路线冲突**。Fabric/Forge/NeoForge 模组是 JVM 字节码并依赖加载器 API；本项目的硬约束是纯 x86-64 GAS 汇编、仅 `as`/`ld`、无 libc/CRT、无 JVM，因此不能加载 `.jar` 模组，也不能宣称兼容。若需要扩展，只能定义原生汇编插件 ABI 或另行实现 JVM（后者违背当前路线）。
 - **服务器/局域网**：已有真实 TCP 协议 777 status ping（mock 实测通过）与 7 屏多人界面；但 Join 只置连接请求标志，登录/加密/config/play 同步与局域网 `224.0.2.60:4445` 公告发现尚未实现。
@@ -36,7 +37,7 @@
 | 11 | Concrete Stairs & Slabs | 16 色混凝土楼梯/台阶 | 规则/数据层 | content26_3 stairs/slab 规则；未注册方块/配方 |
 | 12 | Spectator portal interaction | 旁观者可交互传送门传送 | 规则/数据层 | content26_3 判定函数；未接传送 |
 | 13 | Realms Invite Codes | Realms 创建/管理邀请码 | 未实现 | menu realms 静态屏；无 Realms API |
-| 14 | Gothic language | 新增语言支持 | 未实现 | content26_3 探测=0；仅英文 |
+| 14 | Gothic language | 新增语言支持 | 未实现 | content26_3 探测=0；Slice54 语言选择器列出 Gothic 行但无翻译表/实际本地化 |
 | 15 | 主菜单 Dappled Forest 全景 | 主菜单背景改为 Dappled Forest + Abandoned Camp | 部分实现 | Slice52 标题屏 panorama 为程序化颜色；非官方全景 |
 | 16 | Explorer Map 改名/图标 | Ocean Monument Map 等改名；地图图标区分 | 规则/数据层 | 名称表含新名字；无图标/改名逻辑 |
 | 17 | 世界生成/数据包技术变更 | 下界洞穴不再生成 Cave Air；环境属性(Cave Air/Environment Attributes)；feature 内联；Data Pack 113 / Resource Pack 94 | 未实现 | 无运行时数据包/资源包加载器 |
@@ -50,9 +51,9 @@
 | 状态 | 项数 |
 |---|---:|
 | 已实现 | 6 |
-| 部分实现 | 42 |
+| 部分实现 | 47 |
 | 规则/数据层 | 10 |
-| 未实现 | 14 |
+| 未实现 | 9 |
 | 路线冲突 | 1 |
 | **合计** | **73** |
 
@@ -60,13 +61,13 @@
 
 | # | 功能项 | 原版 26.3 规模/说明 | 状态 | 现有实现证据 | 缺口 |
 |---:|---|---|---|---|---|
-| 1 | 主菜单/标题屏 | 官方标题 logo、splash、panorama、Singleplayer/Multiplayer/Realms、Options/Quit | 部分实现 | title_screen / menu_render / vanilla_title / menu_cli | 无头 640×360 静态帧+状态 API；无窗口/实时输入循环；panorama 程序化非官方全景图 |
-| 2 | Options / Video Settings | 30+ 视频选项（Graphics/Render Distance/Clouds/Fog/FOV 等） | 部分实现 | title_screen 30 字段 + selftest52 | 仅 Options+Video；缺 Controls/Mouse/Sound/Language/Resource Packs/Accessibility/Chat/Skin/Online |
-| 3 | 控制/按键绑定 | 全键位+鼠标可重绑 | 未实现 | input_state/input_script 仅脚本状态 | 无控制菜单、无按键绑定存储/冲突检测 |
-| 4 | 声音设置/音频输出 | 1682 SoundEvents | 未实现 | 无音频设备模块 | 无 OpenAL/声卡输出/音量/字幕 |
-| 5 | 语言/本地化 | 多语言 + 26.3 Gothic | 未实现 | 英文硬编码字符串；c263_gothic_supported=0 | 无语言菜单/翻译表/Gothic |
-| 6 | 资源包 | 资源包加载/排序/选择界面 | 未实现 | 仅编译期 16 方块纹理 + 官方 GUI/天空表 | 无 zip 资源包/选择 UI |
-| 7 | 辅助功能 | 字幕/色盲/震动/点击视角等 | 未实现 | — | 全缺 |
+| 1 | 主菜单/标题屏 | 官方标题 logo、splash、panorama、Singleplayer/Multiplayer/Realms、Options/Quit | 部分实现 | title_screen / menu_render / options_ext / menu_render_ext / vanilla_title / menu_cli | 无头 640×360 静态帧+状态 API；无窗口/实时输入循环；panorama 程序化非官方全景图 |
+| 2 | Options / Video Settings | 30+ 视频选项（Graphics/Render Distance/Clouds/Fog/FOV 等） | 部分实现 | title_screen 30 字段 + options_ext 11 子屏 + menu_render_ext + selftest52/selftest54 | Options 13 按钮与 11 个扩展设置子屏已可渲染/操作；仍缺实时窗口输入与部分高级视频项 |
+| 3 | 控制/按键绑定 | 全键位+鼠标可重绑 | 部分实现 | options_ext（12 动作键位/捕获/冲突交换/重置）+ menu_render_ext + selftest54 | 菜单与状态已实现；全量原版键位（创造/旁观/调试/槽位等）与真实窗口键盘捕获未接 |
+| 4 | 声音设置/音频输出 | 1682 SoundEvents | 部分实现 | options_ext 11 路音量滑条 + menu_render_ext + selftest54 | 仅保存/渲染音量设置；无 OpenAL/声卡输出/混音/1682 音效播放 |
+| 5 | 语言/本地化 | 多语言 + 26.3 Gothic | 部分实现 | options_ext 8 语言选择/索引 + menu_render_ext + selftest54 | 仅语言列表与索引；无翻译表与实际本地化，Gothic 翻译仍未支持（c263_gothic_supported=0） |
+| 6 | 资源包 | 资源包加载/排序/选择界面 | 部分实现 | options_ext 3 个内置包开关/恢复默认 + menu_render_ext + selftest54 | 仅内置开关 UI/状态；无 zip 资源包加载/排序/重载 |
+| 7 | 辅助功能 | 字幕/色盲/震动/点击视角等 | 部分实现 | options_ext 8 项辅助功能状态 + menu_render_ext + selftest54 | 仅设置项状态与 UI；字幕渲染、色盲/震动/点击视角等实际行为未接 |
 | 8 | 统计/进度界面 | 统计屏、进度屏/Toast | 未实现 | stats/advancement 规则层存在 | 无 UI 展示/Toast |
 | 9 | Java 模组兼容 | Fabric/Forge/NeoForge（JVM 字节码+加载器 API） | 路线冲突 | 纯 x86-64 汇编、仅 as/ld、无 libc/JVM | 不能加载 .jar；需原生插件 ABI，不能声称兼容 Java 模组 |
 
@@ -159,10 +160,10 @@
 | 72 | 粒子 | 粒子系统 | 部分实现 | particle.asm（固定容量） | 固定容量规则/渲染基础；无 26.3 新粒子 |
 | 73 | 音效播放 | 1682 SoundEvents | 未实现 | 无音频输出模块 | 无音频设备/混音/字幕 |
 
-## 5. 下一步优先级（Slice 54+ 建议）
+## 5. 下一步优先级（Slice 55+ 建议）
 
 1. **26.3 新内容落地**：把 `content26_3.asm` 的 30 项索引接入方块/物品注册表、纹理/模型与配方，再实现 Cushion 坐姿、Straw Bed 睡眠、Shelf Mushroom 骨粉/弹跳、Red Shrub 扩散、Poplar 树生成、Abandoned Camp 结构模板与 16 种探索地图物品。
-2. **完整设置菜单**：Controls/按键绑定、Mouse、Sound、Language、Resource Packs、Accessibility、Chat、Skin、Online；否则无法满足“设置和原版一样”。
+2. **设置菜单行为接线**：Slice 54 的 11 个子屏目前完成状态/UI/导航/渲染；下一步把音量状态接到混音层、语言索引接到翻译表、资源包开关接到加载器、键位表接到实时输入层，并补齐剩余原版键位。
 3. **多人与 LAN**：在协议 777 status ping 之上补真实 login/config/play、加密、DNS/SRV、LAN 组播公告/发现与开放局域网。
 4. **玩法完整度**：878 方块/1218 物品注册与渲染、实体模型/AI 163 种、红石/合成/酿造/附魔/交易全量数据、HUD 生命/饥饿/护甲/经验/Boss 条、完整服务器 tick 与主菜单实时窗口循环。
 5. **不可绕过的事实**：Java 模组兼容需要 JVM 或原生 ABI 另立生态；在保持纯汇编无 JVM 的前提下不能直接兼容 `.jar` 模组，应在项目文档与发布说明中明确标注。

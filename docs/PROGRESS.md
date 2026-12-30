@@ -1,6 +1,19 @@
-# MC-ASM 进度报告（截至 2026-12-30 Slice 53）
+# MC-ASM 进度报告（截至 2026-12-31 Slice 54）
 
-## Slice 53：副手/正手双持 + 26.3 Wilderness Bound 规则层 + 73 项原版功能审计（最新）
+## Slice 54：Options 11 个扩展设置子屏 + 键位捕获/冲突交换 + 真实 11 屏渲染（最新）
+
+- **生产源码净增 +2,151 行（生产 373 模块 / 203,258 行 / 7,242,002 字节；A 332/145,826/71.74%/3,827,843；B1 27/25,305/12.45%/556,997；B2 14/32,127/15.81%/2,857,162）**；Slice 53 旧 CSV 对 `boot`/`game_main`/`gui_draw` 漏记 32 行（实际 Slice 53 基线 201,107 行 / 7,185,510 字节），故相对旧表表观差为 +2,183 行：
+  - `src/options_ext.asm`（新增 A 1,520 行 / 40,245 B）：`MenuState` 扩至 4096 B（扩展状态从偏移 2048 起，旧偏移完全兼容）；11 个新屏（7 Music & Sounds、8 Controls、9 Mouse、10 Language、11 Resource Packs、12 Accessibility、13 Chat、14 Skin Customization、15 Online、16 Telemetry、17 Credits）的状态 API：`oext_init`、`oext_row_count`/`oext_control_count`、`oext_rect`、`oext_get`/`oext_set`（逐字段上限夹紧）、`oext_adjust`（步长 5/3、开关翻转、枚举回绕）、`oext_activate`（按钮/切换/嵌套返回）、`oext_label`/`oext_value`（百分比、ON/OFF、Enabled/Disabled、Full/System Only/Hidden、Narrator 四档、Telemetry 三档、语言 Selected）、`options_key_name`、`oext_controls_reset`、`oext_controls_begin_capture`/`capture_key`（冲突交换）、`oext_capture_status`。
+  - `src/menu_render_ext.asm`（新增 A 307 行 / 8,695 B）：11 屏真实 640×360 软件渲染——`mr_panorama` + `gui_dim_screen(0x50000000)`、居中标题、主行深灰/焦点浅灰、标签左对齐、数值右对齐（`gui_text_width`）、底部 9-slice 按钮（Controls 三按钮、Packs 双按钮）、Credits 正文、Controls 捕获中 “Press a key...” 提示。
+  - `src/title_screen.asm`（2,366→2,496 行 / 64,457 B）：SC_MAX=17；`menu_options_action` 将 Options 按钮 1/2/3/5/6/7/8/9/10/11 映射到 Online/Skin/Sound/Controls/Language/Chat/Packs/Accessibility/Telemetry/Credits；`menu_rect`/`ms_control_count`/`ms_activate_control`/左右键调整接入扩展屏；Enter 在 Controls 行开始捕获；ESC 支持取消捕获并修正嵌套父级链（Mouse→Controls→Options→Title、Video→Options→Title）。
+  - `src/menu_render.asm`（+11 行）：`menu_render` 对屏 7..17 分派 `menu_render_ext`；`src/menu_cli.asm`（498→681 行）：`--menu` 新增 11 个屏名与数字 7–17，日志 `rows=` 对扩展屏输出真实 control 行数。
+  - `src/selftest54.asm`（新增 1,336 行 / 36,576 B，**199 条断言**）：4096 B 容量、11 屏行数/按钮数、默认值、范围夹紧、调整（滑条/开关/枚举回绕/语言/credits/键位 no-op）、11 屏 rect 几何、标签、键名、枚举/百分比字符串、键位捕获与冲突交换/ESC 取消/重置、Options 11 项路由、Sound/Controls/Mouse/Packs/Language/Credits 的 Done/嵌套返回与 MS_LAST、左右/Enter/上下回绕、ESC 父级链、11 屏真实渲染返回 1 且非空像素。断言 265,700 → **265,899**。
+  - 文档：新增 `docs/SLICE54-REPORT.md`；更新 `docs/module-classification.csv`（373 行）、`docs/FEATURE-AUDIT-26.3.md` 与 `docs/feature-matrix-26.3.csv`（部分实现 42→47，未实现 14→9，其余不变：已实现 6 / 规则数据层 10 / 路线冲突 1）、README/PROGRESS/SOURCE-BOUNDARY。
+  - 核验：`tools/verify.sh` 7/7 PASS（`docs/slice54-verify.log`）；自测 **265,899 通过 / 0 失败**（`docs/slice54-test.log`）；`audit_asm.py` 521 文件 / 1,488,868 行 / 1,090,343 指令 / 0 unused local labels / 1,425,574 disassembled / 216,497 symbols；`deep_audit.py build/mc-asm-slice54` 17,589 FUNC / 1,405,178 reachable / 0 cfg_conflicts / 0 issues / 0 warnings / 0 source_unreachable / 140 selftest_mains / missing=[]；二进制 19,151,312 B，SHA-256 `dcbaed72263b669c8e4c371f3cd998b48d6126bcfbd23875a713089e9db59ff0`。
+  - 真实运行（`artifacts/slice54/`，全部由 `--menu artifacts/slice54 <screen>` 真实输出 640×360 PPM，无生图/改图）：11 屏 PPM + PNG、`slice54-options-contact-sheet-1278x1048.png` 3×4 拼图、`menu-cli.log`（screen=7..17，rows 分别为 12/15/6/9/5/9/7/8/3/2/3）。
+  - 边界：11 个子屏完成状态/导航/渲染，但音量未接混音/声卡输出、语言索引未接翻译表（Gothic 仍未支持）、资源包开关未接 zip 加载/排序、键位表未接实时窗口键盘捕获、辅助功能仅保存设置；仍非完整原版；Java 模组与无 JVM 路线根本冲突。
+
+## Slice 53：副手/正手双持 + 26.3 Wilderness Bound 规则层 + 73 项原版功能审计（历史）
 
 - **生产净增 +1,702 行（生产 371 模块 / 201,075 行 / 7,184,494 字节；A 330/143,643/71.44%/3,770,335；B1 27/25,305/12.59%/556,997；B2 14/32,127/15.98%/2,857,162）**：
   - `src/dual_wield.asm`（新增 A 411 行 / 11,559 B）：主手优先/副手回退 API、主手专属攻击/破坏判定、Swap Offhand、按手放置（生存消耗对应槽/创造不消耗/reach/air/state 校验）、按手进食（food<20、消耗对应槽、创造不消耗）、主副手名字。

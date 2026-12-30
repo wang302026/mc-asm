@@ -1,0 +1,2 @@
+AUDIT files=521 lines=1488868 instructions=1090343 directives=208227 labels=181087 unused_local_labels=0 disassembled_insns=1425574 binary_symbols=216497
+AUDIT PASS: every source line scanned, no hard issues, binary static/no-reloc/RW-stack

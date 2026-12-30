@@ -1,0 +1,22 @@
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 sound
+menu: screen=7 rows=12 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 controls
+menu: screen=8 rows=15 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 mouse
+menu: screen=9 rows=6 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 language
+menu: screen=10 rows=9 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 packs
+menu: screen=11 rows=5 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 access
+menu: screen=12 rows=9 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 chat
+menu: screen=13 rows=7 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 skin
+menu: screen=14 rows=8 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 online
+menu: screen=15 rows=3 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 telemetry
+menu: screen=16 rows=2 splash=As seen on TV! servers=0 wrote=230400
+$ ./build/mc-asm-slice54 --menu artifacts/slice54 credits
+menu: screen=17 rows=3 splash=As seen on TV! servers=0 wrote=230400

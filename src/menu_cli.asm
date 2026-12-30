@@ -30,6 +30,28 @@ mcli_three: .asciz "3"
 mcli_four: .asciz "4"
 mcli_five: .asciz "5"
 mcli_six: .asciz "6"
+mcli_sound: .asciz "sound"
+mcli_controls: .asciz "controls"
+mcli_mouse: .asciz "mouse"
+mcli_language: .asciz "language"
+mcli_packs: .asciz "packs"
+mcli_access: .asciz "access"
+mcli_chat: .asciz "chat"
+mcli_skin: .asciz "skin"
+mcli_online: .asciz "online"
+mcli_telemetry: .asciz "telemetry"
+mcli_credits: .asciz "credits"
+mcli_n7: .asciz "7"
+mcli_n8: .asciz "8"
+mcli_n9: .asciz "9"
+mcli_n10: .asciz "10"
+mcli_n11: .asciz "11"
+mcli_n12: .asciz "12"
+mcli_n13: .asciz "13"
+mcli_n14: .asciz "14"
+mcli_n15: .asciz "15"
+mcli_n16: .asciz "16"
+mcli_n17: .asciz "17"
 mcli_servers: .asciz "servers"
 mcli_ping: .asciz "ping"
 mcli_ping_target: .asciz "ping: target="
@@ -126,6 +148,116 @@ mcli_parse_screen:
     call    rt_strcmp
     test    eax, eax
     jz      .Lmps_direct
+    lea     rsi, [rip + mcli_sound]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_sound
+    lea     rsi, [rip + mcli_n7]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_sound
+    lea     rsi, [rip + mcli_controls]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_controls
+    lea     rsi, [rip + mcli_n8]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_controls
+    lea     rsi, [rip + mcli_mouse]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_mouse
+    lea     rsi, [rip + mcli_n9]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_mouse
+    lea     rsi, [rip + mcli_language]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_language
+    lea     rsi, [rip + mcli_n10]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_language
+    lea     rsi, [rip + mcli_packs]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_packs
+    lea     rsi, [rip + mcli_n11]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_packs
+    lea     rsi, [rip + mcli_access]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_access
+    lea     rsi, [rip + mcli_n12]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_access
+    lea     rsi, [rip + mcli_chat]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_chat
+    lea     rsi, [rip + mcli_n13]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_chat
+    lea     rsi, [rip + mcli_skin]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_skin
+    lea     rsi, [rip + mcli_n14]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_skin
+    lea     rsi, [rip + mcli_online]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_online
+    lea     rsi, [rip + mcli_n15]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_online
+    lea     rsi, [rip + mcli_telemetry]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_telemetry
+    lea     rsi, [rip + mcli_n16]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_telemetry
+    lea     rsi, [rip + mcli_credits]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_credits
+    lea     rsi, [rip + mcli_n17]
+    mov     rdi, rbx
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lmps_credits
 .Lmps_title:
     xor     eax, eax
     pop     rbx
@@ -152,6 +284,50 @@ mcli_parse_screen:
     ret
 .Lmps_direct:
     mov     eax, 6
+    pop     rbx
+    ret
+.Lmps_sound:
+    mov     eax, 7
+    pop     rbx
+    ret
+.Lmps_controls:
+    mov     eax, 8
+    pop     rbx
+    ret
+.Lmps_mouse:
+    mov     eax, 9
+    pop     rbx
+    ret
+.Lmps_language:
+    mov     eax, 10
+    pop     rbx
+    ret
+.Lmps_packs:
+    mov     eax, 11
+    pop     rbx
+    ret
+.Lmps_access:
+    mov     eax, 12
+    pop     rbx
+    ret
+.Lmps_chat:
+    mov     eax, 13
+    pop     rbx
+    ret
+.Lmps_skin:
+    mov     eax, 14
+    pop     rbx
+    ret
+.Lmps_online:
+    mov     eax, 15
+    pop     rbx
+    ret
+.Lmps_telemetry:
+    mov     eax, 16
+    pop     rbx
+    ret
+.Lmps_credits:
+    mov     eax, 17
     pop     rbx
     ret
 
@@ -443,7 +619,14 @@ gm_menu_main:
     call    rt_print_u32
     lea     rdi, [rip + mcli_log_rows]
     call    rt_print_cstr
+    cmp     ebx, 7
+    jl      .Lgmcli_rows_video
+    mov     edi, ebx
+    call    oext_control_count
+    jmp     .Lgmcli_rows_print
+.Lgmcli_rows_video:
     call    menu_video_row_count
+.Lgmcli_rows_print:
     mov     edi, eax
     call    rt_print_u32
     lea     rdi, [rip + mcli_log_splash]

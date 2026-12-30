@@ -1291,6 +1291,17 @@ menu_render:
     je      .Lmrn_worlds
     cmp     eax, 6
     je      .Lmrn_direct
+    cmp     eax, 7
+    jl      .Lmrn_bad_render
+    cmp     eax, 17
+    jg      .Lmrn_bad_render
+    mov     rdi, rbx
+    mov     rsi, r12
+    mov     edx, r13d
+    mov     ecx, r14d
+    call    menu_render_ext
+    jmp     .Lmrn_done
+.Lmrn_bad_render:
     xor     eax, eax
     jmp     .Lmrn_done
 .Lmrn_title:

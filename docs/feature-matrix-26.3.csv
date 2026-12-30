@@ -1,11 +1,11 @@
 id,category,feature,vanilla_26_3_scope,status,evidence,gap
-1,启动与界面,主菜单/标题屏,官方标题 logo、splash、panorama、Singleplayer/Multiplayer/Realms、Options/Quit,部分实现,title_screen / menu_render / vanilla_title / menu_cli,无头 640×360 静态帧+状态 API；无窗口/实时输入循环；panorama 程序化非官方全景图
-2,启动与界面,Options / Video Settings,30+ 视频选项（Graphics/Render Distance/Clouds/Fog/FOV 等）,部分实现,title_screen 30 字段 + selftest52,仅 Options+Video；缺 Controls/Mouse/Sound/Language/Resource Packs/Accessibility/Chat/Skin/Online
-3,启动与界面,控制/按键绑定,全键位+鼠标可重绑,未实现,input_state/input_script 仅脚本状态,无控制菜单、无按键绑定存储/冲突检测
-4,启动与界面,声音设置/音频输出,1682 SoundEvents,未实现,无音频设备模块,无 OpenAL/声卡输出/音量/字幕
-5,启动与界面,语言/本地化,多语言 + 26.3 Gothic,未实现,英文硬编码字符串；c263_gothic_supported=0,无语言菜单/翻译表/Gothic
-6,启动与界面,资源包,资源包加载/排序/选择界面,未实现,仅编译期 16 方块纹理 + 官方 GUI/天空表,无 zip 资源包/选择 UI
-7,启动与界面,辅助功能,字幕/色盲/震动/点击视角等,未实现,—,全缺
+1,启动与界面,主菜单/标题屏,官方标题 logo、splash、panorama、Singleplayer/Multiplayer/Realms、Options/Quit,部分实现,title_screen / menu_render / options_ext / menu_render_ext / vanilla_title / menu_cli,无头 640×360 静态帧+状态 API；无窗口/实时输入循环；panorama 程序化非官方全景图
+2,启动与界面,Options / Video Settings,30+ 视频选项（Graphics/Render Distance/Clouds/Fog/FOV 等）,部分实现,title_screen 30 字段 + options_ext 11 子屏 + menu_render_ext + selftest52/selftest54,Options 13 按钮与 11 个扩展设置子屏已可渲染/操作；仍缺实时窗口输入与部分高级视频项
+3,启动与界面,控制/按键绑定,全键位+鼠标可重绑,部分实现,options_ext（12 动作键位/捕获/冲突交换/重置）+ menu_render_ext + selftest54,菜单与状态已实现；全量原版键位（创造/旁观/调试/槽位等）与真实窗口键盘捕获未接
+4,启动与界面,声音设置/音频输出,1682 SoundEvents,部分实现,options_ext 11 路音量滑条 + menu_render_ext + selftest54,仅保存/渲染音量设置；无 OpenAL/声卡输出/混音/1682 音效播放
+5,启动与界面,语言/本地化,多语言 + 26.3 Gothic,部分实现,options_ext 8 语言选择/索引 + menu_render_ext + selftest54,仅语言列表与索引；无翻译表与实际本地化，Gothic 翻译仍未支持（c263_gothic_supported=0）
+6,启动与界面,资源包,资源包加载/排序/选择界面,部分实现,options_ext 3 个内置包开关/恢复默认 + menu_render_ext + selftest54,仅内置开关 UI/状态；无 zip 资源包加载/排序/重载
+7,启动与界面,辅助功能,字幕/色盲/震动/点击视角等,部分实现,options_ext 8 项辅助功能状态 + menu_render_ext + selftest54,仅设置项状态与 UI；字幕渲染、色盲/震动/点击视角等实际行为未接
 8,启动与界面,统计/进度界面,统计屏、进度屏/Toast,未实现,stats/advancement 规则层存在,无 UI 展示/Toast
 9,启动与界面,Java 模组兼容,Fabric/Forge/NeoForge（JVM 字节码+加载器 API）,路线冲突,纯 x86-64 汇编、仅 as/ld、无 libc/JVM,不能加载 .jar；需原生插件 ABI，不能声称兼容 Java 模组
 10,多人/网络,协议 777 状态 Ping,真实 TCP status,已实现,menu_net + mock 服务器实测 + CLI ping,仅 status；无保持连接

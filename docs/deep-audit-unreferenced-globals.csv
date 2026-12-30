@@ -220,6 +220,7 @@ menu_net_parse_ipv4,src/menu_net.asm,same_file_only
 menu_net_ping,src/menu_net.asm,cross_module
 menu_quit_requested,src/title_screen.asm,orphan
 menu_render_direct,src/menu_render.asm,same_file_only
+menu_render_ext,src/menu_render_ext.asm,cross_module
 menu_render_multiplayer,src/menu_render.asm,same_file_only
 menu_render_options,src/menu_render.asm,same_file_only
 menu_render_realms,src/menu_render.asm,same_file_only
@@ -239,17 +240,17 @@ mob_distance_to_target,src/mob.asm,orphan
 mob_effect_clear,src/mob_effect.asm,orphan
 mob_type,src/mob.asm,orphan
 mr_blit_region,src/menu_render.asm,same_file_only
-mr_button,src/menu_render.asm,same_file_only
+mr_button,src/menu_render.asm,cross_module
 mr_draw_icon_button,src/menu_render.asm,same_file_only
 mr_draw_splash,src/menu_render.asm,same_file_only
 mr_draw_text,src/menu_render.asm,orphan
 mr_fill,src/menu_render.asm,orphan
-mr_fill_rect,src/menu_render.asm,same_file_only
+mr_fill_rect,src/menu_render.asm,cross_module
 mr_format_fov,src/menu_render.asm,same_file_only
 mr_nine_blit,src/menu_render.asm,same_file_only
-mr_panorama,src/menu_render.asm,same_file_only
+mr_panorama,src/menu_render.asm,cross_module
 mr_plot_pixel,src/menu_render.asm,same_file_only
-mr_text_center,src/menu_render.asm,same_file_only
+mr_text_center,src/menu_render.asm,cross_module
 ms_activate_control,src/title_screen.asm,same_file_only
 ms_copy_cstr,src/title_screen.asm,cross_module
 ms_put_char,src/title_screen.asm,cross_module
@@ -282,6 +283,8 @@ noise_grad3,src/noise.asm,same_file_only
 noise_perm_seed,src/noise.asm,orphan
 noise_perm_set_origin,src/noise.asm,orphan
 noise_value_2d,src/noise.asm,orphan
+oext_init,src/options_ext.asm,cross_module
+oext_ptr,src/options_ext.asm,orphan
 packet_r_bytes,src/packet.asm,same_file_only
 packet_reader_seek,src/packet.asm,orphan
 packet_w_bytes,src/packet.asm,cross_module
@@ -328,7 +331,6 @@ respawn_anchor_clear,src/respawn_anchor.asm,orphan
 rs_observer_delay,src/redstone_rules.asm,orphan
 rs_strong_power,src/redstone_rules.asm,orphan
 rs_weak_power,src/redstone_rules.asm,orphan
-rt_alloc,src/rt.asm,cross_module
 rt_print_hex64,src/rt.asm,same_file_only
 rt_print_hex8,src/rt.asm,same_file_only
 rt_write,src/rt.asm,same_file_only
