@@ -1,18 +1,18 @@
 # Deep audit summary
 
-Scope: every ELF `FUNC` symbol in `build/mc-asm-slice51`, CFG-sensitive control-flow / stack / ABI-reachability check, plus source-level unreachable-line scan and export-vs-selftest token coverage.
+Scope: every ELF `FUNC` symbol in `build/mc-asm-slice52`, CFG-sensitive control-flow / stack / ABI-reachability check, plus source-level unreachable-line scan and export-vs-selftest token coverage.
 
 ## Machine-code audit
 
-- FUNC symbols analyzed: 17412
-- reachable machine instructions: 1393001
+- FUNC symbols analyzed: 17505
+- reachable machine instructions: 1399162
 - hard issues: 0
 - warnings: 0
 - source instructions after unconditional transfer (before next label): 0
-- selftest mains defined/called: 136/135; missing: []
-- selftest text unreferenced production globals: 431 (entry_point=1, orphan=212, same_file_only=124, cross_module=94); token-level only, CSV attached
+- selftest mains defined/called: 137/137; missing: []
+- selftest text unreferenced production globals: 487 (entry_point=1, orphan=223, same_file_only=148, cross_module=115); token-level only, CSV attached
 - inline data slots (NOTYPE/OBJECT in `.text` between FUNC boundaries, excluded from code analysis): 1012 slots in 14 functions
-- SysV 16-byte call-alignment deviation: 296556/398725 direct calls across 529 functions; intentional under project ABI (no aligned SSE, no external C linkage; see docs/ARCHITECTURE.md); treat as portability caveat, not a fault
+- SysV 16-byte call-alignment deviation: 296610/399360 direct calls across 541 functions; intentional under project ABI (no aligned SSE, no external C linkage; see docs/ARCHITECTURE.md); treat as portability caveat, not a fault
 
 ## Checks
 
@@ -26,16 +26,4 @@ Scope: every ELF `FUNC` symbol in `build/mc-asm-slice51`, CFG-sensitive control-
 
 ## Selftest coverage note
 
-`selftest.asm` calls every other `selftest*_main` (135/135); `selftest_main` is the top-level entry and is invoked by `_start`. The 431 unreferenced production globals above are token-level gaps, not proof of runtime failure; 212 are orphan exports, 124 are referenced only inside their own module, 94 are referenced by other production modules but not directly by selftests, and 1 is `_start`.
-
-## Issues
-
-- (none)
-
-## Warnings
-
-- (none)
-
-## Unreachable source
-
-- (none)
+`selftest.asm` calls every other `selftest*_main` (136/136); `selftest_main` is the top-level entry and is invoked by `_start`. The 487 unreferenced production globals above are token-level gaps, not proof of runtime failure; 223 are orphan exports, 148 are referenced only inside their own module, 115 are referenced by other production modules but not directly by selftests, and 1 is `_start`.

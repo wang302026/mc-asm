@@ -363,3 +363,8 @@ end_flash,A_HANDWRITTEN,手写/直接汇编-官方26.3 EndFlashState周期闪光
 vanilla_end_flash,B2_DATA_TABLES,官方26.3资源派生-End闪光调色板/索引数据表,src/vanilla_end_flash.asm,tools/gen_vanilla_end_flash.py,278,25938
 end_gateway_beam,A_HANDWRITTEN,手写/直接汇编-官方26.3 EndGatewayBlockEntity状态机/EndGatewayRenderState提取/BeaconRenderer光束UV与软件光栅/End gateway光束渲染,src/end_gateway_beam.asm,,1820,59260
 vanilla_end_gateway_beam,B2_DATA_TABLES,官方26.3资源派生-End gateway光束调色板/索引数据表,src/vanilla_end_gateway_beam.asm,tools/gen_vanilla_end_gateway_beam.py,119,7399
+title_screen,A_HANDWRITTEN,手写/直接汇编-Slice 52 官方26.3主菜单/Options/Video Settings/Multiplayer 状态机与布局几何,src/title_screen.asm,,2366,61262
+menu_render,A_HANDWRITTEN,手写/直接汇编-Slice 52 官方26.3 七屏菜单/9-slice按钮/图标/旋转splash/字体软件渲染,src/menu_render.asm,,2670,74772
+menu_net,A_HANDWRITTEN,手写/直接汇编-Slice 52 真实TCP客户端与协议777状态Ping/JSON玩家数解析,src/menu_net.asm,,590,15995
+menu_cli,A_HANDWRITTEN,手写/直接汇编-Slice 52 --menu 菜单渲染与 --menu ping 状态查询 CLI,src/menu_cli.asm,,498,13043
+vanilla_title,B2_DATA_TABLES,官方26.3资源派生-标题logo/JAVA EDITION/按钮9-slice三态/Realms按钮/图标/panorama颜色/splashes,src/vanilla_title.asm,tools/gen_vanilla_title.py,5947,619227

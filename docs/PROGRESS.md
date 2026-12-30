@@ -1,6 +1,20 @@
-# MC-ASM 进度报告（截至 2026-12-29 Slice 51）
+# MC-ASM 进度报告（截至 2026-12-30 Slice 52）
 
-## Slice 51：官方 26.3 End Gateway 状态机 + 光束渲染 + 官方 `end_gateway_beam.png` B2 表（最新）
+## Slice 52：官方 26.3 主菜单/Options/Video Settings/多人界面 + 真实协议 777 状态 Ping（最新）
+
+- **生产净增 +12,071 行（生产 369 模块 / 199,373 行 / 7,122,810 字节；A 328/142,125/71.29%/3,727,278；B1 27/25,305/12.69%/556,997；B2 14/31,943/16.02%/2,838,535）**：
+  - `src/title_screen.asm`（新增 A 2,366 行 / 61,262 B）：`MenuState`（2048 B）与 7 屏枚举（title/options/video/multiplayer/realms/worlds/direct）；screen/focus/time/splash/viewport/scroll API；`menu_rect` 官方 26.3 布局几何；hit/move/click/key 导航；30 个视频字段（33 行含 3 分组标题）范围/步长/回绕/默认值与显示值格式化；服务器 add/remove/shift/set_status、Direct 地址/端口、Join 置 `MS_CONNECT_REQ`、`menu_connect_take`。
+  - `src/menu_render.asm`（新增 A 2,670 行 / 74,772 B）：`menu_render` 7 屏分派；程序化 panorama + dim；`mr_blit_region` alpha 混合/最近邻/stride；官方 200×20 三态按钮 9-slice、20×20 图标按钮、-20° 旋转 splash、文本居中/阴影；标题屏（官方 logo/edition/3 大按钮/3 图标/Options/Quit/版权）；Options 2×5 网格；Video 滚动 12 行 + 分组；Multiplayer 空列表 LAN 提示+数量、服务器卡片与选中高亮、双行按钮；Direct `addr:port`；Realms/Worlds 基础界面。
+  - `src/menu_net.asm`（新增 A 590 行 / 15,995 B）：IPv4/localhost 解析、JSON 整数键解析；`menu_net_ping` 非阻塞 TCP + poll(2) 2000ms 超时 + connect EINPROGRESS 处理 + SO_ERROR；构造协议 777 handshake（pid 0、proto 777=`0x89 0x06`、host、BE16 port、next state 1）与 status request（`01 00`），读取长度前缀帧并解析 `players.online/max`。
+  - `src/menu_cli.asm`（新增 A 498 行 / 13,043 B）：`--menu [out_dir] [screen] [servers]` 真实 640×360 PPM 渲染；`--menu <out> ping <ipv4|localhost> <port>` 真实状态 Ping CLI。
+  - `tools/gen_vanilla_title.py` + `src/vanilla_title.asm`（新增 B2 5,947 行 / 619,227 B）：官方 26.3 logo/edition/按钮三态 9-slice/Realms 按钮/3 图标/panorama 颜色/splashes.txt 全量表。
+  - `src/selftest52.asm`（新增 179 条断言）：菜单默认值、33 行映射、几何布局、屏幕切换/Esc、30 视频选项回绕/夹紧/格式化、键鼠导航、视频滚动、FOV、服务器与 Direct/Join、7 屏真实渲染像素断言。
+  - `build.sh`/`src/boot.asm`/`src/game_main.asm`/`src/selftest.asm`/`tools/verify.sh` 已接入，输出改名 `build/mc-asm-slice52`；`tools/verify.sh` 断言 265,507 + `gen_vanilla_title.py --check`。
+  - 核验：`tools/verify.sh` 7/7 PASS（`docs/slice52-verify.log`）；全量自测 **265,507 通过 / 0 失败**（+179，`docs/slice52-test.log`）；`audit_asm.py` 514 文件 / 1,482,139 行 / 1,085,674 指令 / 0 unused local labels / 215,693 symbols；`deep_audit.py build/mc-asm-slice52` 17,505 FUNC / 1,399,162 reachable / 0 cfg_conflicts / 0 issues / 0 warnings / 0 source_unreachable / 137 selftest_mains / missing=[]；修复 deep audit 发现的 `t52_count_range` 未保存 rbx。二进制 19,076,560 B，SHA-256 `932f42c4324a3af061ffe75b3a2d8ab1a9d3f9836ed382e7dd191b870a08cf08`。
+  - 真实运行（`artifacts/slice52/`，全部真实 PPM 2× 最近邻/9 格拼图，无生图/改图）：8 屏（title/options/video/multi-empty/multi-servers/realms/worlds/direct）真实渲染；协议 777 status Ping 对本地 mock 服务器实测收到 `handshake pid=0 proto=777 host=127.0.0.1 port=25599 next=1`，客户端解析 `connected=1 online=3 max=20 json=119 frame=121`；不可达端口返回 connected=0。报告见 `docs/SLICE52-REPORT.md`。
+  - 边界：仍非完整原版；菜单仅无头静态帧+状态 API；未实现窗口/实时输入/GPU；Java 模组需 JVM 与 Fabric/Forge/NeoForge 等加载器，纯汇编无 JVM 路线不能直接加载 `.jar`，**未兼容任何 Java 模组**；`Join Server` 仅置连接请求，未接 login/config/play 状态机与加密；DNS/SRV、LAN 组播 `224.0.2.60:4445` 发现尚未实现。
+
+## Slice 51：官方 26.3 End Gateway 状态机 + 光束渲染 + 官方 `end_gateway_beam.png` B2 表（历史）
 
 - **生产净增 +2,116 行（生产 364 模块 / 187,302 行 / 6,338,511 字节；A 324/136,001/72.61%/3,562,206；B1 27/25,305/13.51%/556,997；B2 13/25,996/13.88%/2,219,308）**：
   - `src/end_gateway_beam.asm`（新增 A 1,820 行 / 59,260 B）：`EndGatewayState`（age/teleportCooldown）+ `beam_tick`（age%2400==0 → cooldown=40）/`portal_tick`（冷却递减）；`egb_extract_render_state` 复刻 `TheEndGatewayRenderer.extractRenderState` 的 spawning/cooling 优先级、MAGENTA `0xFFC74EBD`/PURPLE `0xFF8932B8`、End maxY=255/冷却距离 50、`Mth.sin(percent·π)`、`height=floor(scale·dist)`、`floorMod(gameTime,40)+partial`；`egb_beam_uv` 精确 float32（off/vv2/solid vv1/glow vv1）；`egb_beam_sample` 16×16 wrap 最近邻；`end_gateway_beam_render` 视图投影/近裁剪/透视除法/深度测试三角扇光栅（solid r=0.15 不透明写深度，glow r=0.175 alpha=32/255 混合不写深度）、官方 4 quad 顶点顺序与 `Ry(anim·2.25°-45°)`；全局 reset/tick_next/set_age/set_cooldown/set_pos/set_gametime/render（默认 age=200 休眠，partial=0、maxY=255、中心 pos+0.5,y,pos+0.5）。

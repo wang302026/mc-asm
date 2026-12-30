@@ -30,6 +30,7 @@
 s_flag_play: .asciz "--play"
 s_flag_help: .asciz "--help"
 s_flag_repl: .asciz "--repl"
+s_flag_menu: .asciz "--menu"
 s_default_dir: .asciz "/tmp/mc-asm-play"
 s_usage:
     .asciz "usage: mc-asm --play [out_dir] [frames]\n       mc-asm --repl [out_dir]\n       mc-asm --help\n       mc-asm                 (full selftest)\n"
@@ -237,6 +238,11 @@ game_main:
     test    eax, eax
     jz      .Lgm_repl_go
     mov     rdi, qword ptr [r13 + 8]
+    lea     rsi, [rip + s_flag_menu]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lgm_menu_go
+    mov     rdi, qword ptr [r13 + 8]
     lea     rsi, [rip + s_flag_play]
     call    rt_strcmp
     test    eax, eax
@@ -374,6 +380,11 @@ game_main:
     lea     rdi, [rip + s_play_nl]
     call    rt_print_cstr
     xor     eax, eax
+    jmp     .Lgm_done
+.Lgm_menu_go:
+    mov     rdi, r12
+    mov     rsi, r13
+    call    gm_menu_main
     jmp     .Lgm_done
 .Lgm_repl_go:
     lea     rax, [rip + s_default_repl]
