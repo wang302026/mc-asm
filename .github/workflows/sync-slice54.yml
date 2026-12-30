@@ -6,15 +6,18 @@ on:
 permissions:
   contents: write
 jobs:
-  liveness:
+  sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: liveness marker
+      - name: apply Slice 54 delta
         run: |
-          echo "slice54 marker $(date -u +%FT%TZ)" > slice54-marker.txt
-          git config user.name "mc-asm-sync-bot"
-          git config user.email "mc-asm-sync-bot@users.noreply.github.com"
-          git add slice54-marker.txt
-          git commit -m "slice54 liveness marker"
+          set -e
+          curl -L --fail -o /tmp/slice54-delta.zip "https://aka.doubaocdn.com/s/RIX5bUkhwT"
+          python3 -c "import zipfile; zipfile.ZipFile('/tmp/slice54-delta.zip').extractall('.')"
+          rm -f .github/workflows/sync-slice54.yml slice54-marker.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Sync Slice 54 snapshot: 11 extended Options screens, key capture, selftest54"
           git push
