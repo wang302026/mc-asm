@@ -1,0 +1,36 @@
+name: sync-slice52
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-slice52.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download, verify and sync Slice 52 snapshot
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 -o /tmp/slice52.zip "https://aka.doubaocdn.com/s/cBfeXdP5No"
+          echo "056394a2fbf21ce24deaa52dde01d04fc84b562b41f1e1c3b8d281d9b98e3858  /tmp/slice52.zip" | sha256sum -c -
+          unzip -q -o /tmp/slice52.zip -d .
+          chmod +x build.sh tools/*.sh
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Sync Slice 52 snapshot: official 26.3 title/options/video/multiplayer menus + real protocol 777 status ping"
+            git push origin HEAD:main
+          fi
