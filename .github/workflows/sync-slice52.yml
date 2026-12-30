@@ -18,12 +18,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download, verify and sync Slice 52 snapshot
+      - name: Download, verify and sync Slice 52 delta
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 -o /tmp/slice52.zip "https://aka.doubaocdn.com/s/cBfeXdP5No"
-          echo "056394a2fbf21ce24deaa52dde01d04fc84b562b41f1e1c3b8d281d9b98e3858  /tmp/slice52.zip" | sha256sum -c -
-          unzip -q -o /tmp/slice52.zip -d .
+          curl -fsSL --retry 5 -o /tmp/slice52-delta.zip "https://aka.doubaocdn.com/s/872TcjryNx"
+          echo "4c61688390f8a9bc9afc2c27e2d4f8b5bd4d81ebdd9cb416389ce875e792df54  /tmp/slice52-delta.zip" | sha256sum -c -
+          unzip -q -o /tmp/slice52-delta.zip -d .
           chmod +x build.sh tools/*.sh
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
