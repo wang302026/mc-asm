@@ -1,4 +1,19 @@
-# MC-ASM 进度报告（截至 2026-12-30 Slice 52）
+# MC-ASM 进度报告（截至 2026-12-30 Slice 53）
+
+## Slice 53：副手/正手双持 + 26.3 Wilderness Bound 规则层 + 73 项原版功能审计（最新）
+
+- **生产净增 +1,702 行（生产 371 模块 / 201,075 行 / 7,184,494 字节；A 330/143,643/71.44%/3,770,335；B1 27/25,305/12.59%/556,997；B2 14/32,127/15.98%/2,857,162）**：
+  - `src/dual_wield.asm`（新增 A 411 行 / 11,559 B）：主手优先/副手回退 API、主手专属攻击/破坏判定、Swap Offhand、按手放置（生存消耗对应槽/创造不消耗/reach/air/state 校验）、按手进食（food<20、消耗对应槽、创造不消耗）、主副手名字。
+  - `src/content26_3.asm`（新增 A 451 行 / 13,194 B）：26.3 Wilderness Bound 30 项内容索引、Poplar 三色树苗/树叶映射、Shelf Mushroom 骨粉/掉落、Cushion 16 色/合成/放置/活塞/支撑破坏、Straw Bed 合成/使用/不设重生点、Wool/Concrete 楼梯台阶配方、18 个 Abandoned Camp 群系、16 个 Explorer Map 名称、旁观者传送门判定；`c263_gothic_supported()` 诚实返回 0（未支持）。
+  - `src/inventory.asm`（910 行 / 22,853 B）：槽 40 副手精确 API `inventory_is_offhand_slot`、`inventory_get_offhand_slot`、`inventory_offhand_item/count`、`inventory_swap_selected_offhand`、`inventory_swap_slot_offhand`、`inventory_set_offhand_item`、`inventory_consume_slot`、`inventory_slot_item/count`；修复 `inventory_set_offhand_item` 栈帧 8→40 避免 32B ItemStack 溢出。
+  - `src/player.asm`：`PL_MAIN_ARM=100`（0 右/1 左）、`player_get_offhand_stack`、`player_get_hand_stack`、`player_get_main_arm/set_main_arm`、`player_swap_offhand`、`player_consume_hand`。
+  - `src/client_frame.asm` + `src/gui_draw.asm` + `src/vanilla_gui.asm`：HUD 副手槽（右手主手在左 / 左手主手在右镜像）、主副手图标与数量、第一人称主副手手持方块（按实际选中 itemId 查表）、背包 (77,62) 副手槽；官方 `hotbar_offhand_left/right.png` 29×24 精灵（`tools/gen_vanilla_gui.py` 重生成，`--check` 通过）；`gui_draw_sprite` kind 5/6，>6 拒绝。
+  - `src/play_host.asm`（+197）：REPL `offhand swap|give|clear|place`、`mainarm right|left`，`play_session_place_hand` 精确槽位放置；修复 `client_apply_input` 快捷栏滚动只改 `CL_HOTSEL` 未同步 `PlayerInventory.selectedSlot`（导致换手/进食/放置用错槽位），并补 2 条断言。
+  - `src/selftest53.asm`（新增 1,132 行 / 35,707 B，117 断言）+ `src/selftest53b.asm`（新增 390 行 / 12,177 B，76 断言）：库存/玩家/双持/放置/进食/真实 HUD 与背包像素/REPL/滚动同步/26.3 规则层。断言 265,507 → **265,700**。
+  - 文档：`docs/FEATURE-AUDIT-26.3.md`、`docs/feature-matrix-26.3.csv`（73 项：已实现 6 / 部分实现 42 / 规则数据层 10 / 未实现 14 / 路线冲突 1）、`docs/SLICE53-REPORT.md`、`docs/module-classification.csv`（371 行）、README/PROGRESS/SOURCE-BOUNDARY 同步。
+  - 核验：`tools/verify.sh` 7/7 PASS（`docs/slice53-verify.log`）；自测 **265,700 通过 / 0 失败**（`docs/slice53-test.log`）；`audit_asm.py` 518 文件 / 1,485,380 行 / 1,087,778 指令 / 0 unused local labels / 1,422,162 disassembled / 216,076 symbols；`deep_audit.py build/mc-asm-slice53` 17,565 FUNC / 1,401,837 reachable / 0 cfg_conflicts / 0 issues / 0 warnings / 0 source_unreachable / 139 selftest_mains / missing=[]；二进制 19,119,216 B，SHA-256 `e804064637c16141466bac1ee6bd985edf254564a55d70fc8e3ea01760e6f920`。
+  - 真实运行（`artifacts/slice53/`，全部真实 PPM 2× 最近邻放大/2×2 拼图，无生图/改图）：副手槽与副手物品、副手放置（先 `mouse 0 300` 低头命中）、左手镜像、背包副手槽 4 图 + `slice53-dual-wield-contact-sheet-1280x720.png` + 3 份 REPL 日志。
+  - 边界：仍非完整原版；26.3 新内容仅规则/数据层，未接入 878 方块/1,218 物品注册、纹理/模型/世界生成/可玩 UI；Java 模组（Fabric/Forge/NeoForge）需 JVM 与加载器 API，纯汇编无 JVM 路线**根本冲突，未兼容任何 Java 模组**；服务器仅真实协议 777 status Ping，Join 只置请求标志，login/config/play/加密/LAN 组播/DNS/SRV 未实现；无窗口实时循环/GPU/实体模型/音效/完整设置菜单。
 
 ## Slice 52：官方 26.3 主菜单/Options/Video Settings/多人界面 + 真实协议 777 状态 Ping（最新）
 

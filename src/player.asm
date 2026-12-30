@@ -13,7 +13,7 @@
 #   +56  dword score            +60 dword selectedSlot
 #   +64  double x  +72 double y  +80 double z
 #   +88  float yaw  +92 float pitch
-#   +96  dword onGround         +100 dword reserved
+#   +96  dword onGround         +100 dword mainArm (0 right,1 left, Slice 53)
 #   +104 double respawnX +112 double respawnY +120 double respawnZ
 #   +128 dword flags            +132 dword ticksAlive
 #   +136 dword id               +140 dword reserved2
@@ -45,6 +45,12 @@
 #   player_get_selected_slot(rdi) -> eax
 #   player_set_selected_slot(rdi, esi) -> eax 1/0
 #   player_get_held_stack(rdi) -> rax ItemStack* or 0
+#   player_get_offhand_stack(rdi) -> rax ItemStack* or 0
+#   player_get_hand_stack(rdi, esi=hand 0 main/1 off) -> rax ItemStack* or 0
+#   player_get_main_arm(rdi) -> eax 0 right / 1 left
+#   player_set_main_arm(rdi, esi=0/1) -> eax 1/0
+#   player_swap_offhand(rdi) -> eax 1/0 (vanilla Swap Offhand)
+#   player_consume_hand(rdi, esi=hand, edx=count) -> eax removed (exact slot)
 #   player_add_to_inventory(rdi=player, rsi=stack, rdx=registry) -> eax moved
 #   player_tick(rdi) -> eax ticksAlive
 #   player_damage_tick? no
@@ -77,7 +83,7 @@
 .equ PL_YAW, 88
 .equ PL_PITCH, 92
 .equ PL_ON_GROUND, 96
-.equ PL_RESERVED, 100
+.equ PL_MAIN_ARM, 100
 .equ PL_RESPAWN_X, 104
 .equ PL_RESPAWN_Y, 112
 .equ PL_RESPAWN_Z, 120
@@ -584,6 +590,103 @@ player_get_held_stack:
     jz      .Lpghs_ret
     jmp     inventory_get_selected_slot
 .Lpghs_ret:
+    ret
+
+.global player_get_offhand_stack
+.type player_get_offhand_stack, @function
+player_get_offhand_stack:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lpghos_ret
+    mov     rdi, qword ptr [rdi + PL_INV]
+    test    rdi, rdi
+    jz      .Lpghos_ret
+    mov     esi, 40
+    jmp     inventory_slot_ptr
+.Lpghos_ret:
+    ret
+
+.global player_get_hand_stack
+.type player_get_hand_stack, @function
+player_get_hand_stack:
+    # rdi=player, esi=hand (0 main, 1 offhand) -> rax ItemStack* or 0
+    test    rdi, rdi
+    jz      .Lpghst_null
+    cmp     esi, 0
+    je      .Lpghst_main
+    cmp     esi, 1
+    jne     .Lpghst_null
+    jmp     player_get_offhand_stack
+.Lpghst_main:
+    jmp     player_get_held_stack
+.Lpghst_null:
+    xor     eax, eax
+    ret
+
+.global player_get_main_arm
+.type player_get_main_arm, @function
+player_get_main_arm:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lpgma_ret
+    mov     eax, dword ptr [rdi + PL_MAIN_ARM]
+    cmp     eax, 1
+    jbe     .Lpgma_ret
+    xor     eax, eax
+.Lpgma_ret:
+    ret
+
+.global player_set_main_arm
+.type player_set_main_arm, @function
+player_set_main_arm:
+    test    rdi, rdi
+    jz      .Lpsma_bad
+    cmp     esi, 1
+    ja      .Lpsma_bad
+    mov     dword ptr [rdi + PL_MAIN_ARM], esi
+    mov     eax, 1
+    ret
+.Lpsma_bad:
+    xor     eax, eax
+    ret
+
+.global player_swap_offhand
+.type player_swap_offhand, @function
+player_swap_offhand:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lpso_ret
+    push    rbx
+    mov     rbx, rdi
+    mov     rdi, qword ptr [rbx + PL_INV]
+    test    rdi, rdi
+    jz      .Lpso_fail
+    call    inventory_swap_selected_offhand
+.Lpso_fail:
+    pop     rbx
+.Lpso_ret:
+    ret
+
+.global player_consume_hand
+.type player_consume_hand, @function
+player_consume_hand:
+    # rdi=player, esi=hand (0 main/1 off), edx=count -> eax removed
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lpch_ret
+    mov     rdi, qword ptr [rdi + PL_INV]
+    test    rdi, rdi
+    jz      .Lpch_ret
+    cmp     esi, 0
+    je      .Lpch_main
+    cmp     esi, 1
+    jne     .Lpch_ret
+    mov     esi, 40
+    jmp     inventory_consume_slot
+.Lpch_main:
+    mov     esi, dword ptr [rdi + 1312]
+    jmp     inventory_consume_slot
+.Lpch_ret:
     ret
 
 .global player_add_to_inventory

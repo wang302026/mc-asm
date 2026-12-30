@@ -13,7 +13,7 @@ HANDWRITTEN_SRCS=(
   src/tickqueue.asm src/level.asm src/light.asm src/bitset.asm src/palettedcontainer.asm src/levelchunk.asm
   src/voxelshape.asm src/lightengine.asm src/lightprop.asm src/chunkio.asm src/blockbehavior.asm src/world.asm
   src/direction_ext.asm src/blockpos_ext.asm src/chunkpos.asm src/entity.asm src/physics.asm src/item.asm
-  src/inventory.asm src/player.asm src/noise.asm src/worldgen.asm src/playpacket.asm src/game_rules.asm
+  src/inventory.asm src/player.asm src/dual_wield.asm src/content26_3.asm src/noise.asm src/worldgen.asm src/playpacket.asm src/game_rules.asm
   src/worldborder.asm src/scoreboard.asm src/server.asm src/runtime.asm src/tickclock.asm src/autosave.asm
   src/runtime_loop.asm src/console.asm src/region.asm src/world_file.asm src/world_store.asm src/block_link.asm
   src/chunkview.asm src/block_tick.asm src/voxelmesh.asm src/player_control.asm src/item_pickup.asm
@@ -104,7 +104,7 @@ SELFTEST_SRCS=(
   src/selftest20c.asm src/selftest20d.asm src/selftest20e.asm src/selftest20f.asm src/selftest20g.asm
   src/selftest21.asm src/selftest21b.asm src/selftest22.asm src/selftest22b.asm src/selftest23.asm
   src/selftest24.asm src/selftest25.asm src/selftest26.asm src/selftest27.asm src/selftest28.asm
-  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm src/selftest47.asm src/selftest48.asm src/selftest49.asm src/selftest50.asm src/selftest51.asm src/selftest52.asm
+  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm src/selftest47.asm src/selftest48.asm src/selftest49.asm src/selftest50.asm src/selftest51.asm src/selftest52.asm src/selftest53.asm src/selftest53b.asm
 )
 OBJS=()
 compile_group() {
@@ -121,8 +121,8 @@ compile_group build/obj_handwritten "${HANDWRITTEN_SRCS[@]}"
 compile_group build/obj_generated_rules "${GEN_RULE_SRCS[@]}"
 compile_group build/obj_generated_data "${GEN_DATA_SRCS[@]}"
 compile_group build/obj_selftest "${SELFTEST_SRCS[@]}"
-"$LD" -o build/mc-asm-slice52 "${OBJS[@]}"
-echo "built: build/mc-asm-slice52"
+"$LD" -o build/mc-asm-slice53 "${OBJS[@]}"
+echo "built: build/mc-asm-slice53"
 echo "  A 手写/直接汇编: ${#HANDWRITTEN_SRCS[@]} 个文件"
 echo "  B1 mcgen 规则模块: ${#GEN_RULE_SRCS[@]} 个文件"
 echo "  B2 mcgen/原版资源数据表: ${#GEN_DATA_SRCS[@]} 个文件"

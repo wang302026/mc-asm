@@ -727,4 +727,184 @@ inventory_damage_slot:
     xor     eax, eax
     ret
 
+# ---------------------------------------------------------------------------
+# Slice 53 - offhand / slot-exact helpers (vanilla slot 40 = OFFHAND)
+# ---------------------------------------------------------------------------
+
+.global inventory_is_offhand_slot
+.type inventory_is_offhand_slot, @function
+inventory_is_offhand_slot:
+    xor     eax, eax
+    cmp     esi, 40
+    sete    al
+    ret
+
+.global inventory_get_offhand_slot
+.type inventory_get_offhand_slot, @function
+inventory_get_offhand_slot:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Ligos_ret
+    mov     esi, 40
+    jmp     inventory_slot_ptr
+.Ligos_ret:
+    ret
+
+# inventory_offhand_item(rdi=inv) -> eax itemId (0 empty/invalid)
+.global inventory_offhand_item
+.type inventory_offhand_item, @function
+inventory_offhand_item:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lioi_ret
+    mov     eax, dword ptr [rdi + 40 * INV_SLOT_SIZE + IS_ITEM]
+.Lioi_ret:
+    ret
+
+# inventory_offhand_count(rdi=inv) -> eax count (0 empty/invalid)
+.global inventory_offhand_count
+.type inventory_offhand_count, @function
+inventory_offhand_count:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lioc_ret
+    mov     eax, dword ptr [rdi + 40 * INV_SLOT_SIZE + IS_COUNT]
+.Lioc_ret:
+    ret
+
+# inventory_swap_selected_offhand(rdi=inv) -> eax 1/0 (vanilla F key)
+.global inventory_swap_selected_offhand
+.type inventory_swap_selected_offhand, @function
+inventory_swap_selected_offhand:
+    test    rdi, rdi
+    jz      .Lisso_fail
+    push    rbx
+    mov     rbx, rdi
+    mov     esi, dword ptr [rbx + INV_SELECTED]
+    mov     edx, 40
+    call    inventory_swap_slots
+    pop     rbx
+    ret
+.Lisso_fail:
+    xor     eax, eax
+    ret
+
+# inventory_swap_slot_offhand(rdi=inv, esi=slot 0..40) -> eax 1/0
+.global inventory_swap_slot_offhand
+.type inventory_swap_slot_offhand, @function
+inventory_swap_slot_offhand:
+    test    rdi, rdi
+    jz      .Lissfo_fail
+    cmp     esi, INV_SLOT_COUNT
+    jae     .Lissfo_fail
+    mov     edx, 40
+    jmp     inventory_swap_slots
+.Lissfo_fail:
+    xor     eax, eax
+    ret
+
+# inventory_set_offhand_item(rdi=inv, esi=itemId, edx=count, ecx=damage) -> eax 1/0
+.global inventory_set_offhand_item
+.type inventory_set_offhand_item, @function
+inventory_set_offhand_item:
+    test    rdi, rdi
+    jz      .Lisoit_fail
+    push    rbx
+    push    r12
+    push    r13
+    push    r14
+    sub     rsp, 40
+    mov     rbx, rdi
+    mov     r12d, esi
+    mov     r13d, edx
+    mov     r14d, ecx
+    lea     rdi, [rsp]
+    mov     esi, r12d
+    mov     edx, r13d
+    mov     ecx, r14d
+    call    item_stack_init
+    mov     rdi, rbx
+    mov     esi, 40
+    lea     rdx, [rsp]
+    call    inventory_set_slot
+    add     rsp, 40
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+.Lisoit_fail:
+    xor     eax, eax
+    ret
+
+# inventory_consume_slot(rdi=inv, esi=slot, edx=count) -> eax removed (0 invalid/empty)
+# Decrements exactly the given slot; clears the ItemStack if fully consumed.
+.global inventory_consume_slot
+.type inventory_consume_slot, @function
+inventory_consume_slot:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lics_ret
+    cmp     esi, INV_SLOT_COUNT
+    jae     .Lics_ret
+    test    edx, edx
+    jle     .Lics_ret
+    mov     ecx, esi
+    shl     rcx, 5
+    add     rcx, rdi
+    mov     r8d, dword ptr [rcx + IS_COUNT]
+    mov     r9d, dword ptr [rcx + IS_ITEM]
+    test    r8d, r8d
+    jle     .Lics_ret
+    test    r9d, r9d
+    jz      .Lics_ret
+    mov     eax, r8d
+    cmp     eax, edx
+    jle     .Lics_take_all
+    mov     eax, edx
+    sub     r8d, edx
+    mov     dword ptr [rcx + IS_COUNT], r8d
+    ret
+.Lics_take_all:
+    mov     edx, eax
+    mov     qword ptr [rcx + 0], 0
+    mov     qword ptr [rcx + 8], 0
+    mov     qword ptr [rcx + 16], 0
+    mov     qword ptr [rcx + 24], 0
+    mov     eax, edx
+.Lics_ret:
+    ret
+
+# inventory_slot_count(rdi=inv, esi=slot) -> eax count (0 invalid/empty)
+.global inventory_slot_count
+.type inventory_slot_count, @function
+inventory_slot_count:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lisc_ret
+    cmp     esi, INV_SLOT_COUNT
+    jae     .Lisc_ret
+    mov     ecx, esi
+    shl     rcx, 5
+    add     rcx, rdi
+    mov     eax, dword ptr [rcx + IS_COUNT]
+.Lisc_ret:
+    ret
+
+# inventory_slot_item(rdi=inv, esi=slot) -> eax itemId (0 invalid/empty)
+.global inventory_slot_item
+.type inventory_slot_item, @function
+inventory_slot_item:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lisi_ret
+    cmp     esi, INV_SLOT_COUNT
+    jae     .Lisi_ret
+    mov     ecx, esi
+    shl     rcx, 5
+    add     rcx, rdi
+    mov     eax, dword ptr [rcx + IS_ITEM]
+.Lisi_ret:
+    ret
+
 .section .note.GNU-stack,"",@progbits

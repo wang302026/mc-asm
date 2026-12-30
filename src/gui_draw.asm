@@ -13,7 +13,8 @@
 #                   [rsp+8]=src_w, [rsp+16]=src_h) -> eax 1 / -1
 #   gui_draw_sprite(rdi=fb, esi=w, edx=h, ecx=x0, r8d=y0, r9d=kind)
 #       kind: 0 hotbar 182x22, 1 hotbar_selection 24x23,
-#             2 crosshair 15x15, 3 inventory panel 176x166, 4 player 32x64
+#             2 crosshair 15x15, 3 inventory panel 176x166, 4 player 32x64,
+#             5 hotbar_offhand_left 29x24, 6 hotbar_offhand_right 29x24
 #   gui_dim_screen(rdi=fb, esi=w, edx=h, ecx=argb 0xAARRGGBB) -> eax 1/-1
 #   gui_draw_glyph(rdi=fb, esi=w, edx=h, ecx=x, r8d=y, r9d=ch,
 #                  [rsp+8]=color, [rsp+16]=scale) -> eax 1/-1
@@ -258,7 +259,7 @@ gui_blit_sprite:
 .global gui_draw_sprite
 .type gui_draw_sprite, @function
 gui_draw_sprite:
-    cmp     r9d, 4
+    cmp     r9d, 6
     ja      .Lgds_bad
     push    rbx
     push    r12
@@ -279,6 +280,10 @@ gui_draw_sprite:
     je      .Lgds_cross
     cmp     r9d, 4
     je      .Lgds_player
+    cmp     r9d, 5
+    je      .Lgds_off_l
+    cmp     r9d, 6
+    je      .Lgds_off_r
     lea     rax, [rip + vg_inventory_data]
     mov     dword ptr [rsp], 176
     mov     dword ptr [rsp + 8], 166
@@ -302,6 +307,16 @@ gui_draw_sprite:
     lea     rax, [rip + vg_player_sprite_data]
     mov     dword ptr [rsp], 32
     mov     dword ptr [rsp + 8], 64
+    jmp     .Lgds_call
+.Lgds_off_l:
+    lea     rax, [rip + vg_hotbar_offhand_left_data]
+    mov     dword ptr [rsp], 29
+    mov     dword ptr [rsp + 8], 24
+    jmp     .Lgds_call
+.Lgds_off_r:
+    lea     rax, [rip + vg_hotbar_offhand_right_data]
+    mov     dword ptr [rsp], 29
+    mov     dword ptr [rsp + 8], 24
 .Lgds_call:
     mov     rdi, r12
     mov     esi, r13d

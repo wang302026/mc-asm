@@ -3,7 +3,8 @@
 
 Authoring-time generator (runtime stays pure x86-64 assembly):
   * official HUD sprites: hotbar (182x22), hotbar_selection (24x23),
-    crosshair (15x15), inventory panel (176x166 cropped from inventory.png);
+    crosshair (15x15), inventory panel (176x166 cropped from inventory.png),
+    offhand left/right slots (29x24 each, Slice 53 dual-wield HUD);
   * official font/ascii.png glyph coverage (128x48 crop, rows 2..7) and
     per-character advances computed like BitmapProvider.getActualGlyphWidth;
   * official Steve front paper doll (32x64) for the inventory player preview;
@@ -205,6 +206,8 @@ def build_asm(assets_dir):
     hotbar = load_sprite(os.path.join(assets_dir, "gui", "sprites", "hud", "hotbar.png"))
     hotsel = load_sprite(os.path.join(assets_dir, "gui", "sprites", "hud", "hotbar_selection.png"))
     crosshair = load_sprite(os.path.join(assets_dir, "gui", "sprites", "hud", "crosshair.png"))
+    offhand_l = load_sprite(os.path.join(assets_dir, "gui", "sprites", "hud", "hotbar_offhand_left.png"))
+    offhand_r = load_sprite(os.path.join(assets_dir, "gui", "sprites", "hud", "hotbar_offhand_right.png"))
     inventory = load_sprite(os.path.join(assets_dir, "gui", "container", "inventory.png"), (0, 0, 176, 166))
     ascii_alpha, ascii_widths = build_ascii(os.path.join(assets_dir, "font", "ascii.png"))
     player = build_player_sprite(os.path.join(assets_dir, "entity", "player", "wide", "steve.png"))
@@ -224,6 +227,8 @@ def build_asm(assets_dir):
     emit_longs(lines, "vg_hotbar_data", hotbar, 182)
     emit_longs(lines, "vg_hotbar_sel_data", hotsel, 24)
     emit_longs(lines, "vg_crosshair_data", crosshair, 15)
+    emit_longs(lines, "vg_hotbar_offhand_left_data", offhand_l, 29)
+    emit_longs(lines, "vg_hotbar_offhand_right_data", offhand_r, 29)
     emit_longs(lines, "vg_inventory_data", inventory, 176)
     emit_longs(lines, "vg_icon_bank", icons, 16)
     emit_longs(lines, "vg_player_sprite_data", player, 32)

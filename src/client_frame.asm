@@ -410,6 +410,12 @@ client_apply_input:
     add     edx, 9
 .Lcfai_hot_ok:
     mov     dword ptr [rbx + CL_HOTSEL], edx
+    # Slice 53 fix: keep PlayerInventory selectedSlot in sync with hotbar scroll
+    mov     rdi, r13
+    mov     esi, edx
+    call    player_set_selected_slot
+    test    eax, eax
+    jz      .Lcfai_bad_restore
 .Lcfai_hot_done:
     mov     eax, 1
     jmp     .Lcfai_done
@@ -1295,7 +1301,19 @@ client_paint_hud:
     mov     r15, qword ptr [rdi + CL_INV]
     mov     eax, dword ptr [rdi + CL_INVOPEN]
     mov     dword ptr [rsp + 0], eax
+    # Slice 53: main arm (0 right / 1 left) from Player+PL_MAIN_ARM
+    xor     eax, eax
+    mov     rcx, qword ptr [rdi + CL_PLAYER]
+    test    rcx, rcx
+    jz      .Lhud_arm_ready
+    mov     eax, dword ptr [rcx + 100]
+    cmp     eax, 1
+    jbe     .Lhud_arm_ready
+    xor     eax, eax
+.Lhud_arm_ready:
+    mov     dword ptr [rsp + 64], eax
     # inventory screen replaces the in-world HUD (vanilla screen overlay)
+    mov     eax, dword ptr [rsp + 0]
     test    eax, eax
     jz      .Lhud_world_ui
     test    r15, r15
@@ -1345,6 +1363,84 @@ client_paint_hud:
     mov     edx, r13d
     mov     r9d, 1
     call    gui_draw_sprite
+    # Slice 53: offhand HUD slot (official hotbar_offhand_left/right.png)
+    test    r15, r15
+    jz      .Lhud_hotbar_icons
+    mov     eax, dword ptr [r15 + 40 * 32 + 4]
+    test    eax, eax
+    jle     .Lhud_hotbar_icons
+    mov     dword ptr [rsp + 80], eax          # offhand count
+    mov     eax, dword ptr [r15 + 40 * 32 + 0]
+    mov     dword ptr [rsp + 84], eax          # offhand itemId
+    mov     eax, dword ptr [rsp + 64]          # mainArm
+    xor     eax, 1                             # offhandArm: 1=left,0=right
+    test    eax, eax
+    jnz     .Lhud_off_left
+    # offhand on the right: sprite x=w/2+91, icon x=w/2+101, y=h-19
+    mov     ecx, r12d
+    sar     ecx, 1
+    add     ecx, 91
+    mov     r8d, r13d
+    sub     r8d, 23
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    mov     r9d, 6
+    call    gui_draw_sprite
+    mov     eax, r12d
+    sar     eax, 1
+    add     eax, 101
+    mov     dword ptr [rsp + 72], eax
+    jmp     .Lhud_off_icon
+.Lhud_off_left:
+    # offhand on the left: sprite x=w/2-120, icon x=w/2-117, y=h-19
+    mov     ecx, r12d
+    sar     ecx, 1
+    sub     ecx, 120
+    mov     r8d, r13d
+    sub     r8d, 23
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    mov     r9d, 5
+    call    gui_draw_sprite
+    mov     eax, r12d
+    sar     eax, 1
+    sub     eax, 117
+    mov     dword ptr [rsp + 72], eax
+.Lhud_off_icon:
+    mov     eax, r13d
+    sub     eax, 19
+    mov     dword ptr [rsp + 76], eax
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    mov     ecx, dword ptr [rsp + 72]
+    mov     r8d, dword ptr [rsp + 76]
+    mov     r9d, dword ptr [rsp + 84]
+    call    gui_draw_icon
+    lea     rdi, [rsp + 32]
+    mov     esi, dword ptr [rsp + 80]
+    call    dbg_u32_to_dec
+    lea     rdi, [rsp + 32]
+    mov     esi, 1
+    call    gui_text_width
+    mov     ecx, dword ptr [rsp + 72]
+    add     ecx, 17
+    sub     ecx, eax
+    mov     r8d, dword ptr [rsp + 76]
+    add     r8d, 9
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    lea     r9, [rsp + 32]
+    sub     rsp, 32
+    mov     dword ptr [rsp], 0x00ffffff
+    mov     dword ptr [rsp + 8], 1
+    mov     dword ptr [rsp + 16], 1
+    call    gui_draw_text
+    add     rsp, 32
+.Lhud_hotbar_icons:
     # 9 hotbar slots: icon x = w/2 - 88 + i*20, y = h - 19
     mov     dword ptr [rsp + 12], 0
 .Lhud_slot:
@@ -1432,7 +1528,7 @@ client_paint_hud:
     mov     dword ptr [rsp + 16], 1
     call    gui_draw_text
     add     rsp, 32
-    # first-person held block (bottom-right) when screen is tall enough
+    # first-person held block (main-hand side) when screen is tall enough
     cmp     r13d, 120
     jl      .Lhud_done
     cmp     r12d, 160
@@ -1443,9 +1539,44 @@ client_paint_hud:
     shl     rax, 5
     lea     rcx, [r15 + rax]
     cmp     dword ptr [rcx + 4], 0
-    jle     .Lhud_done
+    jle     .Lhud_off_held
+    mov     edx, dword ptr [rcx + 0]           # actual selected itemId
+    xor     r8d, r8d
+.Lhud_mh_scan:
+    cmp     r8d, 9
+    jge     .Lhud_off_held
     lea     rax, [rip + cf_hotbar_states]
-    mov     ecx, dword ptr [rax + r14*4]
+    cmp     dword ptr [rax + r8*4], edx
+    je      .Lhud_mh_found
+    inc     r8d
+    jmp     .Lhud_mh_scan
+.Lhud_mh_found:
+    mov     ecx, dword ptr [rax + r8*4]
+    mov     r9d, dword ptr [rsp + 64]          # side = mainArm
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    call    .Lcfr_draw_held
+.Lhud_off_held:
+    # Slice 53: offhand first-person held block on the opposite side
+    mov     eax, dword ptr [r15 + 40 * 32 + 4]
+    test    eax, eax
+    jle     .Lhud_done
+    mov     ecx, dword ptr [r15 + 40 * 32 + 0] # offhand itemId
+    xor     edx, edx
+.Lhud_oh_scan:
+    cmp     edx, 9
+    jge     .Lhud_done
+    lea     rax, [rip + cf_hotbar_states]
+    cmp     dword ptr [rax + rdx*4], ecx
+    je      .Lhud_oh_found
+    inc     edx
+    jmp     .Lhud_oh_scan
+.Lhud_oh_found:
+    lea     rax, [rip + cf_hotbar_states]
+    mov     ecx, dword ptr [rax + rdx*4]
+    mov     r9d, dword ptr [rsp + 64]
+    xor     r9d, 1                             # offhand side
     mov     rdi, rbx
     mov     esi, r12d
     mov     edx, r13d
@@ -1476,8 +1607,13 @@ client_paint_hud:
     mov     dword ptr [rsp + 8], r13d
     mov     dword ptr [rsp + 12], r14d
     mov     dword ptr [rsp + 16], r15d
+    mov     dword ptr [rsp + 60], r9d   # side: 0 right anchor, 1 left anchor
     mov     eax, r13d
     sub     eax, 78
+    cmp     dword ptr [rsp + 60], 0
+    je      .Lheld_x0_ok
+    mov     eax, 20                     # left-handed anchor
+.Lheld_x0_ok:
     mov     dword ptr [rsp + 20], eax   # x0
     mov     eax, r14d
     sub     eax, 88
@@ -1812,7 +1948,7 @@ client_paint_hud:
     mov     dword ptr [rsp + 12], 0
 .Lcfr_is_hb:
     cmp     dword ptr [rsp + 12], 9
-    jge     .Lcfr_is_ret
+    jge     .Lcfr_is_offhand
     mov     eax, dword ptr [rsp + 12]
     mov     dword ptr [rsp + 16], eax         # slot
     imul    eax, eax, 18
@@ -1862,6 +1998,46 @@ client_paint_hud:
 .Lcfr_is_next_hb:
     inc     dword ptr [rsp + 12]
     jmp     .Lcfr_is_hb
+.Lcfr_is_offhand:
+    # Slice 53: vanilla offhand slot at panel (77,62), slot 40
+    mov     edx, dword ptr [r14 + 40 * 32 + 4]
+    test    edx, edx
+    jle     .Lcfr_is_ret
+    mov     eax, dword ptr [r14 + 40 * 32 + 0]
+    mov     dword ptr [rsp + 32], eax
+    mov     dword ptr [rsp + 36], edx
+    mov     ecx, dword ptr [rsp + 0]
+    add     ecx, 77
+    mov     dword ptr [rsp + 20], ecx
+    mov     r8d, dword ptr [rsp + 4]
+    add     r8d, 62
+    mov     dword ptr [rsp + 24], r8d
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    mov     r9d, dword ptr [rsp + 32]
+    call    gui_draw_icon
+    lea     rdi, [rsp + 48]
+    mov     esi, dword ptr [rsp + 36]
+    call    dbg_u32_to_dec
+    lea     rdi, [rsp + 48]
+    mov     esi, 1
+    call    gui_text_width
+    mov     ecx, dword ptr [rsp + 20]
+    add     ecx, 17
+    sub     ecx, eax
+    mov     r8d, dword ptr [rsp + 24]
+    add     r8d, 9
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    lea     r9, [rsp + 48]
+    sub     rsp, 32
+    mov     dword ptr [rsp], 0x00ffffff
+    mov     dword ptr [rsp + 8], 1
+    mov     dword ptr [rsp + 16], 1
+    call    gui_draw_text
+    add     rsp, 32
 .Lcfr_is_ret:
     add     rsp, 160
     pop     r15

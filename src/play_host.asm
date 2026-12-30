@@ -214,6 +214,12 @@ s_cmd_gw_age:           .asciz "gateway age "
 s_cmd_gw_cd:            .asciz "gateway cooldown "
 s_cmd_gw_gt:            .asciz "gateway gametime "
 s_cmd_gw_pos:           .asciz "gateway pos "
+s_cmd_off_swap:         .asciz "offhand swap"
+s_cmd_off_give:         .asciz "offhand give"
+s_cmd_off_clear:        .asciz "offhand clear"
+s_cmd_off_place:        .asciz "offhand place"
+s_cmd_arm_right:        .asciz "mainarm right"
+s_cmd_arm_left:         .asciz "mainarm left"
 ph_hotbar_states:
     .long 6, 310, 311, 300, 301, 4, 314, 313, 318
 
@@ -1167,6 +1173,95 @@ play_session_place_item:
     mov     eax, -1
     ret
 
+# ---------------------------------------------------------------------------
+# play_session_place_hand(rdi=session, esi=state, edx=hand 0/1) -> eax 1/0/-1
+# Raycast placement that consumes exactly the chosen hand's ItemStack
+# (dw_place_from_hand); survival only, creative exempt.
+# ---------------------------------------------------------------------------
+.global play_session_place_hand
+.type play_session_place_hand, @function
+play_session_place_hand:
+    test    rdi, rdi
+    jz      .Lpsph_bad
+    push    rbx
+    push    r12
+    push    r13
+    sub     rsp, 112
+    mov     rbx, rdi
+    mov     r12d, esi
+    mov     r13d, edx
+    test    r12d, r12d
+    jle     .Lpsph_bad_pop
+    cmp     r12d, 1000
+    jg      .Lpsph_bad_pop
+    cmp     r13d, 1
+    ja      .Lpsph_bad_pop
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsph_bad_pop
+    call    client_sync_camera
+    test    eax, eax
+    jz      .Lpsph_bad_pop
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    call    client_camera_ptr
+    test    rax, rax
+    jz      .Lpsph_bad_pop
+    mov     rdi, rax
+    lea     rsi, [rsp + 64]
+    call    camera_get_forward
+    test    eax, eax
+    jz      .Lpsph_bad_pop
+    mov     rax, qword ptr [rbx + PS_PLAYER]
+    test    rax, rax
+    jz      .Lpsph_bad_pop
+    mov     rdi, rax
+    call    player_get_x
+    movsd   qword ptr [rsp + 0], xmm0
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    call    player_get_y
+    addsd   xmm0, qword ptr [rip + ph_eye_h]
+    movsd   qword ptr [rsp + 8], xmm0
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    call    player_get_z
+    movsd   qword ptr [rsp + 16], xmm0
+    movsd   xmm0, qword ptr [rsp + 0]
+    movsd   xmm1, qword ptr [rsp + 8]
+    movsd   xmm2, qword ptr [rsp + 16]
+    movsd   xmm3, qword ptr [rsp + 64]
+    movsd   xmm4, qword ptr [rsp + 72]
+    movsd   xmm5, qword ptr [rsp + 80]
+    mov     rdi, qword ptr [rbx + PS_WORLD]
+    mov     esi, 4
+    lea     rdx, [rsp + 32]
+    call    raycast_block
+    test    eax, eax
+    jz      .Lpsph_miss
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    mov     rsi, qword ptr [rbx + PS_WORLD]
+    mov     edx, dword ptr [rsp + 48]
+    mov     ecx, dword ptr [rsp + 52]
+    mov     r8d, dword ptr [rsp + 56]
+    mov     r9d, r12d
+    sub     rsp, 16
+    mov     dword ptr [rsp], r13d       # hand 7th arg
+    call    dw_place_from_hand
+    add     rsp, 16
+    jmp     .Lpsph_done
+.Lpsph_miss:
+    xor     eax, eax
+.Lpsph_done:
+    add     rsp, 112
+    pop     r13
+    pop     r12
+    pop     rbx
+    ret
+.Lpsph_bad_pop:
+    mov     eax, -1
+    jmp     .Lpsph_done
+.Lpsph_bad:
+    mov     eax, -1
+    ret
+
 .global play_session_hotbar_state
 .type play_session_hotbar_state, @function
 play_session_hotbar_state:
@@ -1792,6 +1887,36 @@ play_session_apply_line:
     call    ph_parse_time_cmd
     test    edx, edx
     jnz     .Lpsa_time
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_off_swap]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_off_swap
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_off_give]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_off_give
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_off_clear]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_off_clear
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_off_place]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_off_place
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_arm_right]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_arm_right
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_arm_left]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_arm_left
     # default: input script
     lea     rdi, [rbx + PS_INPUT]
     mov     rsi, r12
@@ -2079,6 +2204,78 @@ play_session_apply_line:
     jz      .Lpsa_bad_inner
     call    client_set_dimension
     jmp     .Lpsa_fog_done
+.Lpsa_off_swap:
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    player_swap_offhand
+    jmp     .Lpsa_off_check
+.Lpsa_off_give:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_get_hotbar
+    test    eax, eax
+    js      .Lpsa_bad_inner
+    mov     edi, eax
+    call    play_session_hotbar_state
+    mov     dword ptr [rsp], eax
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    player_get_inventory
+    test    rax, rax
+    jz      .Lpsa_bad_inner
+    mov     rdi, rax
+    mov     esi, dword ptr [rsp]
+    mov     edx, 1
+    xor     ecx, ecx
+    call    inventory_set_offhand_item
+    jmp     .Lpsa_off_check
+.Lpsa_off_clear:
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    player_get_inventory
+    test    rax, rax
+    jz      .Lpsa_bad_inner
+    mov     rdi, rax
+    mov     esi, 40
+    call    inventory_clear_slot
+    jmp     .Lpsa_off_check
+.Lpsa_off_place:
+    mov     rdi, qword ptr [rbx + PS_CLIENT]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    client_get_hotbar
+    test    eax, eax
+    js      .Lpsa_bad_inner
+    mov     edi, eax
+    call    play_session_hotbar_state
+    mov     esi, eax
+    mov     rdi, rbx
+    mov     edx, 1
+    call    play_session_place_hand
+    test    eax, eax
+    jle     .Lpsa_done
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_arm_right:
+    xor     esi, esi
+    jmp     .Lpsa_arm
+.Lpsa_arm_left:
+    mov     esi, 1
+.Lpsa_arm:
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    player_set_main_arm
+    jmp     .Lpsa_off_check
+.Lpsa_off_check:
+    test    eax, eax
+    jz      .Lpsa_bad_inner
+    mov     eax, 1
+    jmp     .Lpsa_done
 .Lpsa_place_hotbar:
     mov     rdi, qword ptr [rbx + PS_CLIENT]
     call    client_get_hotbar

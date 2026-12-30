@@ -37,8 +37,8 @@ chunkpos,A_HANDWRITTEN,手写/直接汇编,src/chunkpos.asm,,179,4068
 entity,A_HANDWRITTEN,手写/直接汇编,src/entity.asm,,1134,28372
 physics,A_HANDWRITTEN,手写/直接汇编,src/physics.asm,,902,26669
 item,A_HANDWRITTEN,手写/直接汇编,src/item.asm,,961,23368
-inventory,A_HANDWRITTEN,手写/直接汇编,src/inventory.asm,,730,18173
-player,A_HANDWRITTEN,手写/直接汇编,src/player.asm,,815,21220
+inventory,A_HANDWRITTEN,手写/直接汇编,src/inventory.asm,,910,22853
+player,A_HANDWRITTEN,手写/直接汇编,src/player.asm,,918,23858
 noise,A_HANDWRITTEN,手写/直接汇编,src/noise.asm,,767,23443
 worldgen,A_HANDWRITTEN,手写/直接汇编,src/worldgen.asm,,1315,34878
 playpacket,A_HANDWRITTEN,手写/直接汇编,src/playpacket.asm,,1095,26741
@@ -71,7 +71,7 @@ hud,A_HANDWRITTEN,手写/直接汇编,src/hud.asm,,461,12821
 daynight,A_HANDWRITTEN,手写/直接汇编,src/daynight.asm,,288,8258
 block_break,A_HANDWRITTEN,手写/直接汇编,src/block_break.asm,,319,9149
 inventory_grid,A_HANDWRITTEN,手写/直接汇编,src/inventory_grid.asm,,651,16844
-client_frame,A_HANDWRITTEN,手写/直接汇编,src/client_frame.asm,,2189,63308
+client_frame,A_HANDWRITTEN,手写/直接汇编,src/client_frame.asm,,2365,68701
 hotbar,A_HANDWRITTEN,手写/直接汇编,src/hotbar.asm,,324,8226
 block_place,A_HANDWRITTEN,手写/直接汇编,src/block_place.asm,,285,7706
 debug_overlay,A_HANDWRITTEN,手写/直接汇编,src/debug_overlay.asm,,295,7590
@@ -306,7 +306,7 @@ hive_honey,A_HANDWRITTEN,手写/直接汇编,src/hive_honey.asm,,220,5185
 bulk_states,A_HANDWRITTEN,手写/直接汇编,src/bulk_states.asm,,1101,44394
 player_physics,A_HANDWRITTEN,手写/直接汇编,src/player_physics.asm,,106,2981
 input_script,A_HANDWRITTEN,手写/直接汇编,src/input_script.asm,,406,9689
-play_host,A_HANDWRITTEN,手写/直接汇编,src/play_host.asm,,2383,66098
+play_host,A_HANDWRITTEN,手写/直接汇编,src/play_host.asm,,2580,71691
 game_main,A_HANDWRITTEN,手写/直接汇编,src/game_main.asm,,669,18850
 block_edit,B1_MCGEN_RULES,mcgen生成-规则模块,src/block_edit.asm,lang/block_edit.mc,328,6966
 combat,B1_MCGEN_RULES,mcgen生成-规则模块,src/combat.asm,lang/combat.mc,345,7388
@@ -345,7 +345,7 @@ class_index,B2_DATA_TABLES,mcgen生成-数据表/索引,src/class_index.asm,lang
 world_shader,A_HANDWRITTEN,手写/直接汇编,src/world_shader.asm,,609,14594
 vanilla_textures,B2_DATA_TABLES,官方26.3资源派生-纹理数据表,src/vanilla_textures.asm,tools/gen_vanilla_textures.py,625,79155
 gui_draw,A_HANDWRITTEN,手写/直接汇编,src/gui_draw.asm,,787,22484
-vanilla_gui,B2_DATA_TABLES,官方26.3资源派生-GUI/字体/图标数据表,src/vanilla_gui.asm,tools/gen_vanilla_gui.py,5343,552850
+vanilla_gui,B2_DATA_TABLES,官方26.3资源派生-GUI/字体/图标数据表,src/vanilla_gui.asm,tools/gen_vanilla_gui.py,5527,571477
 sky_render,A_HANDWRITTEN,手写/直接汇编,src/sky_render.asm,,1045,32941
 vanilla_sky,B2_DATA_TABLES,官方26.3资源派生-天空数据表,src/vanilla_sky.asm,tools/gen_vanilla_sky.py,3160,322462
 sky_timeline,A_HANDWRITTEN,手写/直接汇编,src/sky_timeline.asm,,712,22249
@@ -368,3 +368,5 @@ menu_render,A_HANDWRITTEN,手写/直接汇编-Slice 52 官方26.3 七屏菜单/9
 menu_net,A_HANDWRITTEN,手写/直接汇编-Slice 52 真实TCP客户端与协议777状态Ping/JSON玩家数解析,src/menu_net.asm,,590,15995
 menu_cli,A_HANDWRITTEN,手写/直接汇编-Slice 52 --menu 菜单渲染与 --menu ping 状态查询 CLI,src/menu_cli.asm,,498,13043
 vanilla_title,B2_DATA_TABLES,官方26.3资源派生-标题logo/JAVA EDITION/按钮9-slice三态/Realms按钮/图标/panorama颜色/splashes,src/vanilla_title.asm,tools/gen_vanilla_title.py,5947,619227
+dual_wield,A_HANDWRITTEN,手写/直接汇编-Slice 53 副手槽40/F换手/主副手使用优先级/精确槽位放置与进食/主副手切换,src/dual_wield.asm,,411,11559
+content26_3,A_HANDWRITTEN,手写/直接汇编-Slice 53 Java26.3 Wilderness Bound 新内容规则层(30项内容索引/18营地群系/16探索地图/蜡烛垫/稻草床/蘑菇/灌木/楼梯规则),src/content26_3.asm,,451,13194
