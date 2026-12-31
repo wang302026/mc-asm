@@ -355,12 +355,14 @@ beacon_equals:
 .global beacon_clear
 .type beacon_clear, @function
 beacon_clear:
+    xor     eax, eax
     test    rdi, rdi
     jz      .Lbcl_ret
     mov     dword ptr [rdi], 0
     mov     dword ptr [rdi + 4], 0
     mov     dword ptr [rdi + 8], 0
     mov     dword ptr [rdi + 12], 0
+    mov     eax, 1
 .Lbcl_ret:
     ret
 

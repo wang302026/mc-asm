@@ -1,4 +1,18 @@
-# MC-ASM 进度报告（截至 2026-12-31 Slice 54）
+# MC-ASM 进度报告（截至 2026-12-31 Slice 55）
+
+## Slice 55：无限区块流式生成 + 下界/末地 + 键鼠桥 + 生存 HUD/Boss 血条 + 信标效果（最新）
+
+- **生产源码净增 +3,924 行（生产 377 模块 / 207,182 行 / 7,411,621 B；A 336/149,206/72.02%/3,920,605；B1 27/25,305/12.21%/556,997；B2 14/32,671/15.77%/2,934,019）**；自测 141 文件 / 1,286,008 行 / 30,266,586 B。
+  - `src/chunk_stream.asm`（新增 A 1,550 行 / 44,130 B）：无限区块流式生成 `stream_create/ensure_chunk/ensure_around/block_at/surface_y`，半径 0..4；Overworld 地形+椭球洞穴+5 组矿脉（煤铁金钻）+树+约 1/12 区块石英信标小屋；Nether 128 高 netherrack/灵魂沙/熔岩海/萤石 + 5×5 区块下界要塞平台与传送门；End 原点岛/4 根黑曜石柱/8 格返回门框架与中心传送门/外层浮岛；已存在区块保留编辑。
+  - `src/game_input.asm`（新增 A 415 行 / 11,224 B）：12 动作可重绑定查表、WASD/1..9 固定键、InputState 按键/鼠标桥、ActionState pending 位与 hotbar 目标、`play_session_key_event` 攻击→mine、使用→主手放置、背包/换手/丢弃→apply_line、数字→客户端+玩家槽位。
+  - `src/hud_survival.asm`（新增 A 608 行 / 16,683 B）：生存 HUD（生命心/护甲/饥饿/经验条/9 格快捷栏与选中框/手持副手图标）+ `hud_boss_set/clear/active/permille/name` Boss 血条（默认 Ender Dragon）；小画布 <182×80 安全跳过。
+  - `src/beacon_fx.asm`（新增 A 278 行 / 7,327 B）：信标效果映射、按 tier/主副效果写入药水表、1..16 粒子爆发（type=3，寿命 20+i）与 tick 入口。
+  - 接入：`vanilla_textures.asm` 扩到 32 张官方纹理（1,169 行 / 156,012 B）；`world_shader.asm` 状态 320..335 纹理映射；`client_frame.asm` HUD 调用生存 HUD；`play_host.asm` PS 216 B、`drop`/`goto X Z`、`play_session_travel`、dimension 命令同步流式维度（后续区块按新维度生成）；`options_ext.oext_controls_reset` 与 `beacon_clear` 返回 1/0。
+  - `src/selftest55.asm`（新增 1,436 行 / 45,154 B，198 条断言）：stream/hash/远坐标/编辑保留/洞穴矿脉树结构计数/下界/末地生成、键位与重绑、PlaySession 事件、HUD 与 Boss 像素、信标药水粒子。断言 265,899 → **266,097**。
+  - 核验：`tools/verify.sh` 7/7 PASS（`docs/slice55-verify.log`）；自测 **266,097 passed / 0 failed**（`docs/slice55-test.log`）；`audit_asm.py` 526 文件 / 1,494,230 行 / 1,093,898 指令 / 0 unused local labels / 1,430,158 disassembled / 216,861 symbols；`deep_audit.py build/mc-asm-slice55` 17,635 FUNC / 1,409,583 reachable / 0 cfg_conflicts / 0 issues / 0 warnings / 0 source_unreachable / 141 selftest_mains / missing=[]；二进制 19,226,280 B，SHA-256 `74ae5282c30a19f3b3f4b3b18b19374e9fb7bae788066b7b9ba56ed85c245c3b`。
+  - 真实运行（`artifacts/slice55/`，全部 `--play`/`--repl` 真实输出 640×360 PPM，无生图/改图）：overworld HUD、远坐标 12345,-12345 地形（含石英信标小屋）、下界 netherrack 地形、末地浮岛 4 图 PPM+PNG、2×2 contact sheet、9 帧 play contact sheet、4 份 CLI 日志。
+  - 修复：HUD 帧内 player 指针与 health 局部 `[rsp+24]/[rsp+28]` 重叠导致 SIGSEGV（player 移至 `[rsp+96]`）；`chunk_stream` 前向 equ `ST_GEN_NOPE` 被汇编成绝对内存 cmp 导致读 0x7ffffffe 崩溃（移除该无意义比较）；末地填充分支误跳 `next_lx` 改为 `next_lz`、黑曜石柱循环内重载 x/z（set_block 调用破坏 esi/ecx）；`ST_STONE/ST_DIRT` 与 `gen_column` 实际调色板（1）对齐；测试宏后 rax 被覆盖的多处 test 修复；`ginput_lookup(NULL)` 返回 -1、ACT_COUNT 仅统计边沿动作、`oext_controls_reset`/`beacon_clear` 返回 1。
+  - 边界：生成仍为简化规则/几何（非原版密度与结构库），非完整原版；`dimension` 仅同步流维度影响后续区块，不替换已有区块、无自动传送门换维；HUD/Boss 条未接伤害动画或 Boss AI；信标粒子已写入 ParticleSystem 但未实现信标光束渲染；键位桥无窗口实时事件循环；无 GPU/Vulkan/OpenGL；完整协议 777 客户端/原版全部玩法/878 方块 1,218 物品注册仍未完成；Java 模组（Fabric/Forge/NeoForge）需 JVM 与加载器 API，纯汇编无 JVM 路线**根本冲突，未兼容任何 Java 模组**。
 
 ## Slice 54：Options 11 个扩展设置子屏 + 键位捕获/冲突交换 + 真实 11 屏渲染（最新）
 

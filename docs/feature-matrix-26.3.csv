@@ -1,7 +1,7 @@
 id,category,feature,vanilla_26_3_scope,status,evidence,gap
 1,启动与界面,主菜单/标题屏,官方标题 logo、splash、panorama、Singleplayer/Multiplayer/Realms、Options/Quit,部分实现,title_screen / menu_render / options_ext / menu_render_ext / vanilla_title / menu_cli,无头 640×360 静态帧+状态 API；无窗口/实时输入循环；panorama 程序化非官方全景图
 2,启动与界面,Options / Video Settings,30+ 视频选项（Graphics/Render Distance/Clouds/Fog/FOV 等）,部分实现,title_screen 30 字段 + options_ext 11 子屏 + menu_render_ext + selftest52/selftest54,Options 13 按钮与 11 个扩展设置子屏已可渲染/操作；仍缺实时窗口输入与部分高级视频项
-3,启动与界面,控制/按键绑定,全键位+鼠标可重绑,部分实现,options_ext（12 动作键位/捕获/冲突交换/重置）+ menu_render_ext + selftest54,菜单与状态已实现；全量原版键位（创造/旁观/调试/槽位等）与真实窗口键盘捕获未接
+3,启动与界面,控制/按键绑定,全键位+鼠标可重绑,部分实现,options_ext（12 动作键位/捕获/冲突交换/重置）+ game_input（12 动作查表/WASD/热键/按下沿/hotbar）+ selftest54/selftest55,菜单与状态/事件桥已实现；全量原版键位（创造/旁观/调试/更多槽位等）与真实窗口键盘捕获未接
 4,启动与界面,声音设置/音频输出,1682 SoundEvents,部分实现,options_ext 11 路音量滑条 + menu_render_ext + selftest54,仅保存/渲染音量设置；无 OpenAL/声卡输出/混音/1682 音效播放
 5,启动与界面,语言/本地化,多语言 + 26.3 Gothic,部分实现,options_ext 8 语言选择/索引 + menu_render_ext + selftest54,仅语言列表与索引；无翻译表与实际本地化，Gothic 翻译仍未支持（c263_gothic_supported=0）
 6,启动与界面,资源包,资源包加载/排序/选择界面,部分实现,options_ext 3 个内置包开关/恢复默认 + menu_render_ext + selftest54,仅内置开关 UI/状态；无 zip 资源包加载/排序/重载
@@ -12,14 +12,14 @@ id,category,feature,vanilla_26_3_scope,status,evidence,gap
 11,多人/网络,登录/配置/Play 状态机,加密、登录、配置、注册维度、区块/实体同步,部分实现,packet/playpacket/playpacket2/play_host 本地会话,Join 仅置请求标志；无真实 login/加密/play 同步
 12,多人/网络,LAN 局域网,224.0.2.60:4445 组播公告/发现、Open to LAN,未实现,—,无组播公告/发现/端口开放
 13,多人/网络,DNS/SRV/Realms/账户,SRV 解析、认证、Realms API、皮肤,未实现,menu realms 静态屏,无 DNS/SRV/认证/Realms/皮肤
-14,多人/网络,聊天/命令/计分板/Tab/BossBar,网络聊天+命令+显示,部分实现,command/tablist/scoreboard/bossbar/title 规则层,无真实网络聊天/玩家列表同步/权限
+14,多人/网络,聊天/命令/计分板/Tab/BossBar,网络聊天+命令+显示,部分实现,chat/command/scoreboard/bossbar/title/tablist + hud_survival（Boss 血条像素绘制）+ selftest55,逻辑/软件渲染已接；无网络同步与完整原版 UI 动画
 15,多人/网络,皮肤/玩家模型同步,皮肤层/动作同步,未实现,vanilla_gui 仅 32×64 静态玩家精灵,无皮肤上传/动画/多人同步
-16,世界生成,主世界地形/区块/光照,高度 384、噪声地形、洞穴、14+光照层,部分实现,world/chunk/chunkgrid/lightengine/terrain_rules/cave_gen/features,非官方全量 worldgen；有限渲染半径；结构放置子集
+16,世界生成,主世界地形/区块/光照,高度 384、噪声地形、洞穴、14+光照层,部分实现,world/chunk/chunkgrid/lightengine/terrain_rules/cave_gen/features + chunk_stream（按需无限区块/洞穴/矿脉/树/水池）+ selftest55,非官方全量 worldgen；生成算法简化（椭球洞穴/2×2×2 矿脉），渲染半径受流式半径限制
 17,世界生成,生物群系,官方 67 个 Biomes,部分实现,biome_rules/worldgen_data,仅部分规则/群系；缺 Dappled Forest 等
-18,世界生成,下界,地形/下界要塞/堡垒/维度规则,部分实现,dimension_env/dimension_visual/fog/sky_render/portal 状态机,仅视觉/雾/天空/传送门框架；无下界地形/结构/玩法
-19,世界生成,末地,末地地形/末地城/返回传送门/末影龙战,部分实现,end_sky/end_flash/end_gateway/end_gateway_beam/dragon_fight,仅视觉与部分状态机；无完整末地世界/Boss 战
-20,世界生成,结构/模板,1511 个 structure 数据文件,规则/数据层,structure_gen/structure_rules/features,无全量模板放置；缺 Abandoned Camp
-21,世界生成,树木,橡树等基础树形,部分实现,tree_gen/features,仅基础树形；缺 Poplar / fallen Poplar
+18,世界生成,下界,地形/下界要塞/堡垒/维度规则,部分实现,dimension_env/dimension_visual/fog/sky_render/portal + chunk_stream（128 高 netherrack/灵魂沙/熔岩海/萤石/5×5 区块下界要塞平台与传送门）+ selftest55,简化地形/要塞，无堡垒/下界合金/完整结构库与维度传送自动换维
+19,世界生成,末地,末地地形/末地城/返回传送门/末影龙战,部分实现,end_sky/end_flash/end_gateway/end_gateway_beam/dragon_fight + chunk_stream（原点岛/黑曜石柱/8 格返回门框架/中心传送门/外层浮岛）+ selftest55,简化末地生成，无末地城/末影龙完整 Boss 战/自动返回
+20,世界生成,结构/模板,1511 个 structure 数据文件,规则/数据层,structure_gen/structure_rules/features + chunk_stream（石英信标小屋/下界要塞平台/末地柱与返回门）,无全量 1511 个模板；仅少量固定几何结构；缺 Abandoned Camp
+21,世界生成,树木,橡树等基础树形,部分实现,tree_gen/features + chunk_stream（每区块 1..2 棵 4..7 高橡树、3×3 叶冠）,树形简化；缺 Poplar / fallen Poplar
 22,世界生成,26.3 Dappled Forest,新增群系（靠近寒冷群系，含特定被动/中立生物）,规则/数据层,content26_3 内容索引0,仅名称/索引；无群系定义/生成/刷怪
 23,世界生成,26.3 Poplar 树/三色叶/树苗/木套,Red/Orange/Yellow Poplar Leaves、Poplar wood set、Poplar Saplings、落叶粒子,规则/数据层,content26_3: sapling_variant / leaf_block / names,仅规则/索引；无方块/纹理/模型/树生成
 24,世界生成,26.3 Fallen Poplar Trees,倒伏杨树结构,未实现,无注册/规则,全缺
@@ -44,7 +44,7 @@ id,category,feature,vanilla_26_3_scope,status,evidence,gap
 43,方块/物品/合成,耐久/铁砧损坏,耐久、修复、损坏,部分实现,durability/anvil_damage/anvil_world,子集
 44,方块/物品/合成,特殊物品,地图/书与笔/成书/旗帜/唱片机,部分实现,map_item/book_page/written_book/banner/jukebox,规则子集；无完整手持交互/动画
 45,玩家/玩法,物理/移动/碰撞,玩家 0.6×1.8、重力、跳跃、碰撞,部分实现,player_physics/player_control/physics,规则可自测；无实时窗口循环与手感细节
-46,玩家/玩法,生存状态,20 血/20 饥饿/伤害/回血/摔落,部分实现,player/player_tick/fall_damage/player_eat,缺溺水/窒息完整链路、死亡重生 UI
+46,玩家/玩法,生存状态,20 血/20 饥饿/伤害/回血/摔落,部分实现,player/health/food/xp + hud_survival（生命/护甲/饥饿/经验条/快捷栏像素 HUD）,状态与 HUD 已接；无全套伤害/状态效果同步与客户端动画
 47,玩家/玩法,背包槽位,41 槽：9 快捷+27 主+4 护甲+1 副手,已实现,inventory 1328 B 41×ItemStack + selftests,护甲槽无装备 UI/属性联动
 48,玩家/玩法,快捷栏/选择,9 槽滚动/高亮/物品计数,已实现,hotbar/client_frame + Slice53 selectedSlot 同步修复,图标仅 16 种预生成，非全物品
 49,玩家/玩法,副手/正手双持,槽40、F 交换、主手优先/副手回退、主手攻击破坏、精确槽位使用/进食,已实现（Slice53）,inventory/player/dual_wield/client_frame/selftest53,无真实 F 键绑定（无窗口）；盾牌专用格挡判定/动画/音效未接
@@ -53,7 +53,7 @@ id,category,feature,vanilla_26_3_scope,status,evidence,gap
 52,玩家/玩法,睡觉/重生,床/重生锚/出生点,部分实现,sleep_state/respawn_anchor,无 Straw Bed/床 UI/夜晚跳过流程
 53,玩家/玩法,红石与机械,红石线/中继器/比较器/活塞/漏斗/侦测器/铜灯/合成器/标靶/音符/幽匿,部分实现,redstone* wire_signal comparator_mode piston* hopper crafter copper_bulb daylight_detector target_block sculk* note_block,大量规则/行为子集；无完整级联 tick 验证
 54,玩家/玩法,生物与 AI,官方 163 EntityTypes,部分实现,mob/entity_ai/pathfind + 约80个生物行为模块,无163实体注册/实体渲染/动画/音效；行为子集
-55,玩家/玩法,Boss,末影龙/凋灵,部分实现,dragon_fight/wither_boss_phase/wither_shield/wither_skull,状态机/规则子集；无完整战斗渲染/血条 UI
+55,玩家/玩法,Boss,末影龙/凋灵,部分实现,dragon_fight/bossbar + hud_survival（Ender Dragon 默认 Boss 血条 + set/clear/active/permille/name）,血条 API/渲染已接；无末影龙实体 AI 与完整 Boss 战
 56,玩家/玩法,投射物/武器,弓/弩/三叉戟/末影珍珠/风弹/烟花/鱼竿,部分实现,bow/crossbow/trident/ender_pearl/wind_charge/firework/fishing_hook,规则子集；无实体渲染/完整碰撞
 57,玩家/玩法,经验/等级/附魔,经验球/等级/附魔,部分实现,experience/xp_orb/player xp/enchant,缺附魔 UI/全机制
 58,玩家/玩法,载具,矿车/船,部分实现,minecart_velocity,仅矿车速度子集；缺船/完整轨道物理
@@ -67,8 +67,8 @@ id,category,feature,vanilla_26_3_scope,status,evidence,gap
 66,玩家/玩法,多人服务端,服务端 tick/区块/实体/协议,部分实现,server/session/playpacket/play_host,本地会话为主；缺真实登录/加密/联机同步
 67,玩家/玩法,数据包/资源包加载,运行时 datapack/resourcepack,未实现,编译期数据表,无运行时加载器
 68,渲染/表现,软件渲染器,官方 26.3 视觉管线子集,已实现（子系统）,rasterizer/voxelmesh/world_render/sky*/fog/cloud3d/end_* + 7/7 verify,无头 640×360 PPM；非 GPU/窗口；无 Improved Transparency/OIT
-69,渲染/表现,方块纹理/模型,878 方块全纹理与模型,部分实现,vanilla_textures 16 张官方纹理 + 9 种演示方块状态,远未全方块渲染
+69,渲染/表现,方块纹理/模型,878 方块全纹理与模型,部分实现,world_shader + vanilla_textures（32 张官方纹理：基础 + 下界/末地/矿石/信标/玻璃/传送门）,仅 32 种状态纹理；无 878 方块全量模型/方块状态/动画
 70,渲染/表现,实体模型/动画,全部实体模型/动画,未实现,无实体渲染模块,无实体/粒子3D渲染
-71,渲染/表现,HUD,血条/饥饿/护甲/经验/Boss条/快捷栏/副手,部分实现,client_frame HUD + hud.asm/bossbar 规则,已有准星/快捷栏/选中/物品名/主副手手持/背包；缺血/饥饿/护甲/经验/Boss 条屏幕渲染
-72,渲染/表现,粒子,粒子系统,部分实现,particle.asm（固定容量）,固定容量规则/渲染基础；无 26.3 新粒子
+71,渲染/表现,HUD,血条/饥饿/护甲/经验/Boss条/快捷栏/副手,部分实现,hud/gui_draw/client_frame + hud_survival（生存 HUD + Boss 血条）+ selftest55,640×360 无头软件 HUD；无完整原版动画/缩放/本地化文本/调试屏
+72,渲染/表现,粒子,粒子系统,部分实现,particle + end_gateway_beam + beacon_fx（type=3 粒子 1..16 爆发）,粒子系统容量/种类有限；信标光束 3D 渲染未接世界
 73,渲染/表现,音效播放,1682 SoundEvents,未实现,无音频输出模块,无音频设备/混音/字幕

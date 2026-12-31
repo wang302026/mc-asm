@@ -1299,6 +1299,8 @@ client_paint_hud:
     mov     r13d, dword ptr [rdi + CL_H]
     mov     r14d, dword ptr [rdi + CL_HOTSEL]
     mov     r15, qword ptr [rdi + CL_INV]
+    mov     rax, qword ptr [rdi + CL_PLAYER]
+    mov     qword ptr [rsp + 88], rax          # Slice 55: player for survival HUD
     mov     eax, dword ptr [rdi + CL_INVOPEN]
     mov     dword ptr [rsp + 0], eax
     # Slice 53: main arm (0 right / 1 left) from Player+PL_MAIN_ARM
@@ -1325,6 +1327,15 @@ client_paint_hud:
     call    .Lcfr_draw_inv_screen
     jmp     .Lhud_done
 .Lhud_world_ui:
+    # Slice 55: survival HUD (armor/hearts/hunger/XP/boss bar) under the HUD
+    mov     rcx, qword ptr [rsp + 88]
+    test    rcx, rcx
+    jz      .Lhud_no_survival
+    mov     rdi, rbx
+    mov     esi, r12d
+    mov     edx, r13d
+    call    hud_survival_draw
+.Lhud_no_survival:
     # official crosshair (15x15), centered
     mov     rdi, rbx
     mov     esi, r12d

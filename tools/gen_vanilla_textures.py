@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate src/vanilla_textures.asm from the local Minecraft 26.3 resource pack.
 
-This is an authoring-time generator: it extracts the 16 official 16x16 block
+This is an authoring-time generator: it extracts the 32 official 16x16 block
 textures used by the software renderer (grass top/side are pre-tinted with the
 plains grass colormap; oak leaves are tinted with the plains foliage colormap
 and keep their 84-pixel alpha cutout).  Runtime stays pure x86-64 assembly.
@@ -40,6 +40,23 @@ TEXTURES = [
     ("andesite",       "block/andesite.png",         "none"),
     ("diorite",        "block/diorite.png",          "none"),
     ("clay",           "block/clay.png",             "none"),
+    # Slice 55: 16 dimension / structure / ore block textures (ids 16..31)
+    ("netherrack",     "block/netherrack.png",       "none"),
+    ("soul_sand",      "block/soul_sand.png",        "none"),
+    ("nether_bricks",  "block/nether_bricks.png",    "none"),
+    ("lava_frame0",    "block/lava_still.png",       "none"),
+    ("end_stone",      "block/end_stone.png",        "none"),
+    ("obsidian",       "block/obsidian.png",         "none"),
+    ("beacon",         "block/beacon.png",           "none"),
+    ("coal_ore",       "block/coal_ore.png",         "none"),
+    ("iron_ore",       "block/iron_ore.png",         "none"),
+    ("gold_ore",       "block/gold_ore.png",         "none"),
+    ("diamond_ore",    "block/diamond_ore.png",      "none"),
+    ("nether_portal",  "block/nether_portal.png",    "none"),
+    ("glass",          "block/glass.png",            "none"),
+    ("glowstone",      "block/glowstone.png",        "none"),
+    ("quartz_block",   "block/quartz_block_side.png","none"),
+    ("end_frame_side", "block/end_portal_frame_side.png", "none"),
 ]
 
 
@@ -130,7 +147,7 @@ def build_asm(textures_dir):
     lines.append("# Do not edit by hand; rerun the generator (verify.sh checks freshness).")
     lines.append("#")
     lines.append(f"# Plains tint: grass={grass_col} foliage={foliage_col} water={WATER_COLOR}")
-    lines.append("# Bank layout: 16 textures x 256 texels x 4 bytes (0xAARRGGBB),")
+    lines.append("# Bank layout: 32 textures x 256 texels x 4 bytes (0xAARRGGBB),")
     lines.append("# address index = texture_id*1024 + (v*16+u)*4; v=0 bottom, v=15 top.")
     lines.append("# ---------------------------------------------------------------------------")
     lines.append("")
@@ -172,11 +189,11 @@ def build_asm(textures_dir):
     lines.append("    .long 0, 0, 256, 320, 336")
     lines.append("")
     lines.append(".section .text")
-    lines.append("# vt_texel_rgba(edi=tex_id 0..15, esi=u 0..15, edx=v 0..15) -> eax 0xAARRGGBB")
+    lines.append("# vt_texel_rgba(edi=tex_id 0..31, esi=u 0..15, edx=v 0..15) -> eax 0xAARRGGBB")
     lines.append(".global vt_texel_rgba")
     lines.append(".type vt_texel_rgba, @function")
     lines.append("vt_texel_rgba:")
-    lines.append("    and     edi, 15")
+    lines.append("    and     edi, 31")
     lines.append("    and     esi, 15")
     lines.append("    and     edx, 15")
     lines.append("    shl     edi, 10                 # tex_id * 1024")
@@ -200,7 +217,7 @@ def build_asm(textures_dir):
     lines.append("    mov     ecx, 4")
     lines.append(".Lvtl_ok:")
     lines.append("    mov     r8d, ecx")
-    lines.append("    and     edi, 15")
+    lines.append("    and     edi, 31")
     lines.append("    shr     esi, cl")
     lines.append("    shr     edx, cl")
     lines.append("    mov     eax, 16")

@@ -68,7 +68,10 @@
 .equ PS_WEATHER, 152
 .equ PS_RAIN, 160
 .equ PS_THUNDER, 168
-.equ PS_SIZE, 176
+# Slice 55: ActionState (32 bytes) + Stream* for infinite chunk streaming
+.equ PS_ACTIONS, 176
+.equ PS_STREAM, 208
+.equ PS_SIZE, 216
 
 .equ CL_SIZE, 768
 .equ PS_MIN_W, 16
@@ -165,6 +168,73 @@ ph_specs_extra:
     .long 0, 15, 0, 1, 0xA5A9B9, 1
     .quad 0, 0, 0
 ph_specs_extra_end:
+    # Slice 55: dimensions / structure / ore block specs (states 320..335)
+ph_specs_dim:
+    .long 320, 7
+    .float 1.5, 6.0
+    .long 0, 15, 0, 1, 0x7A3B3A, 1
+    .quad 0, 0, 0
+    .long 321, 7
+    .float 0.5, 0.5
+    .long 0, 15, 0, 1, 0x4F3C30, 1
+    .quad 0, 0, 0
+    .long 322, 7
+    .float 2.0, 6.0
+    .long 0, 15, 0, 1, 0x2B171A, 1
+    .quad 0, 0, 0
+    .long 323, 0
+    .float 100.0, 100.0
+    .long 0, 15, 0, 1, 0xD45A12, 1
+    .quad 0, 0, 0
+    .long 324, 7
+    .float 3.0, 9.0
+    .long 0, 15, 0, 1, 0xDBDFA0, 1
+    .quad 0, 0, 0
+    .long 325, 7
+    .float 50.0, 1200.0
+    .long 0, 15, 0, 1, 0x15101E, 1
+    .quad 0, 0, 0
+    .long 326, 7
+    .float 3.0, 3.0
+    .long 0, 15, 0, 1, 0x63D6CF, 1
+    .quad 0, 0, 0
+    .long 327, 7
+    .float 3.0, 3.0
+    .long 0, 15, 0, 1, 0x6A6A6A, 1
+    .quad 0, 0, 0
+    .long 328, 7
+    .float 3.0, 3.0
+    .long 0, 15, 0, 1, 0xB59A82, 1
+    .quad 0, 0, 0
+    .long 329, 7
+    .float 3.0, 3.0
+    .long 0, 15, 0, 1, 0xD1B24A, 1
+    .quad 0, 0, 0
+    .long 330, 7
+    .float 3.0, 3.0
+    .long 0, 15, 0, 1, 0x5FE0DA, 1
+    .quad 0, 0, 0
+    .long 331, 5
+    .float 0.0, 0.0
+    .long 0, 15, 0, 1, 0x7A2BD0, 1
+    .quad 0, 0, 0
+    .long 332, 5
+    .float 0.3, 0.3
+    .long 0, 15, 0, 1, 0xC8E4EE, 1
+    .quad 0, 0, 0
+    .long 333, 7
+    .float 0.3, 0.3
+    .long 0, 15, 0, 1, 0xE8C46A, 1
+    .quad 0, 0, 0
+    .long 334, 7
+    .float 0.8, 0.8
+    .long 0, 15, 0, 1, 0xEAE5DA, 1
+    .quad 0, 0, 0
+    .long 335, 7
+    .float 1800.0, 3600.0
+    .long 0, 15, 0, 1, 0x3D7A66, 1
+    .quad 0, 0, 0
+ph_specs_dim_end:
 
 s_cmd_mine:      .asciz "mine"
 s_cmd_break:     .asciz "break"
@@ -214,6 +284,8 @@ s_cmd_gw_age:           .asciz "gateway age "
 s_cmd_gw_cd:            .asciz "gateway cooldown "
 s_cmd_gw_gt:            .asciz "gateway gametime "
 s_cmd_gw_pos:           .asciz "gateway pos "
+s_cmd_drop:             .asciz "drop"
+s_cmd_goto:             .asciz "goto "
 s_cmd_off_swap:         .asciz "offhand swap"
 s_cmd_off_give:         .asciz "offhand give"
 s_cmd_off_clear:        .asciz "offhand clear"
@@ -347,6 +419,22 @@ play_session_create:
     add     qword ptr [rsp + 88], 64
     jmp     .Lpsc_extra_loop
 .Lpsc_extra_done:
+    # Slice 55: register dimension / structure / ore block specs (320..335).
+    lea     rax, [rip + ph_specs_dim]
+    mov     qword ptr [rsp + 88], rax
+.Lpsc_dim_loop:
+    mov     rax, qword ptr [rsp + 88]
+    lea     rcx, [rip + ph_specs_dim_end]
+    cmp     rax, rcx
+    jae     .Lpsc_dim_done
+    mov     rdi, qword ptr [rbx + PS_TABLE]
+    mov     rsi, rax
+    call    bb_define
+    test    eax, eax
+    jz      .Lpsc_fail
+    add     qword ptr [rsp + 88], 64
+    jmp     .Lpsc_dim_loop
+.Lpsc_dim_done:
     # Select the rich palette in the generator before terrain generation.
     mov     rdi, qword ptr [rbx + PS_GEN]
     mov     esi, PH_GRASS_STATE
@@ -379,6 +467,16 @@ play_session_create:
     test    eax, eax
     js      .Lpsc_fail
     mov     dword ptr [rbx + PS_CHUNKS], eax
+
+    # Slice 55: bind an infinite chunk Stream to this session (radius same).
+    mov     rdi, qword ptr [rbx + PS_GEN]
+    mov     rsi, qword ptr [rbx + PS_WORLD]
+    mov     rdx, qword ptr [rbx + PS_SEED]
+    mov     ecx, dword ptr [rbx + PS_RADIUS]
+    call    stream_create
+    mov     qword ptr [rbx + PS_STREAM], rax
+    lea     rdi, [rbx + PS_ACTIONS]
+    call    ginput_action_reset
 
     # Locate a grass surface column near the origin inside generated bounds.
     mov     eax, r15d
@@ -1888,6 +1986,16 @@ play_session_apply_line:
     test    edx, edx
     jnz     .Lpsa_time
     mov     rdi, r12
+    lea     rsi, [rip + s_cmd_drop]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lpsa_drop
+    mov     rdi, r12
+    lea     rsi, [rip + s_cmd_goto]
+    call    ph_parse_goto_cmd
+    test    r8d, r8d
+    jnz     .Lpsa_goto
+    mov     rdi, r12
     lea     rsi, [rip + s_cmd_off_swap]
     call    rt_strcmp
     test    eax, eax
@@ -2199,11 +2307,48 @@ play_session_apply_line:
 .Lpsa_dim_end:
     mov     esi, 2
 .Lpsa_dim:
+    mov     dword ptr [rsp], esi
+    mov     rdi, qword ptr [rbx + PS_STREAM]
+    test    rdi, rdi
+    jz      .Lpsa_dim_client
+    call    stream_set_dimension
+    test    eax, eax
+    jz      .Lpsa_bad_inner
+.Lpsa_dim_client:
+    mov     esi, dword ptr [rsp]
     mov     rdi, qword ptr [rbx + PS_CLIENT]
     test    rdi, rdi
     jz      .Lpsa_bad_inner
     call    client_set_dimension
     jmp     .Lpsa_fog_done
+.Lpsa_drop:
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    test    rdi, rdi
+    jz      .Lpsa_bad_inner
+    call    player_get_held_stack
+    test    rax, rax
+    jz      .Lpsa_bad_inner
+    mov     ecx, dword ptr [rax + 4]
+    test    ecx, ecx
+    jle     .Lpsa_bad_inner
+    dec     ecx
+    mov     dword ptr [rax + 4], ecx
+    test    ecx, ecx
+    jnz     .Lpsa_drop_ok
+    mov     dword ptr [rax + 0], 0
+    mov     dword ptr [rax + 8], 0
+.Lpsa_drop_ok:
+    mov     eax, 1
+    jmp     .Lpsa_done
+.Lpsa_goto:
+    mov     esi, eax                    # wx
+    # edx = wz from helper
+    mov     rdi, rbx
+    call    play_session_travel
+    test    eax, eax
+    js      .Lpsa_bad_inner
+    mov     eax, 1
+    jmp     .Lpsa_done
 .Lpsa_off_swap:
     mov     rdi, qword ptr [rbx + PS_PLAYER]
     test    rdi, rdi
@@ -2306,6 +2451,214 @@ play_session_apply_line:
     jmp     .Lpsa_done
 .Lpsa_bad:
     mov     eax, -1
+    ret
+
+# ---------------------------------------------------------------------------
+# ph_parse_goto_cmd(rdi=line, rsi=prefix) -> eax=x, edx=z, r8d=1/0
+# Parses "goto <signedX> <signedZ>" with range -29999999..29999999.
+# ---------------------------------------------------------------------------
+.type ph_parse_goto_cmd, @function
+ph_parse_goto_cmd:
+    push    rbx
+    xor     ecx, ecx
+.Lpgc_pre:
+    movzx   eax, byte ptr [rsi + rcx]
+    test    al, al
+    jz      .Lpgc_after_pre
+    cmp     al, byte ptr [rdi + rcx]
+    jne     .Lpgc_fail
+    inc     rcx
+    jmp     .Lpgc_pre
+.Lpgc_after_pre:
+    add     rdi, rcx
+    # skip spaces
+.Lpgc_skip1:
+    movzx   eax, byte ptr [rdi]
+    cmp     al, ' '
+    jne     .Lpgc_x
+    inc     rdi
+    jmp     .Lpgc_skip1
+.Lpgc_x:
+    # parse signed int -> r9d = x, rdi advanced
+    xor     r10d, r10d                  # negative flag
+    cmp     byte ptr [rdi], '-'
+    jne     .Lpgc_x_digits_init
+    mov     r10d, 1
+    inc     rdi
+.Lpgc_x_digits_init:
+    xor     rbx, rbx
+    movzx   eax, byte ptr [rdi]
+    cmp     al, '0'
+    jb      .Lpgc_fail
+    cmp     al, '9'
+    ja      .Lpgc_fail
+.Lpgc_x_digits:
+    movzx   eax, byte ptr [rdi]
+    cmp     al, '0'
+    jb      .Lpgc_x_done
+    cmp     al, '9'
+    ja      .Lpgc_x_done
+    imul    rbx, rbx, 10
+    sub     eax, '0'
+    add     rbx, rax
+    cmp     rbx, 30000000
+    jg      .Lpgc_fail
+    inc     rdi
+    jmp     .Lpgc_x_digits
+.Lpgc_x_done:
+    test    r10d, r10d
+    jz      .Lpgc_x_pos
+    neg     rbx
+.Lpgc_x_pos:
+    mov     r9, rbx
+    # require at least one space before z
+    movzx   eax, byte ptr [rdi]
+    cmp     al, ' '
+    jne     .Lpgc_fail
+.Lpgc_skip2:
+    movzx   eax, byte ptr [rdi]
+    cmp     al, ' '
+    jne     .Lpgc_z
+    inc     rdi
+    jmp     .Lpgc_skip2
+.Lpgc_z:
+    xor     r10d, r10d
+    cmp     byte ptr [rdi], '-'
+    jne     .Lpgc_z_digits_init
+    mov     r10d, 1
+    inc     rdi
+.Lpgc_z_digits_init:
+    xor     rbx, rbx
+    movzx   eax, byte ptr [rdi]
+    cmp     al, '0'
+    jb      .Lpgc_fail
+    cmp     al, '9'
+    ja      .Lpgc_fail
+.Lpgc_z_digits:
+    movzx   eax, byte ptr [rdi]
+    cmp     al, '0'
+    jb      .Lpgc_z_done
+    cmp     al, '9'
+    ja      .Lpgc_z_done
+    imul    rbx, rbx, 10
+    sub     eax, '0'
+    add     rbx, rax
+    cmp     rbx, 30000000
+    jg      .Lpgc_fail
+    inc     rdi
+    jmp     .Lpgc_z_digits
+.Lpgc_z_done:
+    test    r10d, r10d
+    jz      .Lpgc_z_pos
+    neg     rbx
+.Lpgc_z_pos:
+    # trailing spaces then end
+.Lpgc_trail:
+    movzx   eax, byte ptr [rdi]
+    test    al, al
+    jz      .Lpgc_ok
+    cmp     al, ' '
+    jne     .Lpgc_fail
+    inc     rdi
+    jmp     .Lpgc_trail
+.Lpgc_ok:
+    mov     eax, r9d
+    mov     edx, ebx
+    mov     r8d, 1
+    pop     rbx
+    ret
+.Lpgc_fail:
+    xor     eax, eax
+    xor     edx, edx
+    xor     r8d, r8d
+    pop     rbx
+    ret
+
+# ---------------------------------------------------------------------------
+# play_session_travel(rdi=session, esi=worldX, edx=worldZ) -> eax new chunks/-1
+# Streams chunks around the target, finds the surface and teleports the player.
+# ---------------------------------------------------------------------------
+.global play_session_travel
+.type play_session_travel, @function
+play_session_travel:
+    test    rdi, rdi
+    jz      .Lpst_bad
+    push    rbx
+    push    rbp
+    push    r12
+    push    r13
+    push    r14
+    mov     rbx, rdi
+    mov     r12d, esi
+    mov     r13d, edx
+    mov     rdi, qword ptr [rbx + PS_STREAM]
+    test    rdi, rdi
+    jz      .Lpst_fail
+    mov     esi, r12d
+    mov     edx, r13d
+    call    stream_ensure_around
+    test    eax, eax
+    js      .Lpst_fail
+    mov     r14d, eax
+    mov     rdi, qword ptr [rbx + PS_WORLD]
+    call    world_chunk_count
+    mov     dword ptr [rbx + PS_CHUNKS], eax
+    mov     rdi, qword ptr [rbx + PS_STREAM]
+    mov     esi, r12d
+    mov     edx, r13d
+    call    stream_surface_y
+    test    eax, eax
+    js      .Lpst_fail
+    mov     ebp, eax
+    mov     rdi, qword ptr [rbx + PS_PLAYER]
+    test    rdi, rdi
+    jz      .Lpst_fail
+    cvtsi2sd xmm0, r12d
+    addsd   xmm0, qword ptr [rip + ph_half]
+    cvtsi2sd xmm1, ebp
+    addsd   xmm1, qword ptr [rip + ph_one]
+    cvtsi2sd xmm2, r13d
+    addsd   xmm2, qword ptr [rip + ph_half]
+    call    player_teleport
+    test    eax, eax
+    jz      .Lpst_fail
+    mov     eax, r14d
+    jmp     .Lpst_ret
+.Lpst_fail:
+    mov     eax, -1
+.Lpst_ret:
+    pop     r14
+    pop     r13
+    pop     r12
+    pop     rbp
+    pop     rbx
+    ret
+.Lpst_bad:
+    mov     eax, -1
+    ret
+
+# ---------------------------------------------------------------------------
+# play_session_stream(rdi=session) -> rax Stream*
+# play_session_actions(rdi=session) -> rax ActionState*
+# ---------------------------------------------------------------------------
+.global play_session_stream
+.type play_session_stream, @function
+play_session_stream:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lpsstr_ret
+    mov     rax, qword ptr [rdi + PS_STREAM]
+.Lpsstr_ret:
+    ret
+
+.global play_session_actions
+.type play_session_actions, @function
+play_session_actions:
+    xor     eax, eax
+    test    rdi, rdi
+    jz      .Lpsact_ret
+    lea     rax, [rdi + PS_ACTIONS]
+.Lpsact_ret:
     ret
 
 # ---------------------------------------------------------------------------

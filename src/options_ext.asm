@@ -1433,6 +1433,7 @@ oext_value:
 .global oext_controls_reset
 .type oext_controls_reset, @function
 oext_controls_reset:
+    xor     eax, eax
     test    rdi, rdi
     jz      .Loecr_done
     lea     r8, [rdi + MS_EXT_BASE]
@@ -1441,6 +1442,7 @@ oext_controls_reset:
     mov     ecx, 12
     rep movsd
     mov     dword ptr [r8 + OE_CAPTURE], -1
+    mov     eax, 1
 .Loecr_done:
     ret
 .size oext_controls_reset, . - oext_controls_reset

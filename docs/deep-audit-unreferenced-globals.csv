@@ -164,6 +164,7 @@ gen_noise_perm,src/worldgen.asm,orphan
 gen_set_block_ids,src/worldgen.asm,cross_module
 gen_set_extra_ids,src/worldgen.asm,cross_module
 gen_set_sea_level,src/worldgen.asm,orphan
+ginput_pending,src/game_input.asm,orphan
 gm_menu_main,src/menu_cli.asm,cross_module
 gossip_clear,src/gossip.asm,orphan
 gr_entry_at,src/game_rules.asm,cross_module
@@ -284,7 +285,6 @@ noise_perm_seed,src/noise.asm,orphan
 noise_perm_set_origin,src/noise.asm,orphan
 noise_value_2d,src/noise.asm,orphan
 oext_init,src/options_ext.asm,cross_module
-oext_ptr,src/options_ext.asm,orphan
 packet_r_bytes,src/packet.asm,same_file_only
 packet_reader_seek,src/packet.asm,orphan
 packet_w_bytes,src/packet.asm,cross_module
@@ -295,14 +295,12 @@ physics_clip_y,src/physics.asm,same_file_only
 physics_clip_z,src/physics.asm,same_file_only
 physics_entity_block,src/physics.asm,cross_module
 physics_entity_in_water,src/physics.asm,cross_module
-play_session_input,src/play_host.asm,orphan
-play_session_place_hand,src/play_host.asm,same_file_only
+play_session_input,src/play_host.asm,cross_module
+play_session_place_hand,src/play_host.asm,cross_module
 play_session_weather_tick,src/play_host.asm,same_file_only
 player_add_exhaustion,src/player.asm,orphan
 player_add_food,src/player.asm,same_file_only
-player_get_held_stack,src/player.asm,cross_module
 player_get_saturation,src/player.asm,orphan
-player_set_health,src/player.asm,orphan
 player_set_max_health,src/player.asm,orphan
 player_set_respawn,src/player.asm,cross_module
 player_set_selected_slot,src/player.asm,cross_module

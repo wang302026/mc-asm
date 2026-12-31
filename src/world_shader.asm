@@ -176,6 +176,38 @@ world_shader_color:
     je      .Lcase_diorite
     cmp     r10d, 318
     je      .Lcase_clay
+    cmp     r10d, 320
+    je      .Lcase_netherrack
+    cmp     r10d, 321
+    je      .Lcase_soul_sand
+    cmp     r10d, 322
+    je      .Lcase_nether_bricks
+    cmp     r10d, 323
+    je      .Lcase_lava
+    cmp     r10d, 324
+    je      .Lcase_end_stone
+    cmp     r10d, 325
+    je      .Lcase_obsidian
+    cmp     r10d, 326
+    je      .Lcase_beacon
+    cmp     r10d, 327
+    je      .Lcase_coal_ore
+    cmp     r10d, 328
+    je      .Lcase_iron_ore
+    cmp     r10d, 329
+    je      .Lcase_gold_ore
+    cmp     r10d, 330
+    je      .Lcase_diamond_ore
+    cmp     r10d, 331
+    je      .Lcase_portal
+    cmp     r10d, 332
+    je      .Lcase_glass
+    cmp     r10d, 333
+    je      .Lcase_glowstone
+    cmp     r10d, 334
+    je      .Lcase_quartz
+    cmp     r10d, 335
+    je      .Lcase_end_frame
     # fallback hashed color
     mov     eax, r9d
     shr     eax, 8
@@ -183,6 +215,54 @@ world_shader_color:
     or      eax, 0x00404040
     jmp     .Lws_apply_shade
 
+.Lcase_netherrack:
+    mov     eax, 0x7a3b3a
+    jmp     .Lws_apply_shade
+.Lcase_soul_sand:
+    mov     eax, 0x4f3c30
+    jmp     .Lws_apply_shade
+.Lcase_nether_bricks:
+    mov     eax, 0x2b171a
+    jmp     .Lws_apply_shade
+.Lcase_lava:
+    mov     eax, 0xd45a12
+    jmp     .Lws_apply_shade
+.Lcase_end_stone:
+    mov     eax, 0xdbdfa0
+    jmp     .Lws_apply_shade
+.Lcase_obsidian:
+    mov     eax, 0x15101e
+    jmp     .Lws_apply_shade
+.Lcase_beacon:
+    mov     eax, 0x63d6cf
+    jmp     .Lws_apply_shade
+.Lcase_coal_ore:
+    mov     eax, 0x545454
+    jmp     .Lws_apply_shade
+.Lcase_iron_ore:
+    mov     eax, 0xb59a82
+    jmp     .Lws_apply_shade
+.Lcase_gold_ore:
+    mov     eax, 0xd1b24a
+    jmp     .Lws_apply_shade
+.Lcase_diamond_ore:
+    mov     eax, 0x5fe0da
+    jmp     .Lws_apply_shade
+.Lcase_portal:
+    mov     eax, 0x7a2bd0
+    jmp     .Lws_apply_shade
+.Lcase_glass:
+    mov     eax, 0xc8e4ee
+    jmp     .Lws_apply_shade
+.Lcase_glowstone:
+    mov     eax, 0xe8c46a
+    jmp     .Lws_apply_shade
+.Lcase_quartz:
+    mov     eax, 0xeae5da
+    jmp     .Lws_apply_shade
+.Lcase_end_frame:
+    mov     eax, 0x3d7a66
+    jmp     .Lws_apply_shade
 .Lcase_stone:
     cmp     r12d, -63
     jle     .Lcase_bedrock
@@ -528,6 +608,39 @@ world_texel_rgba:
     je      .Lwt2_diorite
     cmp     edi, 318
     je      .Lwt2_clay
+    # Slice 55: dimensions / structures / ores (textures 16..31)
+    cmp     edi, 320
+    je      .Lwt2_netherrack
+    cmp     edi, 321
+    je      .Lwt2_soul_sand
+    cmp     edi, 322
+    je      .Lwt2_nether_bricks
+    cmp     edi, 323
+    je      .Lwt2_lava
+    cmp     edi, 324
+    je      .Lwt2_end_stone
+    cmp     edi, 325
+    je      .Lwt2_obsidian
+    cmp     edi, 326
+    je      .Lwt2_beacon
+    cmp     edi, 327
+    je      .Lwt2_coal_ore
+    cmp     edi, 328
+    je      .Lwt2_iron_ore
+    cmp     edi, 329
+    je      .Lwt2_gold_ore
+    cmp     edi, 330
+    je      .Lwt2_diamond_ore
+    cmp     edi, 331
+    je      .Lwt2_portal
+    cmp     edi, 332
+    je      .Lwt2_glass
+    cmp     edi, 333
+    je      .Lwt2_glowstone
+    cmp     edi, 334
+    je      .Lwt2_quartz
+    cmp     edi, 335
+    je      .Lwt2_end_frame
     # unknown state: opaque neutral grey (matches pre-texture fallback)
     mov     eax, 0x00787878
     mov     r9d, 255
@@ -585,6 +698,54 @@ world_texel_rgba:
     jmp     .Lwt2_sample
 .Lwt2_clay:
     mov     edi, 15
+    jmp     .Lwt2_sample
+.Lwt2_netherrack:
+    mov     edi, 16
+    jmp     .Lwt2_sample
+.Lwt2_soul_sand:
+    mov     edi, 17
+    jmp     .Lwt2_sample
+.Lwt2_nether_bricks:
+    mov     edi, 18
+    jmp     .Lwt2_sample
+.Lwt2_lava:
+    mov     edi, 19
+    jmp     .Lwt2_sample
+.Lwt2_end_stone:
+    mov     edi, 20
+    jmp     .Lwt2_sample
+.Lwt2_obsidian:
+    mov     edi, 21
+    jmp     .Lwt2_sample
+.Lwt2_beacon:
+    mov     edi, 22
+    jmp     .Lwt2_sample
+.Lwt2_coal_ore:
+    mov     edi, 23
+    jmp     .Lwt2_sample
+.Lwt2_iron_ore:
+    mov     edi, 24
+    jmp     .Lwt2_sample
+.Lwt2_gold_ore:
+    mov     edi, 25
+    jmp     .Lwt2_sample
+.Lwt2_diamond_ore:
+    mov     edi, 26
+    jmp     .Lwt2_sample
+.Lwt2_portal:
+    mov     edi, 27
+    jmp     .Lwt2_sample
+.Lwt2_glass:
+    mov     edi, 28
+    jmp     .Lwt2_sample
+.Lwt2_glowstone:
+    mov     edi, 29
+    jmp     .Lwt2_sample
+.Lwt2_quartz:
+    mov     edi, 30
+    jmp     .Lwt2_sample
+.Lwt2_end_frame:
+    mov     edi, 31
 .Lwt2_sample:
     mov     esi, edx                    # u
     mov     edx, ecx                    # v
