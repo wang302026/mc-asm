@@ -710,119 +710,17 @@ cs_decorate_overworld:
     jmp     .Ldow_tree_loop
 .Ldow_trees_done:
 
-    # ---- village-style hut structure in roughly every 12th chunk ----
+    # ---- Slice 63: real structure placement/layout integrated into chunk gen ----
     mov     rax, qword ptr [rsp + 0]
-    mov     edi, dword ptr [rax + CS_SEED]
-    xor     edi, dword ptr [rip + cs_seed_struct]
-    mov     esi, dword ptr [rsp + 16]
-    mov     edx, dword ptr [rsp + 20]
-    call    cs_hash3
-    mov     dword ptr [rsp + 48], eax
-    xor     edx, edx
-    mov     ecx, 12
-    div     ecx
-    test    edx, edx
-    jnz     .Ldow_struct_done
-    # center column local 8,8
     mov     rdi, qword ptr [rsp + 8]
-    mov     esi, 8
-    mov     edx, 8
-    call    chunk_grid_top_non_air_y
+    mov     rsi, qword ptr [rax + CS_SEED]
+    mov     edx, dword ptr [rsp + 16]
+    mov     ecx, dword ptr [rsp + 20]
+    xor     r8d, r8d
+    mov     r9, qword ptr [rax + CS_GEN]
+    call    sl_place_dimension_structures
     test    eax, eax
-    js      .Ldow_struct_done
-    cmp     eax, 62
-    jl      .Ldow_struct_done                 # avoid ocean floors
-    cmp     eax, 309
-    jg      .Ldow_struct_done
-    mov     dword ptr [rsp + 80], eax
-    # floor y = top+1; fill 5x5 quartz floor, corner logs 4 high, roof leaves
-    mov     dword ptr [rsp + 56], -2
-.Ldow_hut_fx:
-    cmp     dword ptr [rsp + 56], 2
-    jg      .Ldow_hut_roof
-    mov     dword ptr [rsp + 64], -2
-.Ldow_hut_fz:
-    cmp     dword ptr [rsp + 64], 2
-    jg      .Ldow_hut_fx_next
-    mov     esi, 8
-    add     esi, dword ptr [rsp + 56]
-    mov     ecx, 8
-    add     ecx, dword ptr [rsp + 64]
-    mov     edx, dword ptr [rsp + 80]
-    inc     edx
-    mov     rdi, qword ptr [rsp + 8]
-    mov     r8d, ST_QUARTZ
-    call    chunk_grid_set_block
-    add     dword ptr [rsp + 32], eax
-    # corner? |dx|==2 && |dz|==2 -> log pillar y+1..y+4
-    mov     eax, dword ptr [rsp + 56]
-    cdq
-    xor     eax, edx
-    sub     eax, edx
-    cmp     eax, 2
-    jne     .Ldow_hut_fz_next
-    mov     eax, dword ptr [rsp + 64]
-    cdq
-    xor     eax, edx
-    sub     eax, edx
-    cmp     eax, 2
-    jne     .Ldow_hut_fz_next
-    mov     dword ptr [rsp + 60], 1
-.Ldow_hut_pillar:
-    cmp     dword ptr [rsp + 60], 4
-    jg      .Ldow_hut_fz_next
-    mov     rdi, qword ptr [rsp + 8]
-    mov     esi, 8
-    add     esi, dword ptr [rsp + 56]
-    mov     edx, dword ptr [rsp + 80]
-    add     edx, dword ptr [rsp + 60]
-    mov     ecx, 8
-    add     ecx, dword ptr [rsp + 64]
-    mov     r8d, ST_LOG
-    call    chunk_grid_set_block
-    add     dword ptr [rsp + 32], eax
-    inc     dword ptr [rsp + 60]
-    jmp     .Ldow_hut_pillar
-.Ldow_hut_fz_next:
-    inc     dword ptr [rsp + 64]
-    jmp     .Ldow_hut_fz
-.Ldow_hut_fx_next:
-    inc     dword ptr [rsp + 56]
-    jmp     .Ldow_hut_fx
-.Ldow_hut_roof:
-    # roof at y=top+5, 5x5 leaves
-    mov     dword ptr [rsp + 56], -2
-.Ldow_hut_rx:
-    cmp     dword ptr [rsp + 56], 2
-    jg      .Ldow_hut_beacon
-    mov     dword ptr [rsp + 64], -2
-.Ldow_hut_rz:
-    cmp     dword ptr [rsp + 64], 2
-    jg      .Ldow_hut_rx_next
-    mov     rdi, qword ptr [rsp + 8]
-    mov     esi, 8
-    add     esi, dword ptr [rsp + 56]
-    mov     edx, dword ptr [rsp + 80]
-    add     edx, 5
-    mov     ecx, 8
-    add     ecx, dword ptr [rsp + 64]
-    mov     r8d, ST_LEAVES
-    call    chunk_grid_set_block
-    add     dword ptr [rsp + 32], eax
-    inc     dword ptr [rsp + 64]
-    jmp     .Ldow_hut_rz
-.Ldow_hut_rx_next:
-    inc     dword ptr [rsp + 56]
-    jmp     .Ldow_hut_rx
-.Ldow_hut_beacon:
-    # beacon is placed inside the floor center cell above floor: y=top+2
-    mov     rdi, qword ptr [rsp + 8]
-    mov     esi, 8
-    mov     edx, dword ptr [rsp + 80]
-    add     edx, 2
-    mov     ecx, 8
-    mov     r8d, ST_BEACON
-    call    chunk_grid_set_block
+    jle     .Ldow_struct_done
     add     dword ptr [rsp + 32], eax
 .Ldow_struct_done:
 

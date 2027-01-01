@@ -34,6 +34,7 @@
 #                                    -> rax=count or -1 (strongholds cache)
 #   sp_stronghold_rings_generate_gen(rdi=gen, rsi=seed) -> rax=count or -1
 #   sp_stronghold_rings_count() -> eax cached count
+#   sp_stronghold_rings_ready(rdi=seed) -> eax 1 if cache valid and seed matches
 #   sp_stronghold_ring_at(edi=index, rsi=out_xy*) -> eax 1/0
 #   sp_stronghold_rings_contains(edi=x, esi=z) -> eax 1/0
 #   sp_stronghold_rings_reset() -> eax 0
@@ -960,6 +961,22 @@ sp_stronghold_rings_contains:
     inc     r9d
     jmp     .Lsrcs_loop
 .Lsrcs_ret:
+    ret
+
+# ---------------------------------------------------------------------------
+# sp_stronghold_rings_ready(rdi=seed) -> eax 1/0 (Slice 63 helper)
+# True only when the static stronghold cache is valid and was built for seed.
+# ---------------------------------------------------------------------------
+.global sp_stronghold_rings_ready
+.type sp_stronghold_rings_ready, @function
+sp_stronghold_rings_ready:
+    xor     eax, eax
+    cmp     dword ptr [rip + sp_ring_cache_valid], 0
+    je      .Lsrr_ret
+    cmp     qword ptr [rip + sp_ring_cache_seed], rdi
+    sete    al
+    movzx   eax, al
+.Lsrr_ret:
     ret
 
 # ---------------------------------------------------------------------------

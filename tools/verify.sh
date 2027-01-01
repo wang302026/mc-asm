@@ -50,7 +50,7 @@ echo "OK: $(stat -c %s "$BIN") bytes"
 echo "== 3/7 full selftest =="
 timeout 180 "./$BIN" > docs/slice55-test.log 2>&1 || { tail -30 docs/slice55-test.log; fail "selftest exit nonzero"; }
 grep -q '^tests failed: 0$' docs/slice55-test.log || fail "selftest failures"
-grep -q '^tests passed: 269126$' docs/slice55-test.log || fail "unexpected assertion count"
+grep -q '^tests passed: 269415$' docs/slice55-test.log || fail "unexpected assertion count"
 grep -q '^RESULT: PASS - mc-asm slice 55$' docs/slice55-test.log || fail "missing PASS summary"
 grep -E '^(tests passed|tests failed|RESULT):' docs/slice55-test.log
 

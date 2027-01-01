@@ -14,22 +14,22 @@ vec,A_HANDWRITTEN,手写/直接汇编,src/vec.asm,,543,14691
 nbt_write,A_HANDWRITTEN,手写/直接汇编,src/nbt_write.asm,,387,9772
 state,A_HANDWRITTEN,手写/直接汇编,src/state.asm,,823,21857
 snbt,A_HANDWRITTEN,手写/直接汇编,src/snbt.asm,,1404,33663
-chunkgrid,A_HANDWRITTEN,手写/直接汇编,src/chunkgrid.asm,,417,10010
+chunkgrid,A_HANDWRITTEN,手写/直接汇编,src/chunkgrid.asm,,413,9964
 packet,A_HANDWRITTEN,手写/直接汇编,src/packet.asm,,865,19666
 random,A_HANDWRITTEN,手写/直接汇编,src/random.asm,,589,15491
 datalayer,A_HANDWRITTEN,手写/直接汇编,src/datalayer.asm,,352,8335
-heightmap,A_HANDWRITTEN,手写/直接汇编,src/heightmap.asm,,458,11004
+heightmap,A_HANDWRITTEN,手写/直接汇编,src/heightmap.asm,,540,13453
 tickqueue,A_HANDWRITTEN,手写/直接汇编,src/tickqueue.asm,,448,11837
 level,A_HANDWRITTEN,手写/直接汇编,src/level.asm,,533,13274
 light,A_HANDWRITTEN,手写/直接汇编,src/light.asm,,488,11761
 bitset,A_HANDWRITTEN,手写/直接汇编,src/bitset.asm,,700,16683
 palettedcontainer,A_HANDWRITTEN,手写/直接汇编,src/palettedcontainer.asm,,584,14186
-levelchunk,A_HANDWRITTEN,手写/直接汇编,src/levelchunk.asm,,654,16284
+levelchunk,A_HANDWRITTEN,手写/直接汇编,src/levelchunk.asm,,702,17646
 voxelshape,A_HANDWRITTEN,手写/直接汇编,src/voxelshape.asm,,746,19136
 lightengine,A_HANDWRITTEN,手写/直接汇编,src/lightengine.asm,,584,14066
 lightprop,A_HANDWRITTEN,手写/直接汇编,src/lightprop.asm,,984,24096
 chunkio,A_HANDWRITTEN,手写/直接汇编,src/chunkio.asm,,825,20839
-blockbehavior,A_HANDWRITTEN,手写/直接汇编,src/blockbehavior.asm,,489,12242
+blockbehavior,A_HANDWRITTEN,手写/直接汇编,src/blockbehavior.asm,,490,12395
 world,A_HANDWRITTEN,手写/直接汇编,src/world.asm,,890,21672
 direction_ext,A_HANDWRITTEN,手写/直接汇编,src/direction_ext.asm,,193,4612
 blockpos_ext,A_HANDWRITTEN,手写/直接汇编,src/blockpos_ext.asm,,327,7507
@@ -306,7 +306,7 @@ hive_honey,A_HANDWRITTEN,手写/直接汇编,src/hive_honey.asm,,220,5185
 bulk_states,A_HANDWRITTEN,手写/直接汇编,src/bulk_states.asm,,1101,44394
 player_physics,A_HANDWRITTEN,手写/直接汇编,src/player_physics.asm,,106,2981
 input_script,A_HANDWRITTEN,手写/直接汇编,src/input_script.asm,,406,9689
-play_host,A_HANDWRITTEN,手写/直接汇编,src/play_host.asm,,2933,80836
+play_host,A_HANDWRITTEN,手写/直接汇编,src/play_host.asm,,2937,81044
 game_main,A_HANDWRITTEN,手写/直接汇编,src/game_main.asm,,680,19224
 block_edit,B1_MCGEN_RULES,mcgen生成-规则模块,src/block_edit.asm,lang/block_edit.mc,328,6966
 combat,B1_MCGEN_RULES,mcgen生成-规则模块,src/combat.asm,lang/combat.mc,345,7388
@@ -372,14 +372,15 @@ menu_render_ext,A_HANDWRITTEN,手写/直接汇编,src/menu_render_ext.asm,,307,8
 vanilla_title,B2_DATA_TABLES,官方26.3资源派生-标题logo/JAVA EDITION/按钮9-slice三态/Realms按钮/图标/panorama颜色/splashes,src/vanilla_title.asm,tools/gen_vanilla_title.py,5947,619227
 dual_wield,A_HANDWRITTEN,手写/直接汇编-Slice 53 副手槽40/F换手/主副手使用优先级/精确槽位放置与进食/主副手切换,src/dual_wield.asm,,411,11559
 content26_3,A_HANDWRITTEN,手写/直接汇编-Slice 53 Java26.3 Wilderness Bound 新内容规则层(30项内容索引/18营地群系/16探索地图/蜡烛垫/稻草床/蘑菇/灌木/楼梯规则),src/content26_3.asm,,451,13194
-chunk_stream,A_HANDWRITTEN,手写/直接汇编-Slice 55 无限区块流式生成/矿洞矿脉树/下界要塞/末地岛屿与返回门/结构,src/chunk_stream.asm,,1550,44130
+chunk_stream,A_HANDWRITTEN,手写/直接汇编-Slice 55+63 无限区块流式生成/矿洞矿脉树/下界要塞/末地岛屿与返回门/Slice63 接入结构布局真实放置,src/chunk_stream.asm,,1448,41141
 game_input,A_HANDWRITTEN,手写/直接汇编-Slice 55 键鼠事件->可重绑定动作->玩家/客户端控制桥,src/game_input.asm,,415,11224
 hud_survival,A_HANDWRITTEN,手写/直接汇编-Slice 55 生存HUD(生命/ armor/饥饿/经验/快捷栏)+Boss血条,src/hud_survival.asm,,608,16683
 beacon_fx,A_HANDWRITTEN,手写/直接汇编-Slice 55 信标药水效果/粒子爆发,src/beacon_fx.asm,,278,7327
-piston_solver,A_HANDWRITTEN,手写/直接汇编-Slice 56 逐行移植 26.3 PistonStructureResolver 活塞解析器(12上限/列表顺序/黏液蜂蜜/碰撞重排/isPushable),src/piston_solver.asm,,1260,31750
+piston_solver,A_HANDWRITTEN,手写/直接汇编-Slice 56 逐行移植 26.3 PistonStructureResolver 活塞解析器(12上限/列表顺序/黏液蜂蜜/碰撞重排/isPushable),src/piston_solver.asm,,1316,33653
 catalog_store,B2_DATA_TABLES,"B2-官方26.3 JSON原始字节数据层(15697文件/8874017B, 路径+FNV64索引, selftest56全量哈希核验)",src/catalog_store.asm,,314848,32223297
 piston_exec,A_HANDWRITTEN,手写/直接汇编-Slice 59 逐行移植 26.3 PistonBaseBlock.moveBlocks/triggerEvent + PistonMovingBlockEntity.finalTick 世界级活塞执行器,src/piston_exec.asm,,1460,44487
 piston_moving,A_HANDWRITTEN,手写/直接汇编-Slice 60 逐行移植 26.3 PistonMovingBlockEntity.tick/实体推动/黏液弹射/蜂蜜黏拉/源活塞收回夹取 + PistonMath,src/piston_moving.asm,,1155,33680
 structure_set,A_HANDWRITTEN,手写/直接汇编-Slice 61 26.3 StructureSet/RandomSpreadStructurePlacement/四类frequency归约/LCG/bit-exact潜在区块与isPlacementChunk,src/structure_set.asm,,684,20608
 structure_set_data,B2_DATA_TABLES,B2-官方26.3结构集表(21 structure_set/52结构/权重/放置与频率/排除区元数据; tools/gen_structure_set_data.py),src/structure_set_data.asm,,461,12102
-structure_placement,A_HANDWRITTEN,手写/直接汇编-Slice 62 26.3 StructurePlacement/exclusion_zone/ConcentricRings环带+findBiomeHorizontal/stronghold缓存与play_host接入,src/structure_placement.asm,,979,30817
+structure_placement,A_HANDWRITTEN,手写/直接汇编-Slice 62+63 26.3 StructurePlacement/exclusion_zone/ConcentricRings环带+findBiomeHorizontal/stronghold缓存+rings_ready,src/structure_placement.asm,,996,31508
+structure_layout,A_HANDWRITTEN,手写/直接汇编-Slice 63 21种结构集手写蓝图+通用解释器+维度/群系/深度过滤+区块结构掩码与ChunkGrid放置,src/structure_layout.asm,,1065,36299
