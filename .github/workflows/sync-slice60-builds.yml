@@ -1,0 +1,66 @@
+name: Sync Slice 60 snapshot and publish Win/Android builds
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-slice60-builds.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifacts
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/mc-asm-win64.exe "https://aka.doubaocdn.com/s/LjalN3lVAl"
+          curl -fL --retry 3 -o /tmp/mc-asm-android.apk "https://aka.doubaocdn.com/s/7NkFvyO42M"
+          curl -fL --retry 3 -o /tmp/mc-asm-slice60-src.tar.gz "https://aka.doubaocdn.com/s/tYnMvylObF"
+          curl -fL --retry 3 -o /tmp/SHA256SUMS-slice60.txt "https://aka.doubaocdn.com/s/7qpKhfhIin"
+          curl -fL --retry 3 -o /tmp/RELEASE-NOTES-slice60.md "https://aka.doubaocdn.com/s/WgyPsqCB6I"
+          cat /tmp/SHA256SUMS-slice60.txt
+          sha256sum /tmp/mc-asm-win64.exe /tmp/mc-asm-android.apk /tmp/mc-asm-slice60-src.tar.gz
+
+      - name: Verify checksums
+        run: |
+          set -euo pipefail
+          echo "c41fe9689ea43d560426273a1084b67071bccc7b834b14961cdf3d24a9ebbc04  /tmp/mc-asm-win64.exe" | sha256sum -c -
+          echo "861ccd2e2f5b268dc1c80a2a4b32036d2e71cb46c3ea0003a7243d735c9c9dbf  /tmp/mc-asm-android.apk" | sha256sum -c -
+          echo "5a368a77b1dd33ce522adf1bb696630f052677137fd80a66cafc19d97bdd901c  /tmp/mc-asm-slice60-src.tar.gz" | sha256sum -c -
+
+      - name: Sync Slice 60 source snapshot
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/mc-asm-slice60-src.tar.gz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no source changes"
+          else
+            git commit -m 'Sync Slice 60 snapshot: piston_moving, catalog_store, Windows PE + Android APK tooling'
+            git push origin HEAD:main
+          fi
+
+      - name: Publish GitHub release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=slice60-win-apk-1
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" /tmp/mc-asm-win64.exe /tmp/mc-asm-android.apk /tmp/mc-asm-slice60-src.tar.gz /tmp/SHA256SUMS-slice60.txt --clobber
+          else
+            gh release create "$TAG" /tmp/mc-asm-win64.exe /tmp/mc-asm-android.apk /tmp/mc-asm-slice60-src.tar.gz /tmp/SHA256SUMS-slice60.txt \
+              --title 'mc-asm Slice 60 — Windows x86-64 exe + Android APK (experimental)' \
+              --notes-file /tmp/RELEASE-NOTES-slice60.md \
+              --target main
+          fi
