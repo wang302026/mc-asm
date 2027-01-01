@@ -33,7 +33,11 @@ python3 tools/gen_vanilla_end_gateway_beam.py --check > /tmp/vanilla-end-gateway
 cat /tmp/vanilla-end-gateway-beam.check.log
 python3 tools/gen_vanilla_title.py --check > /tmp/vanilla-title.check.log || { cat /tmp/vanilla-title.check.log; fail "src/vanilla_title.asm is stale"; }
 cat /tmp/vanilla-title.check.log
-echo "OK: lang/*.mc == src/*.asm + vanilla texture/GUI/sky/end-sky/end-flash/end-gateway-beam/title banks fresh"
+python3 tools/gen_structure_set_data.py --check > /tmp/structure-set.check.log || { cat /tmp/structure-set.check.log; fail "src/structure_set_data.asm is stale"; }
+cat /tmp/structure-set.check.log
+python3 tools/check_structure_vectors.py > /tmp/structure-vectors.check.log || { cat /tmp/structure-vectors.check.log; fail "structure_set oracle vectors mismatch"; }
+cat /tmp/structure-vectors.check.log
+echo "OK: lang/*.mc == src/*.asm + vanilla texture/GUI/sky/end-sky/end-flash/end-gateway-beam/title banks + structure_set_data/vectors fresh"
 
 echo "== 2/7 clean build =="
 rm -f build/*.o "$BIN"
@@ -44,7 +48,7 @@ echo "OK: $(stat -c %s "$BIN") bytes"
 echo "== 3/7 full selftest =="
 timeout 180 "./$BIN" > docs/slice55-test.log 2>&1 || { tail -30 docs/slice55-test.log; fail "selftest exit nonzero"; }
 grep -q '^tests failed: 0$' docs/slice55-test.log || fail "selftest failures"
-grep -q '^tests passed: 266460$' docs/slice55-test.log || fail "unexpected assertion count"
+grep -q '^tests passed: 267323$' docs/slice55-test.log || fail "unexpected assertion count"
 grep -q '^RESULT: PASS - mc-asm slice 55$' docs/slice55-test.log || fail "missing PASS summary"
 grep -E '^(tests passed|tests failed|RESULT):' docs/slice55-test.log
 

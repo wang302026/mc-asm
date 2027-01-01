@@ -2,24 +2,24 @@
 
 本文件明确区分生产汇编代码的来源；机器可读明细见 `docs/module-classification.csv`。B1/B2 已经过 mcgen 优化后端全量重写，逐模块前后对照见 `docs/b1b2-optimization.csv` 与 `docs/B1B2-OPTIMIZATION-REPORT.md`；深度静态核验见 `docs/DEEP-AUDIT-REPORT.md`。
 
-## 分类口径（截至 Slice 59）
+## 分类口径（截至 Slice 61）
 
 | 类别 | 含义 | 模块数 | 生产行数 | 占生产行数比例 | 生产字节 |
 |---|---|---:|---:|---:|---:|
-| **A_HANDWRITTEN** | 手写/直接编写的汇编模块（含 Slice 59 新增 `piston_exec`，其余见 `docs/module-classification.csv`） | 338 | 151,926 | 28.95% | 3,996,842 |
-| **B1_MCGEN_RULES** | 用重写后的 `mcgen.py` 从紧凑规则规格 `lang/*.mc` 生成的规则模块（Slice 21–27，已优化重生成） | 27 | 25,305 | 4.82% | 556,997 |
-| **B2_DATA_TABLES** | 从官方数据包/源码分析与官方 26.3 纹理/GUI/字体/天空 PNG/时间线与 End sky PNG 派生的 `.rodata` 查表 + 短访问器（含 Slice 56 `catalog_store` 全量 ULTRA 目录数据层） | 15 | 347,519 | 66.23% | 35,157,316 |
-| **生产合计** | A + B1 + B2 | 380 | 524,750 | 100.00% | 39,711,155 |
+| **A_HANDWRITTEN** | 手写/直接编写的汇编模块（含 Slice 60 `piston_moving`、Slice 61 `structure_set`，其余见 `docs/module-classification.csv`） | 340 | 153,765 | 29.18% | 4,051,130 |
+| **B1_MCGEN_RULES** | 用重写后的 `mcgen.py` 从紧凑规则规格 `lang/*.mc` 生成的规则模块（Slice 21–27，已优化重生成） | 27 | 25,305 | 4.80% | 556,997 |
+| **B2_DATA_TABLES** | 从官方数据包/源码分析与官方 26.3 纹理/GUI/字体/天空 PNG/时间线与 End sky PNG/结构集 JSON 派生的 `.rodata` 查表 + 短访问器（含 Slice 56 `catalog_store` 全量 ULTRA 目录数据层、Slice 61 `structure_set_data`） | 16 | 347,972 | 66.02% | 35,169,148 |
+| **生产合计** | A + B1 + B2 | 383 | 527,042 | 100.00% | 39,767,275 |
 
-> 自测文件 145 个（单独计入测试，不计入上表生产占比）。`build.sh` 只调用 `as`/`ld`；`mcgen.py` 是制作期 authoring aid，不进入构建链。
+> 自测文件 147 个（单独计入测试，不计入上表生产占比）。`build.sh` 只调用 `as`/`ld`；`mcgen.py` 是制作期 authoring aid，不进入构建链。
 
 ## 关键结论
 
-- **A 手写/直接汇编占生产行数 28.95%（151,926 行 / 338 模块），A+B1 合计 33.77%**；B2 数据表主要为 Slice 56 纳入的 ULTRA 目录原始数据，不等同于行为实现。
+- **A 手写/直接汇编占生产行数 29.18%（153,765 行 / 340 模块），A+B1 合计 33.98%**；B2 数据表主要为 Slice 56 纳入的 ULTRA 目录原始数据，不等同于行为实现。
 - B1 经后端优化从 65,331 行降到 25,305 行（−61.27%）；B2 从 2,888,392 行降到 25,996 行（−99.10%，Slice 51 新增 119 行表后重新计算）；原先生成的 288 万行逐 case 分支已被查表压缩为短访问器 + `.rodata` 数据表。
 - Slice 55 生产源码净增 **+3,924 行 / +169,619 B**：新增 A 类 `chunk_stream.asm`（1,550 行 / 44,130 B）、`game_input.asm`（415 行 / 11,224 B）、`hud_survival.asm`（608 行 / 16,683 B）、`beacon_fx.asm`（278 行 / 7,327 B）；修改 `play_host.asm`、`client_frame.asm`、`world_shader.asm`、`vanilla_textures.asm`（625→1,169 行 / 156,012 B，32 张纹理）、`options_ext.asm`、`beacon.asm` 等；B1 无变更。
 - Slice 54 生产源码净增 **+2,151 行 / +56,492 B**：新增 A 类 `options_ext.asm`（1,520 行 / 40,245 B，11 个扩展设置屏状态/键位捕获/路由）与 `menu_render_ext.asm`（307 行 / 8,695 B，11 屏真实软件渲染）；修改 `title_screen.asm`（+130）、`menu_render.asm`（+11）、`menu_cli.asm`（+183）；B1/B2 无变更。**口径修复**：Slice 53 旧 `module-classification.csv` 对 `boot.asm`（记为 48，实际 54）、`game_main.asm`（669→680）、`gui_draw.asm`（787→802）漏记 32 行，已按 Slice 53 zip 内源码重算修正；Slice 53 实际基线为 201,107 行 / 7,185,510 B，故本项目当前 **203,258 行 / 7,242,002 B**（相对旧文档 201,075 的表观差 +2,183 行 = 实际 +2,151 + 口径补正 32）。历史：Slice 53 表观 +1,702（实际源码 201,107）；Slice 52 +12,071；Slice 51 +2,116；Slice 50 +1,709。
-- B2 的 14 个模块是官方数据/分析数据/官方纹理、GUI、天空、End sky、End flash、End gateway beam 与标题界面资源派生的二进制表与访问器，`class_index`（6,114 行）是 Java 类分析索引，不是游戏运行时逻辑；不能把总行数或表规模等同于 Minecraft 功能完成度。
+- B2 的 16 个模块是官方数据/分析数据/官方纹理、GUI、天空、End sky、End flash、End gateway beam、标题界面与结构集 JSON 派生的二进制表与访问器，`class_index`（6,114 行）是 Java 类分析索引，不是游戏运行时逻辑；不能把总行数或表规模等同于 Minecraft 功能完成度。
 
 ## 构建隔离
 
@@ -38,7 +38,7 @@
 
 `block_edit`、`edit_box`、`frame_stats`、`combat`、`spawn_rules`、`tree_gen`、`container_io`、`slime_chunk`、`structure_gen`、`cave_gen`、`biome_rules`、`entity_ai`、`terrain_rules`、`redstone_rules`、`anvil_rules`、`effect_rules`、`villager_rules`、`loot_rules`、`structure_rules`、`enchant_rules`、`brewing_rules`、`raid_rules`、`path_rules`、`advancement_rules`、`smelting_rules`、`weather_rules`、`scoreboard_rules`。
 
-## B2 数据表/索引清单（14 个，当前 32,127 行）
+## B2 数据表/索引清单（16 个；下表 15 个资源/查询表合计 33,124 行，`catalog_store` 314,848 行另见 CSV）
 
 | 模块 | 行数 | 字节 | 数据来源 |
 |---|---:|---:|---|
@@ -56,6 +56,7 @@
 | `vanilla_end_flash` | 278 | 25,938 | 官方 26.3 `end_flash.png` 64×64 调色板 768 B + 4,096 B 索引表（`tools/gen_vanilla_end_flash.py`） |
 | `vanilla_end_gateway_beam` | 119 | 7,399 | 官方 26.3 `end_gateway_beam.png` 16×16 调色板 768 B + 256 B 索引表（`tools/gen_vanilla_end_gateway_beam.py`） |
 | `vanilla_title` | 5,947 | 619,227 | 官方 26.3 标题 logo 256×44、JAVA EDITION 128×14、9-slice 三态按钮/Realms 按钮、3 个 15/16px 图标、panorama 颜色、全量 `splashes.txt`（`tools/gen_vanilla_title.py`） |
+| `structure_set_data` | 453 | 11,832 | 官方 26.3 结构集 JSON（21 structure_set / 52 结构条目 / 权重与放置/频率元数据）(`tools/gen_structure_set_data.py`，Slice 61) |
 
 完整逐模块清单（含 `.mc` 规格路径、行数、字节）见 `docs/module-classification.csv`。
 
@@ -65,3 +66,5 @@
 
 
 > Slice 60 说明（2027-01-01）：A 手写/直接汇编新增 `piston_moving`（1,155 行 / 33,680 B，Slice 60 逐行移植 26.3 PistonMovingBlockEntity.tick/实体推动/黏液弹射/蜂蜜黏拉/源活塞收回夹取 + PistonMath），`docs/module-classification.csv` 追加该行后为 **381 模块 / 525,905 行 / 39,744,835 B**（A 339 / 153,081 / 4,030,522；B1 27 / 25,305 / 556,997；B2 15 / 347,519 / 35,157,316）。自测新增 `src/selftest60.asm` 78 条断言，全量 `tests passed: 266460 / failed: 0`；`tools/verify.sh` 7/7 PASS。最终链接 `build/mc-asm-slice55` 29,762,360 字节，SHA-256 `495ced7678abb8092d119c98d63c5fb40f7e809ea20fb48ec5eddba54550c343`。P0 门禁 10/2,434，整体仍 NOT READY。
+
+> Slice 61 说明（2027-01-01）：A 手写新增 `structure_set`（684 行 / 20,608 B，26.3 StructureSet 表 API、RandomSpread 放置、四类 frequency 归约、LCG/WorldgenRandom 位级算法、isPlacementChunk），B2 新增 `structure_set_data`（453 行 / 11,832 B，21 个官方结构集 JSON / 52 个结构条目 / 权重和 55）。`docs/module-classification.csv` 追加两行后为 **383 模块 / 527,042 行 / 39,767,275 B**（A 340 / 153,765 / 4,051,130；B1 27 / 25,305 / 556,997；B2 16 / 347,972 / 35,169,148）。自测新增 `src/selftest61.asm` 863 条断言，全量 `tests passed: 267323 / failed: 0`；`tools/verify.sh` 7/7 PASS。最终链接 `build/mc-asm-slice55` 29,804,040 字节，SHA-256 `af1aa0ee4c7c5eadf5711fb75e8788b115139fb07a8be78b203b789e7c7eab30`。P0 `MC26.3-0000097` 仅完成 20 个 random_spread 结构集规则（60 组 Java 独立 oracle 向量）与 strongholds 元数据表；concentric_rings 环带放置/群系搜索与 exclusion_zone 尚未实现，台账保持候选未标通过；P0 门禁 10/2,434，整体仍 NOT READY。详见 `docs/SLICE61-STRUCTURE-SET.md`。
