@@ -1,0 +1,40 @@
+name: Sync Slice 64 source and docs
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-slice64.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download Slice 64 snapshot
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/mc-asm-slice64-src.tar.gz "https://aka.doubaocdn.com/s/z5VacJx6i5"
+          ls -l /tmp/mc-asm-slice64-src.tar.gz
+          echo "433635f6a747c3878bce36b0ac133e64b0e89b416bb0c4fdd572ed1e76270e12  /tmp/mc-asm-slice64-src.tar.gz" | sha256sum -c -
+
+      - name: Extract and commit Slice 64
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/mc-asm-slice64-src.tar.gz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'no source changes'
+          else
+            git commit -m 'Slice 64: official NBT structure templates, content blocks, climate biome source, nether/end hooks, replay, APK rseq fix (269552 tests)'
+            git push origin HEAD:main
+          fi
