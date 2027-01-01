@@ -1,0 +1,54 @@
+name: Ensure Slice 60 release assets
+
+on:
+  push:
+    paths:
+      - '.github/workflows/ensure-slice60-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ensure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download artifacts
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/mc-asm-win64.exe "https://aka.doubaocdn.com/s/LjalN3lVAl"
+          curl -fL --retry 3 -o /tmp/mc-asm-android.apk "https://aka.doubaocdn.com/s/7NkFvyO42M"
+          curl -fL --retry 3 -o /tmp/mc-asm-slice60-src.tar.gz "https://aka.doubaocdn.com/s/tYnMvylObF"
+          curl -fL --retry 3 -o /tmp/SHA256SUMS-slice60.txt "https://aka.doubaocdn.com/s/7qpKhfhIin"
+          echo "c41fe9689ea43d560426273a1084b67071bccc7b834b14961cdf3d24a9ebbc04  /tmp/mc-asm-win64.exe" | sha256sum -c -
+          echo "861ccd2e2f5b268dc1c80a2a4b32036d2e71cb46c3ea0003a7243d735c9c9dbf  /tmp/mc-asm-android.apk" | sha256sum -c -
+
+      - name: Ensure release assets exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=slice60-win-apk-1
+          gh release view "$TAG" >/dev/null
+          gh release upload "$TAG" /tmp/mc-asm-win64.exe /tmp/mc-asm-android.apk /tmp/mc-asm-slice60-src.tar.gz /tmp/SHA256SUMS-slice60.txt --clobber
+          gh release view "$TAG" --json tagName,name,url,assets > /tmp/release.json
+          jq -r '.assets[] | "\(.name)\t\(.size)\t\(.url)"' /tmp/release.json
+
+      - name: Record release asset manifest
+        run: |
+          set -euo pipefail
+          cp /tmp/release.json docs/slice60-release-assets.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/slice60-release-assets.json
+          if git diff --cached --quiet; then
+            echo "manifest unchanged"
+          else
+            git commit -m 'docs: record Slice 60 release asset manifest'
+            git push origin HEAD:main
+          fi
