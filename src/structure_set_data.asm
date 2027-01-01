@@ -450,4 +450,12 @@ ss_table:
     .quad ss_set_structs_20
     .quad 0
 
+.align 4
+.global ss_exclusion_other
+ss_exclusion_other:
+    .long -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 19, -1, -1, -1, -1, -1, -1, -1, -1
+.global ss_exclusion_count
+ss_exclusion_count:
+    .long 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0
+
 .section .note.GNU-stack,"",@progbits

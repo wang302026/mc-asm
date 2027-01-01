@@ -28,6 +28,6 @@ random/random+random ......... OK (Legacy LCG, Xoroshiro128++, Stafford13, facto
 datalayer .................... OK (nibble layer, xyz, fill, copy, raw)
 heightmap .................... OK (9-bit 256-column, prime/update, 6 types)
 s46.fog_linear
-tests passed: 267323
+tests passed: 269126
 tests failed: 0
 RESULT: PASS - mc-asm slice 55

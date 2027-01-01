@@ -1,0 +1,534 @@
+# sets 21
+# ring fallback128 seed=26 count=128 distance=32 spread=3 mode=0
+-15 -131
+134 58
+-110 81
+148 256
+-142 246
+-334 0
+-175 -301
+162 -281
+339 0
+373 328
+118 526
+-213 493
+-437 259
+-539 -51
+-360 -317
+-120 -536
+208 -481
+432 -256
+492 46
+-255 685
+-491 501
+-685 272
+-715 -30
+-636 -315
+-427 -515
+-185 -662
+101 -684
+383 -604
+573 -381
+677 -115
+702 180
+577 456
+309 591
+47 734
+-863 -253
+-771 -510
+-547 -666
+-337 -825
+-76 -854
+184 -861
+445 -798
+629 -600
+819 -409
+909 -150
+919 125
+800 371
+668 603
+479 803
+211 867
+-52 859
+-322 856
+-569 735
+-703 494
+-824 267
+-860 12
+56 1054
+-191 1101
+-408 975
+-619 867
+-840 746
+-980 537
+-1028 293
+-1063 56
+-1099 -190
+-999 -418
+-893 -638
+-727 -819
+-536 -977
+-307 -1079
+-56 -1058
+180 -1041
+406 -970
+627 -878
+794 -705
+934 -512
+1081 -308
+1104 -58
+1094 190
+1012 423
+879 628
+712 802
+532 970
+287 1010
+411 -1232
+614 -1134
+791 -996
+951 -843
+1074 -660
+1168 -461
+1237 -253
+1270 -35
+1228 182
+1206 402
+1130 612
+995 790
+863 973
+683 1112
+466 1180
+262 1281
+34 1265
+-190 1281
+-416 1249
+-628 1159
+-775 976
+-958 849
+-1058 650
+-1175 464
+-1220 250
+-1296 35
+-1227 -182
+-1252 -417
+-1094 -593
+-1032 -820
+-826 -932
+-651 -1059
+-478 -1209
+-253 -1237
+-34 -1252
+193 -1297
+1062 -994
+1465 -183
+1305 720
+614 1312
+-279 1447
+-1073 1004
+-1476 184
+-1264 -698
+-641 -1369
+# ring pattern128 seed=26 count=128 distance=32 spread=3 mode=1
+-20 -128
+138 55
+-111 85
+152 253
+-148 242
+-334 -6
+-178 -302
+162 -287
+339 -5
+371 323
+117 525
+-213 496
+-437 253
+-539 -47
+-363 -311
+-125 -537
+208 -488
+439 -252
+495 45
+-260 684
+-489 501
+-680 278
+-713 -33
+-629 -310
+-433 -519
+-186 -658
+95 -685
+390 -605
+571 -385
+673 -115
+696 178
+576 454
+304 588
+44 734
+-863 -257
+-765 -506
+-548 -669
+-339 -827
+-81 -855
+180 -856
+451 -793
+631 -607
+812 -403
+904 -144
+924 124
+803 369
+675 603
+479 797
+211 862
+-51 861
+-322 862
+-566 734
+-700 498
+-818 272
+-860 14
+56 1060
+-195 1099
+-407 981
+-625 869
+-840 742
+-984 538
+-1023 299
+-1062 60
+-1104 -189
+-1004 -415
+-892 -641
+-724 -819
+-534 -972
+-304 -1076
+-60 -1063
+178 -1046
+411 -975
+620 -879
+796 -704
+938 -516
+1082 -311
+1101 -59
+1090 186
+1009 429
+878 625
+710 806
+538 970
+282 1004
+410 -1227
+620 -1128
+784 -989
+953 -850
+1069 -665
+1167 -457
+1243 -246
+1264 -39
+1229 189
+1206 402
+1137 619
+991 785
+870 968
+684 1108
+459 1175
+264 1286
+37 1259
+-193 1283
+-415 1249
+-627 1163
+-777 971
+-953 849
+-1052 656
+-1178 458
+-1217 251
+-1293 29
+-1233 -189
+-1256 -416
+-1098 -596
+-1037 -817
+-820 -926
+-649 -1057
+-476 -1206
+-248 -1232
+-31 -1257
+192 -1294
+1058 -996
+1471 -189
+1298 726
+616 1318
+-282 1444
+-1071 1001
+-1473 179
+-1269 -691
+-647 -1375
+# ring pattern20 seed=12345 count=20 distance=32 spread=3 mode=1
+-112 128
+-39 -109
+117 28
+290 3
+172 312
+-174 302
+-309 3
+-184 -308
+142 -243
+441 333
+148 470
+-156 444
+-437 303
+-496 -8
+-380 -292
+-154 -492
+170 -478
+447 -309
+489 9
+639 273
+# ring fallback5 seed=0 count=5 distance=32 spread=3 mode=0
+-13 -106
+121 52
+-92 69
+-75 -342
+288 92
+# ring pattern3 seed=-7 count=3 distance=1 spread=1 mode=1
+-6 10
+7 9
+-4 -4
+# find 8 8 0 0 0 0 0
+# find 8 8 0 1 0 0 0
+# find 8 8 1 0 1 0 -96
+# find 8 8 1 1 1 12 4
+# find 8 8 2 0 1 -48 -80
+# find 8 8 2 1 1 0 0
+# find 0 0 0 0 0 0 0
+# find 0 0 0 1 0 0 0
+# find 0 0 1 0 1 36 -20
+# find 0 0 1 1 1 0 0
+# find 0 0 2 0 1 -64 64
+# find 0 0 2 1 1 0 0
+# find -1234 5678 0 0 0 0 0
+# find -1234 5678 0 1 0 0 0
+# find -1234 5678 1 0 1 -1316 5780
+# find -1234 5678 1 1 1 -1232 5680
+# find -1234 5678 2 0 1 -1328 5728
+# find -1234 5678 2 1 1 -1232 5680
+# find 1000 -2000 0 0 0 0 0
+# find 1000 -2000 0 1 0 0 0
+# find 1000 -2000 1 0 1 1096 -2024
+# find 1000 -2000 1 1 1 996 -2004
+# find 1000 -2000 2 0 1 1040 -1936
+# find 1000 -2000 2 1 1 992 -2000
+# chunk abandoned_camp 0 0 0
+# chunk abandoned_camp 2 13 0
+# chunk abandoned_camp 34 8 0
+# chunk abandoned_camp 34 0 0
+# chunk abandoned_camp 64 -32 0
+# chunk abandoned_camp 98 0 0
+# chunk abandoned_camp 1000 2000 0
+# chunk abandoned_camp -1234 5678 0
+# chunk abandoned_camp 77777 -50000 0
+# chunk ancient_cities 0 0 0
+# chunk ancient_cities 2 13 0
+# chunk ancient_cities 34 8 0
+# chunk ancient_cities 34 0 0
+# chunk ancient_cities 64 -32 0
+# chunk ancient_cities 98 0 0
+# chunk ancient_cities 1000 2000 0
+# chunk ancient_cities -1234 5678 0
+# chunk ancient_cities 77777 -50000 0
+# chunk buried_treasures 0 0 0
+# chunk buried_treasures 2 13 0
+# chunk buried_treasures 34 8 0
+# chunk buried_treasures 34 0 0
+# chunk buried_treasures 64 -32 0
+# chunk buried_treasures 98 0 1
+# chunk buried_treasures 1000 2000 0
+# chunk buried_treasures -1234 5678 0
+# chunk buried_treasures 77777 -50000 0
+# chunk desert_pyramids 0 0 0
+# chunk desert_pyramids 2 13 0
+# chunk desert_pyramids 34 8 0
+# chunk desert_pyramids 34 0 0
+# chunk desert_pyramids 64 -32 0
+# chunk desert_pyramids 98 0 0
+# chunk desert_pyramids 1000 2000 0
+# chunk desert_pyramids -1234 5678 0
+# chunk desert_pyramids 77777 -50000 0
+# chunk end_cities 0 0 0
+# chunk end_cities 2 13 0
+# chunk end_cities 34 8 0
+# chunk end_cities 34 0 0
+# chunk end_cities 64 -32 0
+# chunk end_cities 98 0 0
+# chunk end_cities 1000 2000 0
+# chunk end_cities -1234 5678 0
+# chunk end_cities 77777 -50000 0
+# chunk igloos 0 0 0
+# chunk igloos 2 13 0
+# chunk igloos 34 8 0
+# chunk igloos 34 0 0
+# chunk igloos 64 -32 0
+# chunk igloos 98 0 0
+# chunk igloos 1000 2000 0
+# chunk igloos -1234 5678 0
+# chunk igloos 77777 -50000 0
+# chunk jungle_temples 0 0 0
+# chunk jungle_temples 2 13 0
+# chunk jungle_temples 34 8 0
+# chunk jungle_temples 34 0 0
+# chunk jungle_temples 64 -32 0
+# chunk jungle_temples 98 0 0
+# chunk jungle_temples 1000 2000 0
+# chunk jungle_temples -1234 5678 0
+# chunk jungle_temples 77777 -50000 0
+# chunk mineshafts 0 0 0
+# chunk mineshafts 2 13 0
+# chunk mineshafts 34 8 0
+# chunk mineshafts 34 0 0
+# chunk mineshafts 64 -32 0
+# chunk mineshafts 98 0 0
+# chunk mineshafts 1000 2000 0
+# chunk mineshafts -1234 5678 0
+# chunk mineshafts 77777 -50000 0
+# chunk nether_complexes 0 0 0
+# chunk nether_complexes 2 13 0
+# chunk nether_complexes 34 8 0
+# chunk nether_complexes 34 0 0
+# chunk nether_complexes 64 -32 0
+# chunk nether_complexes 98 0 0
+# chunk nether_complexes 1000 2000 0
+# chunk nether_complexes -1234 5678 0
+# chunk nether_complexes 77777 -50000 0
+# chunk nether_fossils 0 0 1
+# chunk nether_fossils 2 13 0
+# chunk nether_fossils 34 8 1
+# chunk nether_fossils 34 0 1
+# chunk nether_fossils 64 -32 1
+# chunk nether_fossils 98 0 1
+# chunk nether_fossils 1000 2000 1
+# chunk nether_fossils -1234 5678 1
+# chunk nether_fossils 77777 -50000 0
+# chunk ocean_monuments 0 0 0
+# chunk ocean_monuments 2 13 0
+# chunk ocean_monuments 34 8 0
+# chunk ocean_monuments 34 0 0
+# chunk ocean_monuments 64 -32 0
+# chunk ocean_monuments 98 0 0
+# chunk ocean_monuments 1000 2000 0
+# chunk ocean_monuments -1234 5678 0
+# chunk ocean_monuments 77777 -50000 0
+# chunk ocean_ruins 0 0 0
+# chunk ocean_ruins 2 13 0
+# chunk ocean_ruins 34 8 0
+# chunk ocean_ruins 34 0 0
+# chunk ocean_ruins 64 -32 0
+# chunk ocean_ruins 98 0 0
+# chunk ocean_ruins 1000 2000 0
+# chunk ocean_ruins -1234 5678 0
+# chunk ocean_ruins 77777 -50000 0
+# chunk pillager_outposts 0 0 0
+# chunk pillager_outposts 2 13 0
+# chunk pillager_outposts 34 8 0
+# chunk pillager_outposts 34 0 0
+# chunk pillager_outposts 64 -32 0
+# chunk pillager_outposts 98 0 0
+# chunk pillager_outposts 1000 2000 0
+# chunk pillager_outposts -1234 5678 0
+# chunk pillager_outposts 77777 -50000 0
+# chunk ruined_portals 0 0 0
+# chunk ruined_portals 2 13 0
+# chunk ruined_portals 34 8 0
+# chunk ruined_portals 34 0 0
+# chunk ruined_portals 64 -32 0
+# chunk ruined_portals 98 0 0
+# chunk ruined_portals 1000 2000 0
+# chunk ruined_portals -1234 5678 0
+# chunk ruined_portals 77777 -50000 0
+# chunk shipwrecks 0 0 0
+# chunk shipwrecks 2 13 0
+# chunk shipwrecks 34 8 0
+# chunk shipwrecks 34 0 0
+# chunk shipwrecks 64 -32 0
+# chunk shipwrecks 98 0 0
+# chunk shipwrecks 1000 2000 0
+# chunk shipwrecks -1234 5678 0
+# chunk shipwrecks 77777 -50000 0
+# chunk strongholds 0 0 0
+# chunk strongholds 2 13 0
+# chunk strongholds 34 8 0
+# chunk strongholds 34 0 0
+# chunk strongholds 64 -32 0
+# chunk strongholds 98 0 0
+# chunk strongholds 1000 2000 0
+# chunk strongholds -1234 5678 0
+# chunk strongholds 77777 -50000 0
+# chunk swamp_huts 0 0 0
+# chunk swamp_huts 2 13 0
+# chunk swamp_huts 34 8 0
+# chunk swamp_huts 34 0 0
+# chunk swamp_huts 64 -32 0
+# chunk swamp_huts 98 0 0
+# chunk swamp_huts 1000 2000 0
+# chunk swamp_huts -1234 5678 0
+# chunk swamp_huts 77777 -50000 0
+# chunk trail_ruins 0 0 0
+# chunk trail_ruins 2 13 0
+# chunk trail_ruins 34 8 0
+# chunk trail_ruins 34 0 0
+# chunk trail_ruins 64 -32 0
+# chunk trail_ruins 98 0 0
+# chunk trail_ruins 1000 2000 0
+# chunk trail_ruins -1234 5678 0
+# chunk trail_ruins 77777 -50000 0
+# chunk trial_chambers 0 0 0
+# chunk trial_chambers 2 13 0
+# chunk trial_chambers 34 8 0
+# chunk trial_chambers 34 0 0
+# chunk trial_chambers 64 -32 0
+# chunk trial_chambers 98 0 0
+# chunk trial_chambers 1000 2000 0
+# chunk trial_chambers -1234 5678 0
+# chunk trial_chambers 77777 -50000 0
+# chunk villages 0 0 0
+# chunk villages 2 13 1
+# chunk villages 34 8 0
+# chunk villages 34 0 0
+# chunk villages 64 -32 0
+# chunk villages 98 0 0
+# chunk villages 1000 2000 0
+# chunk villages -1234 5678 0
+# chunk villages 77777 -50000 0
+# chunk woodland_mansions 0 0 0
+# chunk woodland_mansions 2 13 0
+# chunk woodland_mansions 34 8 0
+# chunk woodland_mansions 34 0 0
+# chunk woodland_mansions 64 -32 0
+# chunk woodland_mansions 98 0 0
+# chunk woodland_mansions 1000 2000 0
+# chunk woodland_mansions -1234 5678 0
+# chunk woodland_mansions 77777 -50000 0
+# excl_forbidden -393 -63
+# excl_allowed -382 132
+# excl_allowed -378 198
+# excl_allowed -373 -151
+# excl_allowed -368 -73
+# excl_forbidden -367 -310
+# excl_allowed -345 237
+# excl_allowed -336 -217
+# excl_allowed -335 330
+# excl_allowed -333 -31
+# excl_forbidden -329 -175
+# excl_forbidden -297 361
+# excl_forbidden -280 5
+# excl_forbidden -279 396
+# excl_forbidden -271 -147
+# excl_forbidden -255 116
+# excl_scan baseHits=23 forbidden=8 allowed=8
+# range villages 0 0 1 0
+# range villages 0 0 10 0
+# range villages 34 0 1 0
+# range villages 34 0 10 0
+# range villages 34 8 1 0
+# range villages 34 8 10 0
+# range villages 2 13 1 1
+# range villages 2 13 10 1
+# range villages 100 100 1 0
+# range villages 100 100 10 0
+# range villages -1234 5678 1 0
+# range villages -1234 5678 10 1
+# range villages 200 200 1 0
+# range villages 200 200 10 1

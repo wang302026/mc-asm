@@ -16,6 +16,9 @@ worldgen/structure_set/*.json. Layout per entry (72 bytes):
   +52 dword ring_count (concentric only)
   +56 qword structures_ptr -> array of {qword name_ptr, dword weight, dword pad}
   +64 qword preferred_biomes_ptr (concentric only)
+Also emits B2 exclusion_zone metadata arrays indexed by the same 0..20 set order:
+  ss_exclusion_other[i] = other_set table index, or -1 when absent
+  ss_exclusion_count[i] = chunk_count (1..16), or 0 when absent
 """
 import json, struct, sys, pathlib
 
@@ -64,6 +67,24 @@ def build():
             if p['preferred_biomes'] != '#minecraft:stronghold_biased_to':
                 raise SystemExit(f'unexpected preferred_biomes in {stem}')
             L.append(f'.align 8\nss_set_pref_{i}: .asciz "{p["preferred_biomes"]}"')
+    stem_to_idx = {stem: i for i, stem, set_id, d in entries}
+    excl_other = [-1] * len(entries)
+    excl_count = [0] * len(entries)
+    for i, stem, set_id, d in entries:
+        ez = d['placement'].get('exclusion_zone')
+        if not ez:
+            continue
+        other = ez.get('other_set', '')
+        if not other.startswith('minecraft:'):
+            raise SystemExit(f'bad exclusion_zone other_set in {stem}: {other}')
+        target = other.split(':', 1)[1]
+        if target not in stem_to_idx:
+            raise SystemExit(f'exclusion_zone unknown set in {stem}: {other}')
+        cc = int(ez.get('chunk_count', 0))
+        if not (1 <= cc <= 16):
+            raise SystemExit(f'exclusion_zone bad chunk_count in {stem}: {cc}')
+        excl_other[i] = stem_to_idx[target]
+        excl_count[i] = cc
     L.append('.align 8')
     L.append('.global ss_table')
     L.append('ss_table:')
@@ -80,11 +101,7 @@ def build():
             freq = fbits(p.get('frequency', 1.0))
             ring_count = 0
             pref = '0'
-            # exclusion zone metadata is checked against official JSON separately
-            if p.get('exclusion_zone'):
-                ez = p['exclusion_zone']
-                if ez.get('other_set') != 'minecraft:villages' or int(ez.get('chunk_count', 0)) != 10:
-                    raise SystemExit(f'unexpected exclusion_zone in {stem}: {ez}')
+            # exclusion_zone metadata is collected and validated below.
             if 'frequency' in p or 'frequency_reduction_method' in p or 'spread_type' in p or 'locate_offset' in p:
                 if 'frequency_reduction_method' not in p and 'frequency' in p:
                     raise SystemExit('frequency without method?')
@@ -108,6 +125,16 @@ def build():
         L.append(f'    .long {len(d["structures"])}, {ring_count}')
         L.append(f'    .quad ss_set_structs_{i}')
         L.append(f'    .quad {pref}')
+    L.append('')
+    L.append('.align 4')
+    L.append('.global ss_exclusion_other')
+    L.append('ss_exclusion_other:')
+    for i in range(0, len(excl_other), 21):
+        L.append('    .long ' + ', '.join(str(x) for x in excl_other[i:i+21]))
+    L.append('.global ss_exclusion_count')
+    L.append('ss_exclusion_count:')
+    for i in range(0, len(excl_count), 21):
+        L.append('    .long ' + ', '.join(str(x) for x in excl_count[i:i+21]))
     L.append('')
     L.append('.section .note.GNU-stack,"",@progbits')
     return '\n'.join(L) + '\n'

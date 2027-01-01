@@ -1,8 +1,8 @@
 # MC-ASM 26.3 全目录合规门禁报告
 
-- 生成时间：2027-01-01 10:51:18
+- 生成时间：2027-01-01 13:48:14
 - 目录：`vanilla-26.3-ultra-catalog.csv`（419,565 行，SHA-256 `8117c0d5fc107a4ad026b27d20f378c16dbfd90b81a5ecd6adcb75efda334fc1`）
-- 台账：`catalog-compliance-ledger.csv`（419,565 行，SHA-256 `240b99ae7ca9ab0d6306a744e67ee92ca57a8b3ccda4231c343f999cda8272a0`）
+- 台账：`catalog-compliance-ledger.csv`（419,565 行，SHA-256 `103b2afe11d29098beb8ba3a18d28d605386e45e68420699aa4f50326c04fdaf`）
 - 门禁结论：**NOT READY**（P0 已通过 10/2,434；总已通过 183,915/419,565）
 
 ## 结构校验

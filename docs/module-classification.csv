@@ -381,4 +381,5 @@ catalog_store,B2_DATA_TABLES,"B2-官方26.3 JSON原始字节数据层(15697文�
 piston_exec,A_HANDWRITTEN,手写/直接汇编-Slice 59 逐行移植 26.3 PistonBaseBlock.moveBlocks/triggerEvent + PistonMovingBlockEntity.finalTick 世界级活塞执行器,src/piston_exec.asm,,1460,44487
 piston_moving,A_HANDWRITTEN,手写/直接汇编-Slice 60 逐行移植 26.3 PistonMovingBlockEntity.tick/实体推动/黏液弹射/蜂蜜黏拉/源活塞收回夹取 + PistonMath,src/piston_moving.asm,,1155,33680
 structure_set,A_HANDWRITTEN,手写/直接汇编-Slice 61 26.3 StructureSet/RandomSpreadStructurePlacement/四类frequency归约/LCG/bit-exact潜在区块与isPlacementChunk,src/structure_set.asm,,684,20608
-structure_set_data,B2_DATA_TABLES,B2-官方26.3结构集表(21 structure_set/52结构/权重/放置与频率元数据; tools/gen_structure_set_data.py),src/structure_set_data.asm,,453,11832
+structure_set_data,B2_DATA_TABLES,B2-官方26.3结构集表(21 structure_set/52结构/权重/放置与频率/排除区元数据; tools/gen_structure_set_data.py),src/structure_set_data.asm,,461,12102
+structure_placement,A_HANDWRITTEN,手写/直接汇编-Slice 62 26.3 StructurePlacement/exclusion_zone/ConcentricRings环带+findBiomeHorizontal/stronghold缓存与play_host接入,src/structure_placement.asm,,979,30817

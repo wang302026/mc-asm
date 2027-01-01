@@ -475,6 +475,10 @@ play_session_create:
     mov     ecx, dword ptr [rbx + PS_RADIUS]
     call    stream_create
     mov     qword ptr [rbx + PS_STREAM], rax
+    # Slice 62: precompute stronghold ring positions from the live generator.
+    mov     rdi, qword ptr [rbx + PS_GEN]
+    mov     rsi, qword ptr [rbx + PS_SEED]
+    call    sp_stronghold_rings_generate_gen
     lea     rdi, [rbx + PS_ACTIONS]
     call    ginput_action_reset
 
