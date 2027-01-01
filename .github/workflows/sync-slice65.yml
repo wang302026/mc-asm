@@ -1,3 +1,4 @@
+# Slice 65 sync (retrigger)
 name: Sync Slice 65 source and docs
 
 on:
