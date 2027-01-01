@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.mcasm.launcher"
     android:versionCode="1"
-    android:versionName="slice60-win-apk-1">
+    android:versionName="slice64-win-apk-1">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28" />
     <application
         android:label="mc-asm"

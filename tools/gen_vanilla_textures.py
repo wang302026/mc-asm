@@ -59,6 +59,74 @@ TEXTURES = [
     ("end_frame_side", "block/end_portal_frame_side.png", "none"),
 ]
 
+# Slice 64: official structure-template block textures (ids 32..93).
+# Names match the official block id suffix used by tools/gen_structure_templates.py.
+EXTRA_TEXTURES = [
+    ("oak_planks",             "block/oak_planks.png",              "none"),
+    ("birch_planks",           "block/birch_planks.png",            "none"),
+    ("spruce_planks",          "block/spruce_planks.png",           "none"),
+    ("dark_oak_planks",        "block/dark_oak_planks.png",         "none"),
+    ("dark_oak_log",           "block/dark_oak_log.png",            "none"),
+    ("cobblestone",            "block/cobblestone.png",             "none"),
+    ("mossy_cobblestone",      "block/mossy_cobblestone.png",       "none"),
+    ("stone_bricks",           "block/stone_bricks.png",            "none"),
+    ("mossy_stone_bricks",     "block/mossy_stone_bricks.png",      "none"),
+    ("cracked_stone_bricks",   "block/cracked_stone_bricks.png",    "none"),
+    ("chiseled_stone_bricks",  "block/chiseled_stone_bricks.png",   "none"),
+    ("deepslate_bricks",       "block/deepslate_bricks.png",        "none"),
+    ("cobbled_deepslate",      "block/cobbled_deepslate.png",       "none"),
+    ("deepslate_tiles",        "block/deepslate_tiles.png",         "none"),
+    ("chiseled_deepslate",     "block/chiseled_deepslate.png",      "none"),
+    ("tuff_bricks",            "block/tuff_bricks.png",             "none"),
+    ("polished_tuff",          "block/polished_tuff.png",           "none"),
+    ("chiseled_tuff",          "block/chiseled_tuff.png",           "none"),
+    ("chiseled_tuff_bricks",   "block/chiseled_tuff_bricks.png",    "none"),
+    ("mud_bricks",             "block/mud_bricks.png",              "none"),
+    ("purpur_block",           "block/purpur_block.png",            "none"),
+    ("purpur_pillar",          "block/purpur_pillar_side.png",      "none"),
+    ("end_stone_bricks",       "block/end_stone_bricks.png",        "none"),
+    ("chest",                  "entity/chest/normal.png",           "none"),
+    ("spawner",                "block/spawner.png",                 "none"),
+    ("crafting_table",         "block/crafting_table_front.png",    "none"),
+    ("furnace",                "block/furnace_front.png",           "none"),
+    ("barrel",                 "block/barrel_side.png",             "none"),
+    ("ice",                    "block/ice.png",                     "none"),
+    ("packed_ice",             "block/packed_ice.png",              "none"),
+    ("blue_ice",               "block/blue_ice.png",                "none"),
+    ("bone_block",             "block/bone_block_side.png",         "none"),
+    ("gold_block",             "block/gold_block.png",              "none"),
+    ("sea_lantern",            "block/sea_lantern.png",             "none"),
+    ("magma",                  "block/magma.png",                   "none"),
+    ("blue_terracotta",        "block/blue_terracotta.png",         "none"),
+    ("terracotta",             "block/terracotta.png",              "none"),
+    ("red_terracotta",         "block/red_terracotta.png",          "none"),
+    ("yellow_glazed_terracotta","block/yellow_glazed_terracotta.png","none"),
+    ("sandstone",              "block/sandstone.png",               "none"),
+    ("cut_sandstone",          "block/cut_sandstone.png",           "none"),
+    ("copper_block",           "block/copper_block.png",            "none"),
+    ("oxidized_copper",        "block/oxidized_copper.png",         "none"),
+    ("chiseled_copper",        "block/chiseled_copper.png",         "none"),
+    ("copper_bulb",            "block/copper_bulb.png",             "none"),
+    ("cobweb",                 "block/cobweb.png",                  "none"),
+    ("torch",                  "block/torch.png",                   "none"),
+    ("ladder",                 "block/ladder.png",                  "none"),
+    ("brewing_stand",          "block/brewing_stand.png",           "none"),
+    ("campfire",               "block/campfire_log.png",            "none"),
+    ("end_rod",                "block/end_rod.png",                 "none"),
+    ("iron_bars",              "block/iron_bars.png",               "none"),
+    ("white_wool",             "block/white_wool.png",              "none"),
+    ("magenta_wool",           "block/magenta_wool.png",            "none"),
+    ("light_gray_wool",        "block/light_gray_wool.png",         "none"),
+    ("red_wool",               "block/red_wool.png",                "none"),
+    ("polished_andesite",      "block/polished_andesite.png",       "none"),
+    ("dirt_path",              "block/dirt_path_top.png",           "none"),
+    ("trial_spawner",          "block/trial_spawner_side_inactive.png", "none"),
+    ("vault",                  "block/vault_front_off.png",         "none"),
+    ("cauldron",               "block/cauldron_side.png",           "none"),
+    ("copper_grate",           "block/copper_grate.png",            "none"),
+]
+TEXTURES = TEXTURES + EXTRA_TEXTURES
+
 
 def colormap_color(path, temp, rain):
     """ColorMapColorUtil.get(temp, rain): x=(1-temp)*255, y=(1-rain*temp)*255."""
@@ -147,7 +215,7 @@ def build_asm(textures_dir):
     lines.append("# Do not edit by hand; rerun the generator (verify.sh checks freshness).")
     lines.append("#")
     lines.append(f"# Plains tint: grass={grass_col} foliage={foliage_col} water={WATER_COLOR}")
-    lines.append("# Bank layout: 32 textures x 256 texels x 4 bytes (0xAARRGGBB),")
+    lines.append("# Bank layout: 95 textures x 256 texels x 4 bytes (0xAARRGGBB),")
     lines.append("# address index = texture_id*1024 + (v*16+u)*4; v=0 bottom, v=15 top.")
     lines.append("# ---------------------------------------------------------------------------")
     lines.append("")
@@ -189,11 +257,11 @@ def build_asm(textures_dir):
     lines.append("    .long 0, 0, 256, 320, 336")
     lines.append("")
     lines.append(".section .text")
-    lines.append("# vt_texel_rgba(edi=tex_id 0..31, esi=u 0..15, edx=v 0..15) -> eax 0xAARRGGBB")
+    lines.append("# vt_texel_rgba(edi=tex_id 0..127, esi=u 0..15, edx=v 0..15) -> eax 0xAARRGGBB")
     lines.append(".global vt_texel_rgba")
     lines.append(".type vt_texel_rgba, @function")
     lines.append("vt_texel_rgba:")
-    lines.append("    and     edi, 31")
+    lines.append("    and     edi, 127")
     lines.append("    and     esi, 15")
     lines.append("    and     edx, 15")
     lines.append("    shl     edi, 10                 # tex_id * 1024")
@@ -217,7 +285,7 @@ def build_asm(textures_dir):
     lines.append("    mov     ecx, 4")
     lines.append(".Lvtl_ok:")
     lines.append("    mov     r8d, ecx")
-    lines.append("    and     edi, 31")
+    lines.append("    and     edi, 127")
     lines.append("    shr     esi, cl")
     lines.append("    shr     edx, cl")
     lines.append("    mov     eax, 16")

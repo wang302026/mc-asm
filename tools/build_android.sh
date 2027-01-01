@@ -6,8 +6,8 @@
 # Java activity runs --play in app files dir and renders frame PPM -> Bitmap.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BT=/usr/lib/android-sdk/build-tools/29.0.3
-PLATFORM=/usr/lib/android-sdk/platforms/android-23/android.jar
+BT=${BT:-/home/user/android-sdk/build-tools/35.0.0}
+PLATFORM=${PLATFORM:-/home/user/android-sdk/platforms/android-36/android.jar}
 QEMU_ARM64=${QEMU_ARM64:-/tmp/qemu-arm64/usr/bin/qemu-x86_64-static}
 GAME=${GAME:-build/mc-asm-slice55}
 [ -f "$QEMU_ARM64" ] || { echo "missing $QEMU_ARM64"; exit 1; }
@@ -17,7 +17,7 @@ rm -rf build/apk && mkdir -p build/apk/classes build/apk/dex build/apk/stage/lib
 javac -source 8 -target 8 -Xlint:-options -bootclasspath "$PLATFORM" \
     -d build/apk/classes \
     platform/android/src/org/mcasm/launcher/MainActivity.java
-"$BT/dx" --dex --min-sdk-version=21 --output=build/apk/dex/classes.dex build/apk/classes
+"$BT/d8" --min-api 21 --lib "$PLATFORM" --output build/apk/dex build/apk/classes/org/mcasm/launcher/*.class
 
 cp "$GAME" build/apk/stage/lib/x86_64/libmcasm_game.so
 cp "$GAME" build/apk/stage/lib/arm64-v8a/libmcasm_game.so

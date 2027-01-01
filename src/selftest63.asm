@@ -1529,8 +1529,10 @@ selftest63_main:
     mov     edx, ebp
     shl     edx, 4
     add     edx, 8
-    mov     rdi, qword ptr [rsp + 8]
-    call    gen_biome_id_at
+    mov     edi, 63                     # seed 63: Slice 64 climate biome source
+    call    cl_biome_at
+    mov     edi, eax
+    call    cl_structure_class
     test    eax, eax
     jz      .Ls63_v_cz_next
     mov     edi, 19
@@ -1580,19 +1582,22 @@ selftest63_main:
     mov     edx, 79
     mov     ecx, 8
     call    chunk_grid_get_block
-    S63_EQ32 334, s63_n_v_floor
+    # Slice 64: set 19 now places the official village/plains/houses/plains_big_house_1.nbt
+    # template (7x11x11, origin ox=8-3=5, oz=8-5=3).  Column (rec x=3,z=5) has
+    # cobblestone at y+0, oak_planks at y+4 and oak_planks roof at y+10.
+    S63_EQ32 341, s63_n_v_floor
     mov     rdi, qword ptr [rsp + 0]
     mov     esi, 8
-    mov     edx, 81
+    mov     edx, 83
     mov     ecx, 8
     call    chunk_grid_get_block
-    S63_EQ32 326, s63_n_v_beacon
+    S63_EQ32 336, s63_n_v_beacon
     mov     rdi, qword ptr [rsp + 0]
     mov     esi, 8
-    mov     edx, 84
+    mov     edx, 89
     mov     ecx, 8
     call    chunk_grid_get_block
-    S63_EQ32 301, s63_n_v_roof
+    S63_EQ32 336, s63_n_v_roof
     xor     edi, edi
     mov     rsi, 63
     xor     edx, edx

@@ -559,6 +559,7 @@ selftest_main:
     call    selftest61_main
     call    selftest62_main
     call    selftest63_main
+    call    selftest64_main
 
 # ---------------- summary ----------------
     call    rt_get_passed

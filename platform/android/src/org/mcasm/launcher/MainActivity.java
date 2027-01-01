@@ -37,6 +37,10 @@ import java.util.ArrayList;
  * Bitmap. No image generation is involved.
  */
 public class MainActivity extends Activity {
+    // Android arm64 seccomp blocks the rseq syscall used by static glibc;
+    // QEMU user-mode forwards it and the guest dies with SIGSYS (exit 159).
+    // Disabling glibc rseq keeps the pure-assembly game payload runnable.
+    private static final String GLIBC_RSEQ_OFF = "glibc.pthread.rseq=0";
     private TextView status;
     private ImageView image;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -50,7 +54,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(0xFFFFFFFF);
 
         TextView title = new TextView(this);
-        title.setText("mc-asm 26.3 · Slice60 pure-assembly build");
+        title.setText("mc-asm 26.3 · Slice64 pure-assembly build");
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         title.setGravity(Gravity.CENTER_HORIZONTAL);
         root.addView(title);
@@ -144,6 +148,9 @@ public class MainActivity extends Activity {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.directory(files);
             pb.redirectErrorStream(true);
+            if (arm64) {
+                pb.environment().put("GLIBC_TUNABLES", GLIBC_RSEQ_OFF);
+            }
             Process p = pb.start();
             InputStream is = p.getInputStream();
             StringWriter sw = new StringWriter();

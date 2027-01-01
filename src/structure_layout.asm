@@ -1003,8 +1003,10 @@ sl_place_dimension_structures:
     mov     edx, r15d
     shl     edx, 4
     add     edx, 8                      # worldZ = (cz<<4)+8
-    mov     rdi, rbp
-    call    gen_biome_id_at
+    mov     rdi, r13                    # seed
+    call    cl_biome_at                 # Slice 64 climate biome source
+    mov     edi, eax
+    call    cl_structure_class
     mov     dword ptr [rsp + 52], eax
     mov     edi, dword ptr [rsp + 44]
     mov     esi, eax
@@ -1037,7 +1039,7 @@ sl_place_dimension_structures:
     mov     edx, 8
     mov     ecx, 8
     mov     r8d, dword ptr [rsp + 60]
-    call    sl_place_blueprint_at
+    call    st_place_set_at
     test    eax, eax
     jle     .Lspds_next
     add     dword ptr [rsp + 48], eax

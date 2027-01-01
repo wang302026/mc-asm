@@ -68,7 +68,7 @@ HANDWRITTEN_SRCS=(
   src/composter_fill.asm src/campfire_progress.asm src/cauldron_water.asm src/hive_honey.asm
   src/bulk_states.asm
   src/title_screen.asm src/menu_render.asm src/options_ext.asm src/menu_render_ext.asm src/menu_net.asm src/menu_cli.asm src/player_physics.asm src/input_script.asm src/world_shader.asm src/play_host.asm src/game_main.asm src/cloud3d.asm src/fog.asm src/dimension_env.asm src/dimension_visual.asm src/end_sky.asm src/end_flash.asm src/end_gateway_beam.asm src/chunk_stream.asm src/game_input.asm src/hud_survival.asm src/beacon_fx.asm
-  src/structure_set.asm src/structure_placement.asm src/structure_layout.asm
+  src/structure_set.asm src/structure_placement.asm src/structure_layout.asm src/structure_template.asm src/biome_climate.asm
 )
 GEN_RULE_SRCS=(
   src/block_edit.asm src/combat.asm src/spawn_rules.asm src/tree_gen.asm src/container_io.asm
@@ -81,7 +81,7 @@ GEN_RULE_SRCS=(
 GEN_DATA_SRCS=(
   src/recipe_data.asm src/loot_data.asm src/advancement_data.asm src/worldgen_data.asm src/tag_data.asm
   src/trade_data.asm src/class_index.asm src/catalog_store.asm src/vanilla_textures.asm src/vanilla_gui.asm src/vanilla_sky.asm src/vanilla_end_sky.asm src/vanilla_end_flash.asm src/vanilla_end_gateway_beam.asm src/vanilla_title.asm
-  src/structure_set_data.asm
+  src/structure_set_data.asm src/structure_template_data.asm
 )
 SELFTEST_SRCS=(
   src/selftest.asm src/selftest1.asm src/selftest2.asm src/selftest3.asm src/selftest4.asm src/selftest5.asm
@@ -106,7 +106,7 @@ SELFTEST_SRCS=(
   src/selftest20c.asm src/selftest20d.asm src/selftest20e.asm src/selftest20f.asm src/selftest20g.asm
   src/selftest21.asm src/selftest21b.asm src/selftest22.asm src/selftest22b.asm src/selftest23.asm
   src/selftest24.asm src/selftest25.asm src/selftest26.asm src/selftest27.asm src/selftest28.asm
-  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm src/selftest47.asm src/selftest48.asm src/selftest49.asm src/selftest50.asm src/selftest51.asm src/selftest52.asm src/selftest53.asm src/selftest53b.asm src/selftest54.asm src/selftest55.asm src/selftest56.asm src/selftest57.asm src/selftest58.asm src/selftest59.asm src/selftest60.asm src/selftest61.asm src/selftest62.asm src/selftest63.asm
+  src/selftest29.asm src/selftest30.asm src/selftest31.asm src/selftest32.asm src/selftest33.asm src/selftest34.asm src/selftest35.asm src/selftest36.asm src/selftest37.asm src/selftest38.asm src/selftest39.asm src/selftest40.asm src/selftest41.asm src/selftest42.asm src/selftest43.asm src/selftest44.asm src/selftest45.asm src/selftest46.asm src/selftest46b.asm src/selftest47.asm src/selftest48.asm src/selftest49.asm src/selftest50.asm src/selftest51.asm src/selftest52.asm src/selftest53.asm src/selftest53b.asm src/selftest54.asm src/selftest55.asm src/selftest56.asm src/selftest57.asm src/selftest58.asm src/selftest59.asm src/selftest60.asm src/selftest61.asm src/selftest62.asm src/selftest63.asm src/selftest64.asm
 )
 OBJS=()
 compile_group() {

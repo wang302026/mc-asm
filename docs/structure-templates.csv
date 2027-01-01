@@ -1,0 +1,14 @@
+set_index,set_name,sources,width,height,depth,blocks,content_blocks,unique_states
+0,abandoned_camps,abandoned_camp/camp/default/campsite_default_special_2.nbt,10,4,10,132,1,9
+1,ancient_cities,ancient_city/structures/chamber_2.nbt,12,6,11,272,1,5
+4,end_cities,end_city/tower_base.nbt;end_city/tower_piece.nbt;end_city/tower_top.nbt,9,16,9,327,0,8
+5,igloos,igloo/bottom.nbt;igloo/top.nbt,7,11,9,294,2,23
+9,nether_fossils,nether_fossils/fossil_14.nbt,7,7,6,26,0,1
+11,ocean_ruins,underwater_ruin/brick_1.nbt,6,6,7,92,0,5
+12,pillager_outposts,pillager_outpost/watchtower.nbt,15,21,15,1155,1,7
+13,ruined_portals,ruined_portal/portal_5.nbt,10,9,7,213,1,9
+14,shipwrecks,shipwreck/rightsideup_backhalf.nbt,9,9,16,414,2,4
+17,trail_ruins,trail_ruins/tower/hall_1.nbt,9,7,6,332,0,11
+18,trial_chambers,trial_chambers/hallway/cache_1.nbt;trial_chambers/spawner/melee/zombie.nbt,11,7,15,558,1,9
+19,villages,village/plains/houses/plains_big_house_1.nbt,7,11,11,335,1,8
+20,woodland_mansions,woodland_mansion/2x2_b1.nbt,15,11,15,325,0,7

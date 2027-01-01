@@ -947,6 +947,19 @@ cs_generate_nether:
     inc     dword ptr [rsp + 40]
     jmp     .Lgn_p_loop
 .Lgn_finish:
+    # Slice 64: nether structure placement (dim=1, no overworld biome proxy)
+    mov     rax, qword ptr [rsp + 0]
+    mov     rdi, qword ptr [rsp + 8]
+    mov     rsi, qword ptr [rax + CS_SEED]
+    mov     edx, dword ptr [rsp + 16]
+    mov     ecx, dword ptr [rsp + 20]
+    mov     r8d, 1
+    xor     r9d, r9d
+    call    sl_place_dimension_structures
+    test    eax, eax
+    jle     .Lgn_finish_ledger
+    add     dword ptr [rsp + 52], eax
+.Lgn_finish_ledger:
     mov     rax, qword ptr [rsp + 0]
     mov     ecx, dword ptr [rsp + 52]
     add     dword ptr [rax + CS_FEATURES], ecx
@@ -1187,6 +1200,19 @@ cs_generate_end:
     call    chunk_grid_set_block
     add     dword ptr [rsp + 52], eax
 .Lge_finish:
+    # Slice 64: end structure placement (dim=2, end_cities set 4)
+    mov     rax, qword ptr [rsp + 0]
+    mov     rdi, qword ptr [rsp + 8]
+    mov     rsi, qword ptr [rax + CS_SEED]
+    mov     edx, dword ptr [rsp + 16]
+    mov     ecx, dword ptr [rsp + 20]
+    mov     r8d, 2
+    xor     r9d, r9d
+    call    sl_place_dimension_structures
+    test    eax, eax
+    jle     .Lge_finish_ledger
+    add     dword ptr [rsp + 52], eax
+.Lge_finish_ledger:
     mov     rax, qword ptr [rsp + 0]
     mov     ecx, dword ptr [rsp + 52]
     add     dword ptr [rax + CS_FEATURES], ecx

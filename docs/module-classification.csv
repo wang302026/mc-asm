@@ -342,8 +342,8 @@ worldgen_data,B2_DATA_TABLES,mcgen生成-数据表/索引,src/worldgen_data.asm,
 tag_data,B2_DATA_TABLES,mcgen生成-数据表/索引,src/tag_data.asm,lang/tag_data.mc,1057,68513
 trade_data,B2_DATA_TABLES,mcgen生成-数据表/索引,src/trade_data.asm,lang/trade_data.mc,934,40868
 class_index,B2_DATA_TABLES,mcgen生成-数据表/索引,src/class_index.asm,lang/class_index.mc,6114,525784
-world_shader,A_HANDWRITTEN,手写/直接汇编,src/world_shader.asm,,770,18359
-vanilla_textures,B2_DATA_TABLES,官方26.3资源派生-纹理数据表,src/vanilla_textures.asm,tools/gen_vanilla_textures.py,1169,156012
+world_shader,A_HANDWRITTEN,手写/直接汇编+Slice 64 结构模板纹理状态336..397映射(official texture id+304),src/world_shader.asm,,778,18595
+vanilla_textures,B2_DATA_TABLES,B2-官方26.3资源派生-纹理数据表+Slice64 94张(原32+结构模板62),src/vanilla_textures.asm,tools/gen_vanilla_textures.py,3277,454271
 gui_draw,A_HANDWRITTEN,手写/直接汇编,src/gui_draw.asm,,802,22958
 vanilla_gui,B2_DATA_TABLES,官方26.3资源派生-GUI/字体/图标数据表,src/vanilla_gui.asm,tools/gen_vanilla_gui.py,5527,571477
 sky_render,A_HANDWRITTEN,手写/直接汇编,src/sky_render.asm,,1045,32941
@@ -372,7 +372,7 @@ menu_render_ext,A_HANDWRITTEN,手写/直接汇编,src/menu_render_ext.asm,,307,8
 vanilla_title,B2_DATA_TABLES,官方26.3资源派生-标题logo/JAVA EDITION/按钮9-slice三态/Realms按钮/图标/panorama颜色/splashes,src/vanilla_title.asm,tools/gen_vanilla_title.py,5947,619227
 dual_wield,A_HANDWRITTEN,手写/直接汇编-Slice 53 副手槽40/F换手/主副手使用优先级/精确槽位放置与进食/主副手切换,src/dual_wield.asm,,411,11559
 content26_3,A_HANDWRITTEN,手写/直接汇编-Slice 53 Java26.3 Wilderness Bound 新内容规则层(30项内容索引/18营地群系/16探索地图/蜡烛垫/稻草床/蘑菇/灌木/楼梯规则),src/content26_3.asm,,451,13194
-chunk_stream,A_HANDWRITTEN,手写/直接汇编-Slice 55+63 无限区块流式生成/矿洞矿脉树/下界要塞/末地岛屿与返回门/Slice63 接入结构布局真实放置,src/chunk_stream.asm,,1448,41141
+chunk_stream,A_HANDWRITTEN,手写/直接汇编-Slice 55+63+64 无限区块流式生成/矿洞矿脉树/下界要塞/末地岛屿与返回门/Slice63 结构布局/Slice64 下界+末地结构放置接入,src/chunk_stream.asm,,1474,42054
 game_input,A_HANDWRITTEN,手写/直接汇编-Slice 55 键鼠事件->可重绑定动作->玩家/客户端控制桥,src/game_input.asm,,415,11224
 hud_survival,A_HANDWRITTEN,手写/直接汇编-Slice 55 生存HUD(生命/ armor/饥饿/经验/快捷栏)+Boss血条,src/hud_survival.asm,,608,16683
 beacon_fx,A_HANDWRITTEN,手写/直接汇编-Slice 55 信标药水效果/粒子爆发,src/beacon_fx.asm,,278,7327
@@ -383,4 +383,7 @@ piston_moving,A_HANDWRITTEN,手写/直接汇编-Slice 60 逐行移植 26.3 Pisto
 structure_set,A_HANDWRITTEN,手写/直接汇编-Slice 61 26.3 StructureSet/RandomSpreadStructurePlacement/四类frequency归约/LCG/bit-exact潜在区块与isPlacementChunk,src/structure_set.asm,,684,20608
 structure_set_data,B2_DATA_TABLES,B2-官方26.3结构集表(21 structure_set/52结构/权重/放置与频率/排除区元数据; tools/gen_structure_set_data.py),src/structure_set_data.asm,,461,12102
 structure_placement,A_HANDWRITTEN,手写/直接汇编-Slice 62+63 26.3 StructurePlacement/exclusion_zone/ConcentricRings环带+findBiomeHorizontal/stronghold缓存+rings_ready,src/structure_placement.asm,,996,31508
-structure_layout,A_HANDWRITTEN,手写/直接汇编-Slice 63 21种结构集手写蓝图+通用解释器+维度/群系/深度过滤+区块结构掩码与ChunkGrid放置,src/structure_layout.asm,,1065,36299
+structure_layout,A_HANDWRITTEN,手写/直接汇编-Slice 63+64 21种结构集手写蓝图+通用解释器+Slice64官方模板优先st_place_set_at+气候群系源过滤,src/structure_layout.asm,,1067,36415
+structure_template,A_HANDWRITTEN,"手写/直接汇编-Slice 64 官方NBT结构模板运行时装填器(条目查找/info/content/hash/st_exec_template/st_place_set_at,优先官方模板回退手写蓝图)",src/structure_template.asm,,324,9250
+structure_template_data,B2_DATA_TABLES,B2-官方26.3结构NBT模板数据表(13 structure_set/4475 blocks/10 content blocks; tools/gen_structure_templates.py),src/structure_template_data.asm,tools/gen_structure_templates.py,4589,107343
+biome_climate,A_HANDWRITTEN,手写/直接汇编-Slice 64 气候群系源(复用terrain_rules大陆性/侵蚀/峰谷/怪异度噪声+bio_select 30群系+4类结构群系代理映射),src/biome_climate.asm,,103,3157

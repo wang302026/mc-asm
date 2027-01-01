@@ -641,6 +641,14 @@ world_texel_rgba:
     je      .Lwt2_quartz
     cmp     edi, 335
     je      .Lwt2_end_frame
+    # Slice 64: official structure-template textures (ids 32..93, state=tex+304)
+    cmp     edi, 336
+    jb      .Lwt2_unknown
+    cmp     edi, 397
+    ja      .Lwt2_unknown
+    sub     edi, 304
+    jmp     .Lwt2_sample
+.Lwt2_unknown:
     # unknown state: opaque neutral grey (matches pre-texture fallback)
     mov     eax, 0x00787878
     mov     r9d, 255

@@ -35,6 +35,8 @@ python3 tools/gen_vanilla_title.py --check > /tmp/vanilla-title.check.log || { c
 cat /tmp/vanilla-title.check.log
 python3 tools/gen_structure_set_data.py --check > /tmp/structure-set.check.log || { cat /tmp/structure-set.check.log; fail "src/structure_set_data.asm is stale"; }
 cat /tmp/structure-set.check.log
+python3 tools/gen_structure_templates.py --check > /tmp/structure-templates.check.log || { cat /tmp/structure-templates.check.log; fail "src/structure_template_data.asm is stale"; }
+cat /tmp/structure-templates.check.log
 python3 tools/check_structure_vectors.py > /tmp/structure-vectors.check.log || { cat /tmp/structure-vectors.check.log; fail "structure_set oracle vectors mismatch"; }
 cat /tmp/structure-vectors.check.log
 python3 tools/check_placement_vectors.py > /tmp/placement-vectors.check.log || { cat /tmp/placement-vectors.check.log; fail "placement oracle vectors mismatch"; }
@@ -50,7 +52,7 @@ echo "OK: $(stat -c %s "$BIN") bytes"
 echo "== 3/7 full selftest =="
 timeout 180 "./$BIN" > docs/slice55-test.log 2>&1 || { tail -30 docs/slice55-test.log; fail "selftest exit nonzero"; }
 grep -q '^tests failed: 0$' docs/slice55-test.log || fail "selftest failures"
-grep -q '^tests passed: 269415$' docs/slice55-test.log || fail "unexpected assertion count"
+grep -q '^tests passed: 269552$' docs/slice55-test.log || fail "unexpected assertion count"
 grep -q '^RESULT: PASS - mc-asm slice 55$' docs/slice55-test.log || fail "missing PASS summary"
 grep -E '^(tests passed|tests failed|RESULT):' docs/slice55-test.log
 
