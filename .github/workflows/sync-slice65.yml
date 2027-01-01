@@ -1,0 +1,40 @@
+name: Sync Slice 65 source and docs
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-slice65.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download Slice 65 snapshot
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/mc-asm-slice65-src.tar.gz "https://aka.doubaocdn.com/s/0fPQASdzDf"
+          ls -l /tmp/mc-asm-slice65-src.tar.gz
+          echo "ef7b129ec300ae79776ba02c671640ff2cd7b40275d285604a431ca7fd08a636  /tmp/mc-asm-slice65-src.tar.gz" | sha256sum -c -
+
+      - name: Extract and commit Slice 65
+        run: |
+          set -euo pipefail
+          tar -xzf /tmp/mc-asm-slice65-src.tar.gz -C .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo 'no source changes'
+          else
+            git commit -m 'Slice 65: Android touch client UI (joystick/look/buttons/hotbar/menu/commands), --mobile 320x180 REPL, APK 13.2MB'
+            git push origin HEAD:main
+          fi
