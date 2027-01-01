@@ -30,10 +30,11 @@
 s_flag_play: .asciz "--play"
 s_flag_help: .asciz "--help"
 s_flag_repl: .asciz "--repl"
+s_flag_mobile: .asciz "--mobile"
 s_flag_menu: .asciz "--menu"
 s_default_dir: .asciz "/tmp/mc-asm-play"
 s_usage:
-    .asciz "usage: mc-asm --play [out_dir] [frames]\n       mc-asm --repl [out_dir]\n       mc-asm --help\n       mc-asm                 (full selftest)\n"
+    .asciz "usage: mc-asm --play [out_dir] [frames]\n       mc-asm --repl [out_dir]\n       mc-asm --mobile [out_dir]\n       mc-asm --help\n       mc-asm                 (full selftest)\n"
 s_default_repl: .asciz "/tmp/mc-asm-repl"
 s_repl_banner: .asciz "mc-asm repl: type help for commands, quit to save and exit\n"
 s_repl_help: .asciz "commands: +w -w +a -a +d -d +space -space +shift -shift +ctrl -ctrl\n          mouse DX DY | hotbar N | attack down|up | use down|up\n          mine | place[_stone|_grass|_dirt|_wood|_sand|_snow]\n          place_hotbar (use) : consume 1 item and place selected block\n          inventory : toggle 27-slot backpack screen (mined drops)\n          time TICKS : absolute dayTime (0=06:00, 6000=noon, 12000=18:00, 18000=midnight; +24000/day)\n          weather clear|rain|thunder : 24000 ticks; rain/thunder levels ramp 0.01/tick\n          clouds off|fast|fancy : FANCY 3D extruded mesh (default), FAST flat CloudRenderer mesh, OFF\n          cloudrange N : CloudRenderer range in chunks (2..128, default 32)\n          fog on|off : official 26.3 FogRenderer pass (default on)\n          fog fluid auto|water|lava|powder | fog boss on|off\n          fog blindness TICKS | fog darkness PCT | fog nightvision PCT\n          fog watervision PCT | fog darken PCT | fog voidrange N\n          fog skylight 0..15 | fog miny N\n          fog waterauto on|off | fog watertime 0..600\n          dimension overworld|nether|end\n          endflash clock N | endflash reset : EndFlashState clock (600 ticks/seed)\n          gateway age N | gateway cooldown N | gateway gametime N | gateway pos X Y Z | gateway reset\n          offhand swap|give|clear|place | mainarm right|left : dual-wield slot 40 / main hand side\n          step N | save | stats | help | quit\n"
@@ -238,6 +239,11 @@ game_main:
     test    eax, eax
     jz      .Lgm_repl_go
     mov     rdi, qword ptr [r13 + 8]
+    lea     rsi, [rip + s_flag_mobile]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lgm_mobile_go
+    mov     rdi, qword ptr [r13 + 8]
     lea     rsi, [rip + s_flag_menu]
     call    rt_strcmp
     test    eax, eax
@@ -395,6 +401,18 @@ game_main:
     mov     rdi, rax
     call    gm_repl_main
     jmp     .Lgm_done
+.Lgm_mobile_go:
+    lea     rax, [rip + s_default_repl]
+    cmp     r12, 3
+    jl      .Lgm_mobile_call
+    mov     rax, qword ptr [r13 + 16]
+.Lgm_mobile_call:
+    mov     rdi, rax
+    mov     esi, 320
+    mov     edx, 180
+    mov     ecx, 1
+    call    gm_repl_main_mode
+    jmp     .Lgm_done
 .Lgm_usage:
     lea     rdi, [rip + s_usage]
     call    rt_print_cstr
@@ -466,12 +484,21 @@ gm_print_status:
 # ---------------------------------------------------------------------------
 .type gm_repl_main, @function
 gm_repl_main:
+    mov     esi, GM_WIDTH
+    mov     edx, GM_HEIGHT
+    mov     ecx, GM_RADIUS
+.global gm_repl_main_mode
+.type gm_repl_main_mode, @function
+gm_repl_main_mode:
     push    rbx
     push    r12
     push    r13
     push    r14
     push    r15
     sub     rsp, 560
+    mov     dword ptr [rsp + 532], esi  # render width
+    mov     dword ptr [rsp + 536], edx  # render height
+    mov     dword ptr [rsp + 540], ecx  # chunk radius
     mov     r13, rdi                    # out dir
     lea     rdi, [rip + s_repl_banner]
     call    rt_print_cstr
@@ -480,9 +507,9 @@ gm_repl_main:
     mov     esi, 0x1ED
     syscall
     mov     edi, GM_SEED26
-    mov     esi, GM_WIDTH
-    mov     edx, GM_HEIGHT
-    mov     ecx, GM_RADIUS
+    mov     esi, dword ptr [rsp + 532]
+    mov     edx, dword ptr [rsp + 536]
+    mov     ecx, dword ptr [rsp + 540]
     call    play_session_create
     test    rax, rax
     jz      .Lgmr_err

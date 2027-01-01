@@ -4,6 +4,7 @@
 s_arg_play: .asciz "--play"
 s_arg_help: .asciz "--help"
 s_arg_repl: .asciz "--repl"
+s_arg_mobile: .asciz "--mobile"
 s_arg_menu: .asciz "--menu"
 
 .section .text
@@ -25,6 +26,11 @@ _start:
     jz      .Lboot_game
     mov     rdi, qword ptr [r12 + 8]
     lea     rsi, [rip + s_arg_repl]
+    call    rt_strcmp
+    test    eax, eax
+    jz      .Lboot_game
+    mov     rdi, qword ptr [r12 + 8]
+    lea     rsi, [rip + s_arg_mobile]
     call    rt_strcmp
     test    eax, eax
     jz      .Lboot_game

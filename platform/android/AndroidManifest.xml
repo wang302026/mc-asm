@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.mcasm.launcher"
-    android:versionCode="1"
-    android:versionName="slice64-win-apk-1">
+    android:versionCode="2"
+    android:versionName="slice65-mobile-ui-1">
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application
-        android:label="mc-asm"
+        android:label="mc-asm 26.3"
         android:extractNativeLibs="true"
         android:allowBackup="false"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:hardwareAccelerated="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity"
-            android:label="mc-asm"
-            android:exported="true">
+            android:label="mc-asm 26.3"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize|stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

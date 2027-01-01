@@ -3,7 +3,9 @@
 #   lib/x86_64/libmcasm_game.so    <- Linux x86_64 static ELF build (direct on x86_64)
 #   lib/arm64-v8a/libqemu_x86_64.so <- static qemu-x86_64 for arm64 (from Ubuntu qemu-user-static:arm64)
 #   lib/arm64-v8a/libmcasm_game.so  <- same x86_64 game ELF payload for qemu
-# Java activity runs --play in app files dir and renders frame PPM -> Bitmap.
+# Slice 65: full-screen touch client (joystick, look drag, buttons, hotbar,
+# menu/command overlays) over a persistent `--mobile` 320x180 REPL process.
+# Every displayed frame is decoded from the real P6 PPM written by the game.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BT=${BT:-/home/user/android-sdk/build-tools/35.0.0}
@@ -14,9 +16,9 @@ GAME=${GAME:-build/mc-asm-slice55}
 [ -f "$GAME" ] || { echo "missing $GAME"; exit 1; }
 rm -rf build/apk && mkdir -p build/apk/classes build/apk/dex build/apk/stage/lib/x86_64 build/apk/stage/lib/arm64-v8a
 
-javac -source 8 -target 8 -Xlint:-options -bootclasspath "$PLATFORM" \
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$PLATFORM" \
     -d build/apk/classes \
-    platform/android/src/org/mcasm/launcher/MainActivity.java
+    platform/android/src/org/mcasm/launcher/*.java
 "$BT/d8" --min-api 21 --lib "$PLATFORM" --output build/apk/dex build/apk/classes/org/mcasm/launcher/*.class
 
 cp "$GAME" build/apk/stage/lib/x86_64/libmcasm_game.so
