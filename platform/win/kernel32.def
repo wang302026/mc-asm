@@ -1,0 +1,14 @@
+LIBRARY KERNEL32.DLL
+EXPORTS
+GetStdHandle
+WriteFile
+ReadFile
+CreateFileA
+CloseHandle
+CreateDirectoryA
+SetFilePointerEx
+ExitProcess
+GetLastError
+QueryPerformanceCounter
+QueryPerformanceFrequency
+GetSystemTimeAsFileTime

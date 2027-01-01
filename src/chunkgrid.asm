@@ -104,49 +104,30 @@ cg_valid_xz:
 .global chunk_grid_get_block
 .type chunk_grid_get_block, @function
 # rdi=grid, esi=x, edx=y, ecx=z -> eax state or -1
+# Hot path: leaf, no callee-saved pushes, inlined validation.
 chunk_grid_get_block:
     test    rdi, rdi
     jz      .Lcgg_bad
-    push    rbx
-    push    r12
-    push    r13
-    push    r14
-    mov     rbx, rdi
-    mov     r12d, esi              # x
-    mov     r13d, edx              # y
-    mov     r14d, ecx              # z
-    mov     esi, r12d
-    mov     ecx, r14d
-    call    cg_valid_xz
-    test    eax, eax
-    jz      .Lcgg_bad_pop
-    mov     edi, r13d
-    call    chunk_grid_y_to_section
-    cmp     eax, -1
-    je      .Lcgg_bad_pop
-    mov     rcx, qword ptr [rbx + rax * 8]
-    test    rcx, rcx
+    cmp     esi, 16
+    jae     .Lcgg_bad
+    cmp     ecx, 16
+    jae     .Lcgg_bad
+    lea     eax, [rdx + 64]
+    cmp     eax, 384
+    jae     .Lcgg_bad
+    shr     eax, 4
+    mov     r8, qword ptr [rdi + rax * 8]
+    test    r8, r8
     jz      .Lcgg_air
-    # local index
-    mov     edx, r13d
     and     edx, 15
     shl     edx, 8
-    mov     eax, r14d
-    shl     eax, 4
-    or      edx, eax
-    or      edx, r12d
-    mov     eax, dword ptr [rcx + rdx * 4]
-    jmp     .Lcgg_pop
+    shl     ecx, 4
+    or      edx, ecx
+    or      edx, esi
+    mov     eax, dword ptr [r8 + rdx * 4]
+    ret
 .Lcgg_air:
     xor     eax, eax
-    jmp     .Lcgg_pop
-.Lcgg_bad_pop:
-    mov     eax, -1
-.Lcgg_pop:
-    pop     r14
-    pop     r13
-    pop     r12
-    pop     rbx
     ret
 .Lcgg_bad:
     mov     eax, -1
@@ -155,9 +136,56 @@ chunk_grid_get_block:
 .global chunk_grid_set_block
 .type chunk_grid_set_block, @function
 # rdi=grid, esi=x, edx=y, ecx=z, r8d=state -> eax 1/0
+# Hot path (existing section) is a leaf; allocation goes to cg_set_alloc_slow.
 chunk_grid_set_block:
     test    rdi, rdi
     jz      .Lcgs_bad
+    cmp     esi, 16
+    jae     .Lcgs_bad
+    cmp     ecx, 16
+    jae     .Lcgs_bad
+    lea     eax, [rdx + 64]
+    cmp     eax, 384
+    jae     .Lcgs_bad
+    shr     eax, 4
+    mov     r9, qword ptr [rdi + rax * 8]
+    test    r9, r9
+    jz      .Lcgs_missing_sec
+    and     edx, 15
+    shl     edx, 8
+    shl     ecx, 4
+    or      edx, ecx
+    or      edx, esi
+    mov     eax, dword ptr [r9 + rdx * 4]
+    test    eax, eax
+    jnz     .Lcgs_old_nonzero
+    test    r8d, r8d
+    jz      .Lcgs_store
+    inc     dword ptr [rdi + CG_NONAIR]
+    jmp     .Lcgs_store
+.Lcgs_old_nonzero:
+    test    r8d, r8d
+    jnz     .Lcgs_store
+    dec     dword ptr [rdi + CG_NONAIR]
+.Lcgs_store:
+    mov     dword ptr [r9 + rdx * 4], r8d
+    mov     eax, 1
+    ret
+.Lcgs_missing_sec:
+    # eax = section index; setting air in a missing section is a no-op success
+    test    r8d, r8d
+    jnz     cg_set_alloc_slow
+    mov     eax, 1
+    ret
+.Lcgs_bad:
+    xor     eax, eax
+    ret
+
+# Slow path: allocate a missing section and write a non-air state.
+# Input matches chunk_grid_set_block at the missing-section branch:
+# rdi=grid, esi=x, edx=y, ecx=z, r8d=state, eax=section idx.
+.type cg_set_alloc_slow, @function
+cg_set_alloc_slow:
     push    rbx
     push    rbp
     push    r12
@@ -166,29 +194,15 @@ chunk_grid_set_block:
     push    r15
     sub     rsp, 8
     mov     rbx, rdi
-    mov     r12d, esi              # x
-    mov     r13d, edx              # y
-    mov     r14d, ecx              # z
-    mov     r15d, r8d              # state
-    mov     esi, r12d
-    mov     ecx, r14d
-    call    cg_valid_xz
-    test    eax, eax
-    jz      .Lcgs_fail
-    mov     edi, r13d
-    call    chunk_grid_y_to_section
-    cmp     eax, -1
-    je      .Lcgs_fail
-    mov     ebp, eax               # section idx
-    mov     rcx, qword ptr [rbx + rbp * 8]
-    test    rcx, rcx
-    jnz     .Lcgs_have_sec
-    test    r15d, r15d
-    jz      .Lcgs_ok               # setting air in missing section is no-op
+    mov     rbp, rax
+    mov     r12d, esi
+    mov     r13d, edx
+    mov     r14d, ecx
+    mov     r15d, r8d
     mov     edi, CG_SEC_BYTES
     call    rt_alloc
     test    rax, rax
-    jz      .Lcgs_fail
+    jz      .Lcgsas_fail
     mov     rcx, rax
     mov     qword ptr [rsp], rcx
     mov     rdi, rcx
@@ -197,8 +211,6 @@ chunk_grid_set_block:
     call    rt_memset
     mov     rcx, qword ptr [rsp]
     mov     qword ptr [rbx + rbp * 8], rcx
-.Lcgs_have_sec:
-    # local idx = ((y&15)<<8)|(z<<4)|x
     mov     edx, r13d
     and     edx, 15
     shl     edx, 8
@@ -206,26 +218,13 @@ chunk_grid_set_block:
     shl     eax, 4
     or      edx, eax
     or      edx, r12d
-    mov     eax, dword ptr [rcx + rdx * 4]   # old
-    # update non_air_count if zero/nonzero transition
-    test    eax, eax
-    jnz     .Lcgs_old_nonzero
-    test    r15d, r15d
-    jz      .Lcgs_write
-    inc     dword ptr [rbx + CG_NONAIR]
-    jmp     .Lcgs_write
-.Lcgs_old_nonzero:
-    test    r15d, r15d
-    jnz     .Lcgs_write
-    dec     dword ptr [rbx + CG_NONAIR]
-.Lcgs_write:
     mov     dword ptr [rcx + rdx * 4], r15d
-.Lcgs_ok:
+    inc     dword ptr [rbx + CG_NONAIR]
     mov     eax, 1
-    jmp     .Lcgs_ret
-.Lcgs_fail:
+    jmp     .Lcgsas_ret
+.Lcgsas_fail:
     xor     eax, eax
-.Lcgs_ret:
+.Lcgsas_ret:
     add     rsp, 8
     pop     r15
     pop     r14
@@ -233,9 +232,6 @@ chunk_grid_set_block:
     pop     r12
     pop     rbp
     pop     rbx
-    ret
-.Lcgs_bad:
-    xor     eax, eax
     ret
 
 .global chunk_grid_non_air

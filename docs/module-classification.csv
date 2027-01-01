@@ -1,4 +1,4 @@
-module,category,category_cn,production_file,spec_file,lines,bytes
+﻿module,category,category_cn,production_file,spec_file,lines,bytes
 boot,A_HANDWRITTEN,手写/直接汇编,src/boot.asm,,54,1291
 rt,A_HANDWRITTEN,手写/直接汇编,src/rt.asm,,331,8078
 codec,A_HANDWRITTEN,手写/直接汇编,src/codec.asm,,394,9320
@@ -376,3 +376,7 @@ chunk_stream,A_HANDWRITTEN,手写/直接汇编-Slice 55 无限区块流式生成
 game_input,A_HANDWRITTEN,手写/直接汇编-Slice 55 键鼠事件->可重绑定动作->玩家/客户端控制桥,src/game_input.asm,,415,11224
 hud_survival,A_HANDWRITTEN,手写/直接汇编-Slice 55 生存HUD(生命/ armor/饥饿/经验/快捷栏)+Boss血条,src/hud_survival.asm,,608,16683
 beacon_fx,A_HANDWRITTEN,手写/直接汇编-Slice 55 信标药水效果/粒子爆发,src/beacon_fx.asm,,278,7327
+piston_solver,A_HANDWRITTEN,手写/直接汇编-Slice 56 逐行移植 26.3 PistonStructureResolver 活塞解析器(12上限/列表顺序/黏液蜂蜜/碰撞重排/isPushable),src/piston_solver.asm,,1260,31750
+catalog_store,B2_DATA_TABLES,"B2-官方26.3 JSON原始字节数据层(15697文件/8874017B, 路径+FNV64索引, selftest56全量哈希核验)",src/catalog_store.asm,,314848,32223297
+piston_exec,A_HANDWRITTEN,手写/直接汇编-Slice 59 逐行移植 26.3 PistonBaseBlock.moveBlocks/triggerEvent + PistonMovingBlockEntity.finalTick 世界级活塞执行器,src/piston_exec.asm,,1460,44487
+piston_moving,A_HANDWRITTEN,手写/直接汇编-Slice 60 逐行移植 26.3 PistonMovingBlockEntity.tick/实体推动/黏液弹射/蜂蜜黏拉/源活塞收回夹取 + PistonMath,src/piston_moving.asm,,1155,33680

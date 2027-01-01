@@ -2,6 +2,10 @@
 
 目标：从零开始，用 **纯 x86-64 汇编**（GNU `as` `.intel_syntax noprefix` + `ld`，无 libc、无 C 运行时，仅 Linux syscall）重写 Minecraft: Java Edition 26.3 的行为。clean-room 行为重写：只依据公开协议、数据格式、行为语义与本地反编译源码的“理解”，不复制、不逐行翻译、不随附 Mojang 源码。
 
+> **最新增量：Slice 60（2027-01-01）** — 新增 A 手写 `src/piston_moving.asm`（1,155 行）逐段实现 Java 26.3 `PistonMovingBlockEntity.tick` 实体推动/黏液弹射/蜂蜜黏拉/源活塞收回夹取与 `PistonMath`，关闭 P0 `0202115`；P0 已通过 10/2,434（总 183,915/419,565，门禁仍 NOT READY）；新增 `selftest60` 78 条断言，全量自测 266,460 passed / 0 failed，`tools/verify.sh` 7/7 PASS；核心热路径复测仍优于 Rust 版 `mcrs-world`：读取 1.16×、写入 45,295×、高度图 13.82×；新增活塞移动实体 tick 微基准 12.99 ns/op（详见 `docs/SLICE60-CONFORMANCE.md`、`docs/SLICE60-PERF.md`、`docs/PISTON-MOVING-EVIDENCE.md`）。本轮同时交付 Windows PE 控制台程序 `dist/mc-asm-win64.exe` 与 Android APK `dist/mc-asm-android.apk`（详见 `docs/SLICE60-WIN-APK.md`）。下方 Slice 59 段落为上一增量。
+
+> **上一增量：Slice 59（2027-01-01）** — 新增 A 手写 `src/piston_exec.asm`（1,460 行）逐段实现 Java 26.3 活塞 `moveBlocks` / `triggerEvent` / `PistonMovingBlockEntity.finalTick`，覆盖 P0 `0202110`–`0202113`；P0 已通过 9/2,434（总 183,914/419,565，门禁仍 NOT READY）；新增 `selftest59` 142 条断言，全量自测 266,382 passed / 0 failed，`tools/verify.sh` 7/7 PASS。核心热路径复测仍优于 Rust 版 `mcrs-world`：读取 1.18×、写入 45,310×、高度图 14.04×；新增活塞解析器 12 连块基准 997.49 ns/op（详见 `docs/SLICE59-CONFORMANCE.md`、`docs/SLICE59-PERF.md`）。下方 Slice 55 段落为历史进度。
+
 ## 当前进度（截至 2026-12-31 Slice 55：无限区块流式生成 + 下界/末地 + 键鼠桥 + 生存 HUD/Boss 血条 + 信标效果）
 
 - **代码来源边界**：生产汇编分为 A 手写/直接汇编 **336 个模块 / 149,206 行（72.02%）**、B1 mcgen 规则模块 **27 个 / 25,305 行（12.21%）**、B2 数据表/索引 **14 个 / 32,671 行（15.77%）**。详见 `docs/SOURCE-BOUNDARY.md`、`docs/module-classification.csv` 与 `docs/SLICE55-REPORT.md`。
@@ -562,8 +566,10 @@ RESULT: PASS - mc-asm slice 55
 
 ## 平台说明
 
-- 当前唯一可运行目标是 **x86-64 Linux**（参考实现与全部自测）。
-- Windows x64 需要替换入口/IO/内存后端（`boot`/`rt`），业务汇编层可保留；Android ARM64 需要独立指令集与 ABI 后端。两者尚未实现。
+- **x86-64 Linux**：参考实现与全部自测；`build/mc-asm-slice55`。
+- **Windows x86-64**：`dist/mc-asm-win64.exe`（PE32+ 控制台程序）。`tools/build_win.sh` 把生产汇编复制到 `build/win_src/`，将裸 `syscall` 改写为 `call win_syscall`，由 `platform/win/win_syscall.asm` 把 Linux syscall ABI 映射到 Win32（文件/目录/控制台/时钟/退出），`platform/win/win_entry.asm` 提供 PE 入口（默认执行 `--play play_out 9`）。已在 Wine 下实跑，9 帧 PPM 与 Linux 版逐字节一致；Anvil `.mca` 除时间戳外一致。仍是无窗口 headless 路径（控制台输出 + `play_out/frameN.ppm` + `play_out/world/*.mca`）。
+- **Android APK**：`dist/mc-asm-android.apk`（minSdk 21 / targetSdk 28，debug 签名，13 MB）。Java Activity 调起原生 `--play` 并把真实 P6 PPM 解码为 Bitmap 显示。`lib/x86_64/libmcasm_game.so` 是 x86-64 静态 ELF（x86_64 设备/模拟器直接执行）；`lib/arm64-v8a/` 内含同一 x86-64 ELF 与 ARM64 版 QEMU `qemu-x86_64-static`（Ubuntu `qemu-user-static:arm64` 6.2，GPLv2，作为 user-mode 翻译器运行 x86-64 二进制）。ARM64 路径借助 QEMU 翻译，不是原生 ARM64 汇编后端；APK 未在真机上实测。
+- 详细说明与校验值见 `docs/SLICE60-WIN-APK.md`。
 
 ## 合规声明
 

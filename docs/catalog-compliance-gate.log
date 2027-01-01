@@ -1,0 +1,26 @@
+# MC-ASM 26.3 全目录合规门禁报告
+
+- 生成时间：2026-12-31 14:36:47
+- 目录：`vanilla-26.3-ultra-catalog.csv`（419,565 行，SHA-256 `8117c0d5fc107a4ad026b27d20f378c16dbfd90b81a5ecd6adcb75efda334fc1`）
+- 台账：`catalog-compliance-ledger.csv`（419,565 行，SHA-256 `d969b051a7b4091175faca0244b4d6f1f1a6b0322d76db2a47d65280b4f8ac4e`）
+- 门禁结论：**NOT READY**（P0 已通过 0/2,434；总已通过 0/419,565）
+
+## 结构校验
+
+- 台账与目录 1:1 对齐、编号/域名/类别/名称一致：PASS
+- 必填字段无空值：PASS
+- 优先级/状态枚举合法：PASS
+- 候选模块全部存在于 src/：PASS
+- 无证据却标已通过：PASS (0)
+
+## 优先级分布
+
+| 优先级 | 条目 | 含义 |
+|---|---:|---|
+| P0 | 2434 | 必须逐条有可执行证据后才能算复刻完成 |
+| P1 | 281947 | 数据/行为一致性验收 |
+| P2 | 32460 | 资源/广度/系统集成验收 |
+| REF | 102724 | 源码索引，映射后计分 |
+
+P0 2434 verified 0 total verified 0
+report: /home/user/Doubao/chats/38461992984745474/mc-asm/docs/CATALOG-COMPLIANCE.md

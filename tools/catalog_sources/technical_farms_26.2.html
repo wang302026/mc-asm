@@ -1,0 +1,2372 @@
+<!DOCTYPE html><html lang="zh-CN" class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]" data-overlayscrollbars-initialize data-astro-cid-sckkx6r4 style="--bannerOffset: 15vh;--banner-height-home: 65vh;--banner-height: 35vh;--configHue: 300;--page-width: 75rem;"> <head><title>Minecraft Java 版生电机器与可刷物品全景调研（截至 26.2） - Disappear_Blank</title><meta charset="UTF-8"><meta name="description" content="按生产机制整理 Minecraft Java Edition 26.2 的资源农场、加工机器、物流设施、对应产物、自动化边界与版本风险。"><meta name="author" content="disparaître"><meta property="og:site_name" content="Disappear_Blank"><meta property="og:url" content="https://fuwari.vercel.app/posts/minecraft/minecraft-technical-farms-research/"><meta property="og:title" content="Minecraft Java 版生电机器与可刷物品全景调研（截至 26.2） - Disappear_Blank"><meta property="og:description" content="按生产机制整理 Minecraft Java Edition 26.2 的资源农场、加工机器、物流设施、对应产物、自动化边界与版本风险。"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"><meta property="twitter:url" content="https://fuwari.vercel.app/posts/minecraft/minecraft-technical-farms-research/"><meta name="twitter:title" content="Minecraft Java 版生电机器与可刷物品全景调研（截至 26.2） - Disappear_Blank"><meta name="twitter:description" content="按生产机制整理 Minecraft Java Edition 26.2 的资源农场、加工机器、物流设施、对应产物、自动化边界与版本风险。"><meta name="viewport" content="width=device-width"><meta name="generator" content="Astro v5.13.10"><link rel="icon" href="favicon/radius-profile-picture.jpg" sizes="2560x2560" media="(prefers-color-scheme: light)"><!-- Set the theme before the page is rendered to avoid a flash --><script>(function(){const DEFAULT_THEME = "auto";
+const LIGHT_MODE = "light";
+const DARK_MODE = "dark";
+const AUTO_MODE = "auto";
+const BANNER_HEIGHT_EXTEND = 30;
+const PAGE_WIDTH = 75;
+const configHue = 300;
+
+			// Load the theme from local storage
+			const theme = localStorage.getItem('theme') || DEFAULT_THEME;
+			switch (theme) {
+				case LIGHT_MODE:
+					document.documentElement.classList.remove('dark');
+					break
+				case DARK_MODE:
+					document.documentElement.classList.add('dark');
+					break
+				case AUTO_MODE:
+					if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+						document.documentElement.classList.add('dark');
+					} else {
+						document.documentElement.classList.remove('dark');
+					}
+			}
+
+			// Load the hue from local storage
+			const hue = localStorage.getItem('hue') || configHue;
+			document.documentElement.style.setProperty('--hue', hue);
+
+			// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
+			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
+			offset = offset - offset % 4;
+			document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
+		})();</script><!-- defines global css variables. This will be applied to <html> <body> and some other elements idk why --><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Minecraft Java 版生电机器与可刷物品全景调研（截至 26.2）","description":"按生产机制整理 Minecraft Java Edition 26.2 的资源农场、加工机器、物流设施、对应产物、自动化边界与版本风险。","keywords":["Minecraft","Java Edition","生电","自动化","调研"],"author":{"@type":"Person","name":"disparaître","url":"https://fuwari.vercel.app/"},"datePublished":"2026-07-25","inLanguage":"zh-CN"}</script><link rel="alternate" type="application/rss+xml" title="disparaître" href="https://fuwari.vercel.app/rss.xml"><link rel="stylesheet" href="/_astro/Layout.y4KPJ9hc.css">
+<link rel="stylesheet" href="/_astro/Layout.DSulWsr7.css">
+<link rel="stylesheet" href="/_astro/_page_.DEUcLILn.css">
+<link rel="stylesheet" href="/_astro/_page_.CScbhTRe.css">
+<link rel="stylesheet" href="/_astro/about.BtniRLn_.css">
+<link rel="stylesheet" href="/_astro/showcase.AX-jRRym.css">
+<link rel="stylesheet" href="/_astro/_page_.BhfEBnUI.css"><script type="module" src="/_astro/page.Z8IJTFqj.js"></script></head> <body class=" min-h-screen transition  enable-banner" data-overlayscrollbars-initialize data-astro-cid-sckkx6r4 style="--bannerOffset: 15vh;--banner-height-home: 65vh;--banner-height: 35vh;--configHue: 300;--page-width: 75rem;"> <div id="config-carrier" data-hue="300"></div>    <div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto"> <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all"> <div id="navbar" class="z-50 onload-animation"> <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation --> <div class="card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4"> <a href="/" class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95"> <div class="flex flex-row text-[var(--primary)] items-center text-md"> <svg width="1em" height="1em" class="text-[1.75rem] mb-1 mr-2" data-icon="material-symbols:home-outline-rounded">   <symbol id="ai:material-symbols:home-outline-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19h3v-5q0-.425.288-.712T10 13h4q.425 0 .713.288T15 14v5h3v-9l-6-4.5L6 10zm-2 0v-9q0-.475.213-.9t.587-.7l6-4.5q.525-.4 1.2-.4t1.2.4l6 4.5q.375.275.588.7T20 10v9q0 .825-.588 1.413T18 21h-4q-.425 0-.712-.288T13 20v-5h-2v5q0 .425-.288.713T10 21H6q-.825 0-1.412-.587T4 19m8-6.75"/></symbol><use href="#ai:material-symbols:home-outline-rounded"></use>  </svg> Disappear_Blank </div> </a> <div class="hidden md:flex"> <a aria-label="个人展示" href="/showcase/" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"> <div class="flex items-center"> 个人展示  </div> </a><a aria-label="主页" href="/" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"> <div class="flex items-center"> 主页  </div> </a><a aria-label="归档" href="/archive/" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"> <div class="flex items-center"> 归档  </div> </a><a aria-label="关于" href="/about/" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"> <div class="flex items-center"> 关于  </div> </a><a aria-label="主站点" href="https://www.disappear.website" target="_blank" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"> <div class="flex items-center"> 主站点 <svg width="1em" height="1em" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]" data-icon="fa6-solid:arrow-up-right-from-square">   <symbol id="ai:fa6-solid:arrow-up-right-from-square" viewBox="0 0 512 512"><path fill="currentColor" d="M320 0c-17.7 0-32 14.3-32 32s14.3 32 32 32h82.7L201.4 265.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L448 109.3V192c0 17.7 14.3 32 32 32s32-14.3 32-32V32c0-17.7-14.3-32-32-32zM80 32C35.8 32 0 67.8 0 112v320c0 44.2 35.8 80 80 80h320c44.2 0 80-35.8 80-80V320c0-17.7-14.3-32-32-32s-32 14.3-32 32v112c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16V112c0-8.8 7.2-16 16-16h112c17.7 0 32-14.3 32-32s-14.3-32-32-32z"/></symbol><use href="#ai:fa6-solid:arrow-up-right-from-square"></use>  </svg> </div> </a><a aria-label="抽号器" href="/picker/" class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"> <div class="flex items-center"> 抽号器  </div> </a> </div> <div class="flex"> <!--<SearchPanel client:load>--> <style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).only=e;window.dispatchEvent(new Event("astro:only"));})();</script><script>(()=>{var A=Object.defineProperty;var g=(i,o,a)=>o in i?A(i,o,{enumerable:!0,configurable:!0,writable:!0,value:a}):i[o]=a;var d=(i,o,a)=>g(i,typeof o!="symbol"?o+"":o,a);{let i={0:t=>m(t),1:t=>a(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(a(t)),5:t=>new Set(a(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>1/0*t},o=t=>{let[l,e]=t;return l in i?i[l](e):void 0},a=t=>t.map(o),m=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([l,e])=>[l,o(e)]));class y extends HTMLElement{constructor(){super(...arguments);d(this,"Component");d(this,"hydrator");d(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let c=this.querySelectorAll("astro-slot"),n={},h=this.querySelectorAll("template[data-astro-template]");for(let r of h){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("data-astro-template")||"default"]=r.innerHTML,r.remove())}for(let r of c){let s=r.closest(this.tagName);s!=null&&s.isSameNode(this)&&(n[r.getAttribute("name")||"default"]=r.innerHTML)}let p;try{p=this.hasAttribute("props")?m(JSON.parse(this.getAttribute("props"))):{}}catch(r){let s=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(s+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${s}`,this.getAttribute("props"),r),r}let u;await this.hydrator(this)(this.Component,p,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});d(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),c.disconnect(),this.childrenConnectedCallback()},c=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});c.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}async start(){let e=JSON.parse(this.getAttribute("opts")),c=this.getAttribute("client");if(Astro[c]===void 0){window.addEventListener(`astro:${c}`,()=>this.start(),{once:!0});return}try{await Astro[c](async()=>{let n=this.getAttribute("renderer-url"),[h,{default:p}]=await Promise.all([import(this.getAttribute("component-url")),n?import(n):()=>()=>{}]),u=this.getAttribute("component-export")||"default";if(!u.includes("."))this.Component=h[u];else{this.Component=h;for(let f of u.split("."))this.Component=this.Component[f]}return this.hydrator=p,this.hydrate},e,this)}catch(n){console.error(`[astro-island] Error hydrating ${this.getAttribute("component-url")}`,n)}}attributeChangedCallback(){this.hydrate()}}d(y,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",y)}})();</script><astro-island uid="2tWlKS" component-url="/_astro/Search.Q6t9fCPJ.js" component-export="default" renderer-url="/_astro/client.svelte.CbwoqkMF.js" props="{}" ssr client="only" opts="{&quot;name&quot;:&quot;Search&quot;,&quot;value&quot;:&quot;svelte&quot;}"></astro-island>  <astro-island uid="13RqIl" component-url="/_astro/LightDarkSwitch.DRpaHAH6.js" component-export="default" renderer-url="/_astro/client.svelte.CbwoqkMF.js" props="{}" ssr client="only" opts="{&quot;name&quot;:&quot;LightDarkSwitch&quot;,&quot;value&quot;:&quot;svelte&quot;}"></astro-island> <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch"> <svg width="1em" height="1em" class="text-[1.25rem]" data-icon="material-symbols:menu-rounded">   <symbol id="ai:material-symbols:menu-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="M4 18q-.425 0-.712-.288T3 17t.288-.712T4 16h16q.425 0 .713.288T21 17t-.288.713T20 18zm0-5q-.425 0-.712-.288T3 12t.288-.712T4 11h16q.425 0 .713.288T21 12t-.288.713T20 13zm0-5q-.425 0-.712-.288T3 7t.288-.712T4 6h16q.425 0 .713.288T21 7t-.288.713T20 8z"/></symbol><use href="#ai:material-symbols:menu-rounded"></use>  </svg> </button> </div> <div id="nav-menu-panel" class="float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"> <a href="/showcase/" class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
+            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
+        "> <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]"> 个人展示 </div> <svg width="1em" height="1em" class="transition text-[1.25rem] text-[var(--primary)]" data-icon="material-symbols:chevron-right-rounded">   <symbol id="ai:material-symbols:chevron-right-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="M12.6 12L8.7 8.1q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.6 4.6q.15.15.213.325t.062.375t-.062.375t-.213.325l-4.6 4.6q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7z"/></symbol><use href="#ai:material-symbols:chevron-right-rounded"></use>  </svg>  </a><a href="/" class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
+            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
+        "> <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]"> 主页 </div> <svg width="1em" height="1em" viewBox="0 0 24 24" class="transition text-[1.25rem] text-[var(--primary)]" data-icon="material-symbols:chevron-right-rounded">   <use href="#ai:material-symbols:chevron-right-rounded"></use>  </svg>  </a><a href="/archive/" class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
+            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
+        "> <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]"> 归档 </div> <svg width="1em" height="1em" viewBox="0 0 24 24" class="transition text-[1.25rem] text-[var(--primary)]" data-icon="material-symbols:chevron-right-rounded">   <use href="#ai:material-symbols:chevron-right-rounded"></use>  </svg>  </a><a href="/about/" class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
+            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
+        "> <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]"> 关于 </div> <svg width="1em" height="1em" viewBox="0 0 24 24" class="transition text-[1.25rem] text-[var(--primary)]" data-icon="material-symbols:chevron-right-rounded">   <use href="#ai:material-symbols:chevron-right-rounded"></use>  </svg>  </a><a href="https://www.disappear.website" class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
+            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
+        " target="_blank"> <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]"> 主站点 </div>  <svg width="1em" height="1em" viewBox="0 0 512 512" class="transition text-[0.75rem] text-black/25 dark:text-white/25 -translate-x-1" data-icon="fa6-solid:arrow-up-right-from-square">   <use href="#ai:fa6-solid:arrow-up-right-from-square"></use>  </svg> </a><a href="/picker/" class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
+            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
+        "> <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]"> 抽号器 </div> <svg width="1em" height="1em" viewBox="0 0 24 24" class="transition text-[1.25rem] text-[var(--primary)]" data-icon="material-symbols:chevron-right-rounded">   <use href="#ai:material-symbols:chevron-right-rounded"></use>  </svg>  </a> </div> <astro-island uid="Z1AzHif" component-url="/_astro/DisplaySettings.ZqihvL0p.js" component-export="default" renderer-url="/_astro/client.svelte.CbwoqkMF.js" props="{}" ssr client="only" opts="{&quot;name&quot;:&quot;DisplaySettings&quot;,&quot;value&quot;:&quot;svelte&quot;}"></astro-island> </div> </div> <script type="module">function c(){localStorage.theme==="dark"?(document.documentElement.classList.remove("dark"),localStorage.theme="light"):(document.documentElement.classList.add("dark"),localStorage.theme="dark")}function o(){let t=document.getElementById("scheme-switch");t&&(t.onclick=function(){c()});let n=document.getElementById("display-settings-switch");n&&(n.onclick=function(){let e=document.getElementById("display-setting");e&&e.classList.toggle("float-panel-closed")});let l=document.getElementById("nav-menu-switch");l&&(l.onclick=function(){let e=document.getElementById("nav-menu-panel");e&&e.classList.toggle("float-panel-closed")})}o();</script> <script>(function(){const scriptUrl = "/pagefind/pagefind.js";
+
+async function loadPagefind() {
+    try {
+        const response = await fetch(scriptUrl, { method: 'HEAD' });
+        if (!response.ok) {
+            throw new Error(`Pagefind script not found: ${response.status}`);
+        }
+
+        const pagefind = await import(scriptUrl);
+
+        await pagefind.options({
+            excerptLength: 20
+        });
+
+        window.pagefind = pagefind;
+
+        document.dispatchEvent(new CustomEvent('pagefindready'));
+        console.log('Pagefind loaded and initialized successfully, event dispatched.');
+    } catch (error) {
+        console.error('Failed to load Pagefind:', error);
+        window.pagefind = {
+            search: () => Promise.resolve({ results: [] }),
+            options: () => Promise.resolve(),
+        };
+        document.dispatchEvent(new CustomEvent('pagefindloaderror'));
+        console.log('Pagefind load error, event dispatched.');
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadPagefind);
+} else {
+    loadPagefind();
+}
+})();</script> </div> </div>  <div id="banner-wrapper" class="absolute z-10 w-full transition duration-700 overflow-hidden" style="top: -30vh"> <div id="banner" class="object-cover h-full transition duration-700 opacity-0 scale-105 overflow-hidden relative"> <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none"></div> <img src="/_astro/background-image.CN-edSjV_ZnEDt7.webp" alt="Banner image of the blog" style="object-position: center" loading="lazy" decoding="async" fetchpriority="auto" width="2631" height="1600" class="w-full h-full object-cover">  </div> </div> <div class="absolute w-full z-30 pointer-events-none" style="top: calc(35vh - 3.5rem)"> <!-- The pointer-events-none here prevent blocking the click event of the TOC --> <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto"> <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
+    mx-auto gap-4 px-0 md:px-4"> <!-- Banner image credit -->  <aside id="sidebar-shell" class="col-span-2 row-start-2 row-end-3 lg:col-span-1 lg:row-start-1 lg:row-end-2 lg:max-w-[17.5rem]"> <div id="sidebar-collapse"> <div id="sidebar" class="mb-4 onload-animation w-full"> <div class="flex flex-col w-full gap-4 mb-4"> <div class="card-base p-3"> <a aria-label="Go to About Page" href="/about/" class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
+       max-w-[12rem] lg:max-w-none overflow-hidden rounded-xl active:scale-95"> <div class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
+        w-full h-full z-50 flex items-center justify-center"> <svg width="1.13em" height="1em" class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl" data-icon="fa6-regular:address-card">   <symbol id="ai:fa6-regular:address-card" viewBox="0 0 576 512"><path fill="currentColor" d="M512 80c8.8 0 16 7.2 16 16v320c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V96c0-8.8 7.2-16 16-16zM64 32C28.7 32 0 60.7 0 96v320c0 35.3 28.7 64 64 64h448c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64zm144 224a64 64 0 1 0 0-128a64 64 0 1 0 0 128m-32 32c-44.2 0-80 35.8-80 80c0 8.8 7.2 16 16 16h192c8.8 0 16-7.2 16-16c0-44.2-35.8-80-80-80zm200-144c-13.3 0-24 10.7-24 24s10.7 24 24 24h80c13.3 0 24-10.7 24-24s-10.7-24-24-24zm0 96c-13.3 0-24 10.7-24 24s10.7 24 24 24h80c13.3 0 24-10.7 24-24s-10.7-24-24-24z"/></symbol><use href="#ai:fa6-regular:address-card"></use>  </svg> </div> <div class="mx-auto lg:w-full h-full lg:mt-0  overflow-hidden relative"> <div class="transition absolute inset-0 dark:bg-black/10 bg-opacity-50 pointer-events-none"></div> <img src="/_astro/disappear-blank.BCBh8IFF_Z7OpLr.webp" alt="Profile Image of the Author" style="object-position: center" loading="lazy" decoding="async" fetchpriority="auto" width="2560" height="2560" class="w-full h-full object-cover">  </div> </a> <div class="px-2"> <div class="font-bold text-xl text-center mb-1 dark:text-neutral-50 transition">disparaître</div> <div class="h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-2 transition"></div> <div class="text-center text-neutral-400 mb-2.5 transition">懒癌患者，执行力严重不足</div> <div class="flex flex-wrap gap-2 justify-center mb-1"> <a rel="me" aria-label="Twitter" href="https://twitter.com" target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90"> <svg width="1em" height="1em" class="text-[1.5rem]" data-icon="fa6-brands:twitter">   <symbol id="ai:fa6-brands:twitter" viewBox="0 0 512 512"><path fill="currentColor" d="M459.37 151.716c.325 4.548.325 9.097.325 13.645c0 138.72-105.583 298.558-298.558 298.558c-59.452 0-114.68-17.219-161.137-47.106c8.447.974 16.568 1.299 25.34 1.299c49.055 0 94.213-16.568 130.274-44.832c-46.132-.975-84.792-31.188-98.112-72.772c6.498.974 12.995 1.624 19.818 1.624c9.421 0 18.843-1.3 27.614-3.573c-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319c-28.264-18.843-46.781-51.005-46.781-87.391c0-19.492 5.197-37.36 14.294-52.954c51.655 63.675 129.3 105.258 216.365 109.807c-1.624-7.797-2.599-15.918-2.599-24.04c0-57.828 46.782-104.934 104.934-104.934c30.213 0 57.502 12.67 76.67 33.137c23.715-4.548 46.456-13.32 66.599-25.34c-7.798 24.366-24.366 44.833-46.132 57.827c21.117-2.273 41.584-8.122 60.426-16.243c-14.292 20.791-32.161 39.308-52.628 54.253"/></symbol><use href="#ai:fa6-brands:twitter"></use>  </svg> </a><a rel="me" aria-label="Steam" href="https://store.steampowered.com" target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90"> <svg width="0.97em" height="1em" class="text-[1.5rem]" data-icon="fa6-brands:steam">   <symbol id="ai:fa6-brands:steam" viewBox="0 0 496 512"><path fill="currentColor" d="M496 256c0 137-111.2 248-248.4 248c-113.8 0-209.6-76.3-239-180.4l95.2 39.3c6.4 32.1 34.9 56.4 68.9 56.4c39.2 0 71.9-32.4 70.2-73.5l84.5-60.2c52.1 1.3 95.8-40.9 95.8-93.5c0-51.6-42-93.5-93.7-93.5s-93.7 42-93.7 93.5v1.2L176.6 279c-15.5-.9-30.7 3.4-43.5 12.1L0 236.1C10.2 108.4 117.1 8 247.6 8C384.8 8 496 119 496 256M155.7 384.3l-30.5-12.6a52.8 52.8 0 0 0 27.2 25.8c26.9 11.2 57.8-1.6 69-28.4c5.4-13 5.5-27.3.1-40.3S206 305.6 193 300.2c-12.9-5.4-26.7-5.2-38.9-.6l31.5 13c19.8 8.2 29.2 30.9 20.9 50.7c-8.3 19.9-31 29.2-50.8 21m173.8-129.9c-34.4 0-62.4-28-62.4-62.3s28-62.3 62.4-62.3s62.4 28 62.4 62.3s-27.9 62.3-62.4 62.3m.1-15.6c25.9 0 46.9-21 46.9-46.8c0-25.9-21-46.8-46.9-46.8s-46.9 21-46.9 46.8c.1 25.8 21.1 46.8 46.9 46.8"/></symbol><use href="#ai:fa6-brands:steam"></use>  </svg> </a><a rel="me" aria-label="GitHub" href="https://github.com/saicaca/fuwari" target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90"> <svg width="0.97em" height="1em" class="text-[1.5rem]" data-icon="fa6-brands:github">   <symbol id="ai:fa6-brands:github" viewBox="0 0 496 512"><path fill="currentColor" d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6c-3.3.3-5.6-1.3-5.6-3.6c0-2 2.3-3.6 5.2-3.6c3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9c2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9c.3 2 2.9 3.3 5.9 2.6c2.9-.7 4.9-2.6 4.6-4.6c-.3-1.9-3-3.2-5.9-2.9M244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2c12.8 2.3 17.3-5.6 17.3-12.1c0-6.2-.3-40.4-.3-61.4c0 0-70 15-84.7-29.8c0 0-11.4-29.1-27.8-36.6c0 0-22.9-15.7 1.6-15.4c0 0 24.9 2 38.6 25.8c21.9 38.6 58.6 27.5 72.9 20.9c2.3-16 8.8-27.1 16-33.7c-55.9-6.2-112.3-14.3-112.3-110.5c0-27.5 7.6-41.3 23.6-58.9c-2.6-6.5-11.1-33.3 2.6-67.9c20.9-6.5 69 27 69 27c20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27c13.7 34.7 5.2 61.4 2.6 67.9c16 17.7 25.8 31.5 25.8 58.9c0 96.5-58.9 104.2-114.8 110.5c9.2 7.9 17 22.9 17 46.4c0 33.7-.3 75.4-.3 83.6c0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252C496 113.3 383.5 8 244.8 8M97.2 352.9c-1.3 1-1 3.3.7 5.2c1.6 1.6 3.9 2.3 5.2 1c1.3-1 1-3.3-.7-5.2c-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9c1.6 1 3.6.7 4.3-.7c.7-1.3-.3-2.9-2.3-3.9c-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2c2.3 2.3 5.2 2.6 6.5 1c1.3-1.3.7-4.3-1.3-6.2c-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2c-1.4-2.3-4-3.3-5.6-2"/></symbol><use href="#ai:fa6-brands:github"></use>  </svg> </a>  </div> </div> </div> </div> <div id="sidebar-sticky" class="transition-all duration-700 flex flex-col w-full gap-4 top-4 sticky top-4"> <widget-layout data-id="categories" data-is-collapsed="true" class="pb-4 card-base onload-animation" style="animation-delay: 150ms; --collapsedHeight: 7.5rem;" data-astro-cid-ucso7hve="true"> <div class="font-bold transition text-lg text-neutral-900 dark:text-neutral-100 relative ml-8 mt-4 mb-2
+        before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+        before:absolute before:left-[-16px] before:top-[5.5px]" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;">分类</div> <div id="categories" class="collapse-wrapper px-4 overflow-hidden collapsed" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;"> <a href="/archive/?category=AI%20%26%20ML" aria-label="View all posts in the AI &#38; ML category"> <button class="
+            w-full
+            h-10
+            rounded-lg
+            bg-none
+            hover:bg-[var(--btn-plain-bg-hover)]
+            active:bg-[var(--btn-plain-bg-active)]
+            transition-all
+            pl-2
+            hover:pl-3
+            
+            text-neutral-700
+            hover:text-[var(--primary)]
+            dark:text-neutral-300
+            dark:hover:text-[var(--primary)]
+        "> <div class="flex items-center justify-between relative mr-2"> <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  "> AI &amp; ML </div> <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
+                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
+                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
+                    flex items-center justify-center"> 2 </div> </div> </button> </a><a href="/archive/?category=Examples" aria-label="View all posts in the Examples category"> <button class="
+            w-full
+            h-10
+            rounded-lg
+            bg-none
+            hover:bg-[var(--btn-plain-bg-hover)]
+            active:bg-[var(--btn-plain-bg-active)]
+            transition-all
+            pl-2
+            hover:pl-3
+            
+            text-neutral-700
+            hover:text-[var(--primary)]
+            dark:text-neutral-300
+            dark:hover:text-[var(--primary)]
+        "> <div class="flex items-center justify-between relative mr-2"> <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  "> Examples </div> <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
+                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
+                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
+                    flex items-center justify-center"> 4 </div> </div> </button> </a><a href="/archive/?category=Guides" aria-label="View all posts in the Guides category"> <button class="
+            w-full
+            h-10
+            rounded-lg
+            bg-none
+            hover:bg-[var(--btn-plain-bg-hover)]
+            active:bg-[var(--btn-plain-bg-active)]
+            transition-all
+            pl-2
+            hover:pl-3
+            
+            text-neutral-700
+            hover:text-[var(--primary)]
+            dark:text-neutral-300
+            dark:hover:text-[var(--primary)]
+        "> <div class="flex items-center justify-between relative mr-2"> <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  "> Guides </div> <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
+                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
+                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
+                    flex items-center justify-center"> 1 </div> </div> </button> </a><a href="/archive/?category=Minecraft" aria-label="View all posts in the Minecraft category"> <button class="
+            w-full
+            h-10
+            rounded-lg
+            bg-none
+            hover:bg-[var(--btn-plain-bg-hover)]
+            active:bg-[var(--btn-plain-bg-active)]
+            transition-all
+            pl-2
+            hover:pl-3
+            
+            text-neutral-700
+            hover:text-[var(--primary)]
+            dark:text-neutral-300
+            dark:hover:text-[var(--primary)]
+        "> <div class="flex items-center justify-between relative mr-2"> <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  "> Minecraft </div> <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
+                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
+                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
+                    flex items-center justify-center"> 2 </div> </div> </button> </a><a href="/archive/?category=Vercel%E9%A1%B9%E7%9B%AE" aria-label="View all posts in the Vercel项目 category"> <button class="
+            w-full
+            h-10
+            rounded-lg
+            bg-none
+            hover:bg-[var(--btn-plain-bg-hover)]
+            active:bg-[var(--btn-plain-bg-active)]
+            transition-all
+            pl-2
+            hover:pl-3
+            
+            text-neutral-700
+            hover:text-[var(--primary)]
+            dark:text-neutral-300
+            dark:hover:text-[var(--primary)]
+        "> <div class="flex items-center justify-between relative mr-2"> <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  "> Vercel项目 </div> <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
+                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
+                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
+                    flex items-center justify-center"> 2 </div> </div> </button> </a><a href="/archive/?category=%E5%AE%9E%E7%94%A8%E5%B7%A5%E5%85%B7" aria-label="View all posts in the 实用工具 category"> <button class="
+            w-full
+            h-10
+            rounded-lg
+            bg-none
+            hover:bg-[var(--btn-plain-bg-hover)]
+            active:bg-[var(--btn-plain-bg-active)]
+            transition-all
+            pl-2
+            hover:pl-3
+            
+            text-neutral-700
+            hover:text-[var(--primary)]
+            dark:text-neutral-300
+            dark:hover:text-[var(--primary)]
+        "> <div class="flex items-center justify-between relative mr-2"> <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  "> 实用工具 </div> <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
+                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
+                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
+                    flex items-center justify-center"> 4 </div> </div> </button> </a><a href="/archive/?category=%E8%B5%84%E6%96%99" aria-label="View all posts in the 资料 category"> <button class="
+            w-full
+            h-10
+            rounded-lg
+            bg-none
+            hover:bg-[var(--btn-plain-bg-hover)]
+            active:bg-[var(--btn-plain-bg-active)]
+            transition-all
+            pl-2
+            hover:pl-3
+            
+            text-neutral-700
+            hover:text-[var(--primary)]
+            dark:text-neutral-300
+            dark:hover:text-[var(--primary)]
+        "> <div class="flex items-center justify-between relative mr-2"> <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  "> 资料 </div> <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
+                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
+                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
+                    flex items-center justify-center"> 2 </div> </div> </button> </a> </div> <div class="expand-btn px-4 -mb-2" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;"> <button class="btn-plain rounded-lg w-full h-9" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;"> <div class="text-[var(--primary)] flex items-center justify-center gap-2 -translate-x-2" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;"> <svg width="1em" height="1em" class="text-[1.75rem]" data-astro-cid-ucso7hve="true" data-icon="material-symbols:more-horiz">   <symbol id="ai:material-symbols:more-horiz" viewBox="0 0 24 24"><path fill="currentColor" d="M6 14q-.825 0-1.412-.587T4 12t.588-1.412T6 10t1.413.588T8 12t-.587 1.413T6 14m6 0q-.825 0-1.412-.587T10 12t.588-1.412T12 10t1.413.588T14 12t-.587 1.413T12 14m6 0q-.825 0-1.412-.587T16 12t.588-1.412T18 10t1.413.588T20 12t-.587 1.413T18 14"/></symbol><use href="#ai:material-symbols:more-horiz"></use>  </svg> 更多 </div> </button> </div> </widget-layout>  <script type="module">class d extends HTMLElement{constructor(){if(super(),this.dataset.isCollapsed!=="true")return;const e=this.dataset.id,t=this.querySelector(".expand-btn"),s=this.querySelector(`#${e}`);t.addEventListener("click",()=>{s.classList.remove("collapsed"),t.classList.add("hidden")})}}customElements.get("widget-layout")||customElements.define("widget-layout",d);</script> <widget-layout data-id="tags" data-is-collapsed="true" class="pb-4 card-base onload-animation" style="animation-delay: 200ms; --collapsedHeight: 7.5rem;" data-astro-cid-ucso7hve="true"> <div class="font-bold transition text-lg text-neutral-900 dark:text-neutral-100 relative ml-8 mt-4 mb-2
+        before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+        before:absolute before:left-[-16px] before:top-[5.5px]" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;">标签</div> <div id="tags" class="collapse-wrapper px-4 overflow-hidden collapsed" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;">  <div class="flex gap-2 flex-wrap"> <a href="/archive/?tag=coding%20agent" aria-label="View all posts with the coding agent tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  coding agent </a><a href="/archive/?tag=Express" aria-label="View all posts with the Express tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  Express </a><a href="/archive/?tag=Fuwari" aria-label="View all posts with the Fuwari tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  Fuwari </a><a href="/archive/?tag=Java%20Edition" aria-label="View all posts with the Java Edition tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  Java Edition </a><a href="/archive/?tag=Markdown" aria-label="View all posts with the Markdown tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  Markdown </a><a href="/archive/?tag=Minecraft" aria-label="View all posts with the Minecraft tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  Minecraft </a><a href="/archive/?tag=Roop" aria-label="View all posts with the Roop tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  Roop </a><a href="/archive/?tag=YOLO26" aria-label="View all posts with the YOLO26 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  YOLO26 </a><a href="/archive/?tag=ZeroTier" aria-label="View all posts with the ZeroTier tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  ZeroTier </a><a href="/archive/?tag=%E6%8A%80%E6%9C%AF%E8%80%83%E6%8D%AE" aria-label="View all posts with the 技术考据 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  技术考据 </a><a href="/archive/?tag=%E6%95%99%E7%A8%8B" aria-label="View all posts with the 教程 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  教程 </a><a href="/archive/?tag=%E6%97%A5%E8%AF%AD" aria-label="View all posts with the 日语 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  日语 </a><a href="/archive/?tag=%E6%9C%AC%E5%9C%B0%E5%B7%A5%E5%85%B7" aria-label="View all posts with the 本地工具 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  本地工具 </a><a href="/archive/?tag=%E6%AD%A3%E5%88%99%E8%A1%A8%E8%BE%BE%E5%BC%8F" aria-label="View all posts with the 正则表达式 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  正则表达式 </a><a href="/archive/?tag=%E7%8F%8D%E7%8F%A0%E7%82%AE" aria-label="View all posts with the 珍珠炮 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  珍珠炮 </a><a href="/archive/?tag=%E7%94%9F%E7%94%B5" aria-label="View all posts with the 生电 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  生电 </a><a href="/archive/?tag=%E7%BA%A2%E7%9F%B3" aria-label="View all posts with the 红石 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  红石 </a><a href="/archive/?tag=%E7%BD%91%E7%AB%99%E6%90%AD%E5%BB%BA" aria-label="View all posts with the 网站搭建 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  网站搭建 </a><a href="/archive/?tag=%E7%BD%91%E7%BB%9C%E5%B7%A5%E5%85%B7" aria-label="View all posts with the 网络工具 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  网络工具 </a><a href="/archive/?tag=%E8%87%AA%E5%8A%A8%E5%8C%96" aria-label="View all posts with the 自动化 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  自动化 </a><a href="/archive/?tag=%E8%AF%AD%E6%B3%95" aria-label="View all posts with the 语法 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  语法 </a><a href="/archive/?tag=%E8%B0%83%E7%A0%94" aria-label="View all posts with the 调研 tag" class="btn-regular h-8 text-sm px-3 rounded-lg">  调研 </a> </div>  </div> <div class="expand-btn px-4 -mb-2" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;"> <button class="btn-plain rounded-lg w-full h-9" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;"> <div class="text-[var(--primary)] flex items-center justify-center gap-2 -translate-x-2" data-astro-cid-ucso7hve style="--collapsedHeight: 7.5rem;"> <svg width="1em" height="1em" viewBox="0 0 24 24" class="text-[1.75rem]" data-astro-cid-ucso7hve="true" data-icon="material-symbols:more-horiz">   <use href="#ai:material-symbols:more-horiz"></use>  </svg> 更多 </div> </button> </div> </widget-layout>   </div> </div> </div> </aside> <main id="swup-container" class="transition-swup-fade col-span-2 lg:col-span-1 overflow-hidden"> <div id="content-wrapper" class="onload-animation"> <!-- the overflow-hidden here prevent long text break the layout--> <!-- make id different from windows.swup global property -->   <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4"> <div id="post-container" class="card-base z-10 px-6 md:px-9 pt-6 pb-4 relative w-full "> <!-- word count and reading time --> <div class="flex flex-row text-black/30 dark:text-white/30 gap-5 mb-3 transition onload-animation"> <div class="flex flex-row items-center"> <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"> <svg width="1em" height="1em" data-icon="material-symbols:notes-rounded">   <symbol id="ai:material-symbols:notes-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="M4 18q-.425 0-.712-.288T3 17t.288-.712T4 16h10q.425 0 .713.288T15 17t-.288.713T14 18zm0-5q-.425 0-.712-.288T3 12t.288-.712T4 11h16q.425 0 .713.288T21 12t-.288.713T20 13zm0-5q-.425 0-.712-.288T3 7t.288-.712T4 6h16q.425 0 .713.288T21 7t-.288.713T20 8z"/></symbol><use href="#ai:material-symbols:notes-rounded"></use>  </svg> </div> <div class="text-sm">15988  字</div> </div> <div class="flex flex-row items-center"> <div class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"> <svg width="1em" height="1em" data-icon="material-symbols:schedule-outline-rounded">   <symbol id="ai:material-symbols:schedule-outline-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="M13 11.6V8q0-.425-.288-.712T12 7t-.712.288T11 8v3.975q0 .2.075.388t.225.337l3.3 3.3q.275.275.7.275T16 16t.275-.7t-.275-.7zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.325 0 5.663-2.337T20 12t-2.337-5.663T12 4T6.337 6.338T4 12t2.338 5.663T12 20"/></symbol><use href="#ai:material-symbols:schedule-outline-rounded"></use>  </svg> </div> <div class="text-sm"> 80  分钟 </div> </div> </div> <!-- title --> <div class="relative onload-animation"> <div data-pagefind-body data-pagefind-weight="10" data-pagefind-meta="title" class="transition w-full block font-bold mb-3
+                    text-3xl md:text-[2.25rem]/[2.75rem]
+                    text-black/90 dark:text-white/90
+                    md:before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
+                    before:absolute before:top-[0.75rem] before:left-[-1.125rem]
+                "> Minecraft Java 版生电机器与可刷物品全景调研（截至 26.2） </div> </div> <!-- metadata --> <div class="onload-animation"> <div class="flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2 mb-5"> <!-- publish date --> <div class="flex items-center"> <div class="meta-icon"> <svg width="1em" height="1em" class="text-xl" data-icon="material-symbols:calendar-today-outline-rounded">   <symbol id="ai:material-symbols:calendar-today-outline-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="M5 22q-.825 0-1.412-.587T3 20V6q0-.825.588-1.412T5 4h1V3q0-.425.288-.712T7 2t.713.288T8 3v1h8V3q0-.425.288-.712T17 2t.713.288T18 3v1h1q.825 0 1.413.588T21 6v14q0 .825-.587 1.413T19 22zm0-2h14V10H5zM5 8h14V6H5zm0 0V6z"/></symbol><use href="#ai:material-symbols:calendar-today-outline-rounded"></use>  </svg> </div> <span class="text-50 text-sm font-medium">2026-07-25</span> </div> <!-- update date -->  <!-- categories --> <div class="flex items-center"> <div class="meta-icon"> <svg width="1em" height="1em" class="text-xl" data-icon="material-symbols:book-2-outline-rounded">   <symbol id="ai:material-symbols:book-2-outline-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="M6 15.325q.35-.175.725-.25T7.5 15H8V4h-.5q-.625 0-1.062.438T6 5.5zM10 15h8V4h-8zm-4 .325V4zM7.5 22q-1.45 0-2.475-1.025T4 18.5v-13q0-1.45 1.025-2.475T7.5 2H18q.825 0 1.413.587T20 4v12.525q0 .2-.162.363t-.588.362q-.35.175-.55.5t-.2.75t.2.763t.55.487t.55.413t.2.562v.25q0 .425-.288.725T19 22zm0-2h9.325q-.15-.35-.237-.712T16.5 18.5q0-.4.075-.775t.25-.725H7.5q-.65 0-1.075.438T6 18.5q0 .65.425 1.075T7.5 20"/></symbol><use href="#ai:material-symbols:book-2-outline-rounded"></use>  </svg> </div> <div class="flex flex-row flex-nowrap items-center"> <a href="/archive/?category=Minecraft" aria-label="View all posts in the Minecraft category" class="link-lg transition text-50 text-sm font-medium
+                            hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap"> Minecraft </a> </div> </div> <!-- tags --> <div class="items-center flex"> <div class="meta-icon"> <svg width="1em" height="1em" class="text-xl" data-icon="material-symbols:tag-rounded">   <symbol id="ai:material-symbols:tag-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="m9 16l-.825 3.275q-.075.325-.325.525t-.6.2q-.475 0-.775-.375T6.3 18.8L7 16H4.275q-.5 0-.8-.387T3.3 14.75q.075-.35.35-.55t.625-.2H7.5l1-4H5.775q-.5 0-.8-.387T4.8 8.75q.075-.35.35-.55t.625-.2H9l.825-3.275Q9.9 4.4 10.15 4.2t.6-.2q.475 0 .775.375t.175.825L11 8h4l.825-3.275q.075-.325.325-.525t.6-.2q.475 0 .775.375t.175.825L17 8h2.725q.5 0 .8.387t.175.863q-.075.35-.35.55t-.625.2H16.5l-1 4h2.725q.5 0 .8.388t.175.862q-.075.35-.35.55t-.625.2H15l-.825 3.275q-.075.325-.325.525t-.6.2q-.475 0-.775-.375T12.3 18.8L13 16zm.5-2h4l1-4h-4z"/></symbol><use href="#ai:material-symbols:tag-rounded"></use>  </svg> </div> <div class="flex flex-row flex-nowrap items-center"> <div class="hidden mx-1.5 text-[var(--meta-divider)] text-sm">/</div>
+                <a href="/archive/?tag=Minecraft" aria-label="View all posts with the Minecraft tag" class="link-lg transition text-50 text-sm font-medium
+                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap"> Minecraft </a><div class="mx-1.5 text-[var(--meta-divider)] text-sm">/</div>
+                <a href="/archive/?tag=Java%20Edition" aria-label="View all posts with the Java Edition tag" class="link-lg transition text-50 text-sm font-medium
+                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap"> Java Edition </a><div class="mx-1.5 text-[var(--meta-divider)] text-sm">/</div>
+                <a href="/archive/?tag=%E7%94%9F%E7%94%B5" aria-label="View all posts with the 生电 tag" class="link-lg transition text-50 text-sm font-medium
+                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap"> 生电 </a><div class="mx-1.5 text-[var(--meta-divider)] text-sm">/</div>
+                <a href="/archive/?tag=%E8%87%AA%E5%8A%A8%E5%8C%96" aria-label="View all posts with the 自动化 tag" class="link-lg transition text-50 text-sm font-medium
+                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap"> 自动化 </a><div class="mx-1.5 text-[var(--meta-divider)] text-sm">/</div>
+                <a href="/archive/?tag=%E8%B0%83%E7%A0%94" aria-label="View all posts with the 调研 tag" class="link-lg transition text-50 text-sm font-medium
+                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap"> 调研 </a>  </div> </div> </div> <div class="border-[var(--line-divider)] border-dashed border-b-[1px] mb-5"></div> </div> <!-- always show cover as long as it has one -->  <div data-pagefind-body class="prose dark:prose-invert prose-base !max-w-none custom-md mb-6 markdown-content onload-animation"> <!--<div class="prose dark:prose-invert max-w-none custom-md">--> <!--<div class="max-w-none custom-md">-->  <blockquote>
+<p><strong>版本口径</strong>：本文调研截止于 <strong>2026-07-25</strong>，以当前正式版 <strong>Minecraft Java Edition 26.2（Chaos Cubed）</strong> 为基准。26.3 快照、基岩版特性、模组、数据包和服务器插件不计入默认结论。</p>
+</blockquote>
+<p>“生电机器”并不是游戏内的正式分类。本文把它定义为：借助方块更新、随机刻、生物生成与 AI、战利品表、村庄、结构、维度和红石物流，重复生产资源或支撑生产线运行的装置。</p>
+<p>本文追求的是<strong>生产机制层面的完整</strong>，不是穷举互联网上每一种外形、效率档位和作者设计。相同底层机制的单维、双维、堆叠、下压式、传送门式设计会合并为一个“机器族”。</p>
+<section><h2 id="结论先行">结论先行<a class="anchor" href="#结论先行"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><ol>
+<li>Java 26.2 中，大多数基础建材、食物、药水原料、红石元件和常用消耗品都能形成可再生生产链。</li>
+<li>“可再生”“能自动生成”“能全自动入库”是三件不同的事。冰、黑曜石和主流牛奶来源虽然可重复取得，但仍有精准采集、玩家挖掘或右键交互瓶颈。</li>
+<li>自 1.21.5 起，实体处理区块即使没有附近玩家也能收到随机刻；但自然刷怪仍要求玩家在有效距离内。</li>
+<li>自 1.21.9 起，Java 已移除传统出生区块。旧攻略中“建在出生区块就永久运行”的结论在 26.2 不成立。</li>
+<li>TNT 复制、重力方块复制、基岩破坏等是漏洞设施，不应与正常可再生机制混在同一张产物表中。</li>
+<li>试炼刷怪笼及试炼钥匙可重复刷取，但固定玩家通常只能开启每个宝库一次，所以沉重核心等限领物不是普通单人生存中的无限资源。宝库仅记录 128 个 UUID 的多人边界另行说明。</li>
+</ol></section>
+<section><h2 id="调研口径与图例">调研口径与图例<a class="anchor" href="#调研口径与图例"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><section><h3 id="自动化等级">自动化等级<a class="anchor" href="#自动化等级"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>标记</th><th>含义</th><th>典型例子</th></tr></thead><tbody><tr><td><strong>全自动</strong></td><td>输入供应、生产、收割和收集均可持续完成，不需要玩家重复操作</td><td>铁场、甘蔗场、鸡蛋场</td></tr><tr><td><strong>挂机自动</strong></td><td>机器自行运行，但自然刷怪、刷怪笼或玩家状态要求玩家留在特定位置</td><td>苦力怕塔、末影人塔、烈焰人刷怪笼</td></tr><tr><td><strong>半自动</strong></td><td>红石完成主要流程，玩家仍要播种、喂食、击杀、装桶或触发</td><td>树场、牛场、熔岩炼药锅</td></tr><tr><td><strong>手动设施</strong></td><td>装置只改善效率，核心交互仍由玩家完成</td><td>交易所、钓鱼机、龙息收集站</td></tr><tr><td><strong>基础设施</strong></td><td>本身不净产资源，只负责加载、加工、运输、分类或清场</td><td>区块加载器、仓储、世界吞噬者</td></tr></tbody></table></section><section><h3 id="附加限制">附加限制<a class="anchor" href="#附加限制"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>标记</th><th>含义</th></tr></thead><tbody><tr><td><strong>玩家击杀</strong></td><td>某些稀有掉落或经验要求玩家或驯服狼完成击杀</td></tr><tr><td><strong>结构限定</strong></td><td>必须利用海底神殿、下界要塞、试炼密室、紫水晶母岩等固定目标</td></tr><tr><td><strong>群系限定</strong></td><td>生成或生长依赖特定群系、温度、天气或高度</td></tr><tr><td><strong>耗材型</strong></td><td>机器可以自动，但持续消耗骨粉、玻璃瓶、剪刀、TNT 等输入</td></tr><tr><td><strong>漏洞型</strong></td><td>利用非预期行为，可能被更新或服务端软件修复</td></tr></tbody></table><p>“全自动”只表示<strong>玩家不必持续操作</strong>，不表示世界关闭后仍会运行，也不自动满足区块加载、随机刻、怪物上限和玩家距离条件。</p></section></section>
+<section><h2 id="运行机器前必须知道的规则">运行机器前必须知道的规则<a class="anchor" href="#运行机器前必须知道的规则"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>规则</th><th>Java 26.2 中的影响</th></tr></thead><tbody><tr><td>区块加载</td><td>红石、熔炉、生物 AI 和随机刻都要求相应区块处于正确加载等级；卸载区块会冻结机器。</td></tr><tr><td>出生区块</td><td><a href="https://minecraft.wiki/w/Spawn_chunk">1.21.9 已移除出生区块</a>。无人值守设施需玩家、传送门加载器、末影珍珠加载器或 <code>/forceload</code>。</td></tr><tr><td>随机刻</td><td><a href="https://minecraft.wiki/w/Java_Edition_1.21.5">1.21.5 起</a>，实体处理区块无需附近玩家也可随机刻，适用于作物、滴水石、紫水晶、炼药锅等。</td></tr><tr><td>自然刷怪</td><td>普通敌对生物的有效生成点通常要距玩家 24 至 128 格；超过 32 格后可随机消失，超过 128 格会立即消失。区块加载器不能代替挂机玩家。</td></tr><tr><td>刷怪笼</td><td>普通刷怪笼通常要求玩家位于 16 格内；试炼刷怪笼使用自己的激活和冷却规则。</td></tr><tr><td>怪物上限</td><td>同一维度中同时运行的自然刷怪农场会竞争怪物上限。26.2 的硫方怪也占用敌对上限；刷怪笼、试炼刷怪笼和传送门生成不属于普通自然生成。</td></tr><tr><td>玩家击杀判定</td><td>经验、烈焰棒、部分装备、稀有箭、兔子直接掉落的兔子脚、幻翼膜、凋灵骷髅头颅等不能一概用环境击杀取得。</td></tr><tr><td><code>mob_griefing</code></td><td>关闭后会破坏村民种田、狐狸采浆果和自动猪灵以物易物等生产线；26.2 的游戏规则名称已采用命名空间和 snake_case。</td></tr><tr><td>服务端差异</td><td>Paper、Purpur、Spigot、Fabric 模组和服主配置可能修改传送门、实体挤压、漏斗、村民恐慌、TNT 复制及生成范围。</td></tr><tr><td>卸载安全</td><td>飞行器、世界吞噬者、方块流和高速爆破室在运行中跨越未加载区块，可能错位或自毁。</td></tr></tbody></table></section>
+<section><h2 id="高频资源反查表">高频资源反查表<a class="anchor" href="#高频资源反查表"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><p>这张表给出“想要某种资源时，优先研究哪台机器”的最短路径。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>目标资源</th><th>首选机器</th><th>主要副产物或后续链</th></tr></thead><tbody><tr><td>铁锭</td><td>铁傀儡农场</td><td>虞美人、铁块、漏斗及全套铁制品</td></tr><tr><td>金粒、金锭</td><td>僵尸猪灵金塔</td><td>腐肉、金剑、猪灵以物易物输入</td></tr><tr><td>铜锭</td><td>天然溺尸农场</td><td>腐肉、三叉戟、鹦鹉螺壳；也可由铜傀儡材料回收，但不是净收益路线</td></tr><tr><td>绿宝石</td><td>村民交易所或袭击农场</td><td>各职业商品、经验、不死图腾</td></tr><tr><td>红石粉</td><td>女巫农场或牧师交易</td><td>玻璃瓶、糖、火药、荧石粉、蜘蛛眼</td></tr><tr><td>火药</td><td>苦力怕塔</td><td>TNT、烟花火箭；女巫和恶魂可作为补充来源</td></tr><tr><td>骨头、骨粉</td><td>骷髅场或苔藓骨粉机</td><td>箭、弓；骨粉再驱动作物、花和树场</td></tr><tr><td>线</td><td>蜘蛛场</td><td>蜘蛛眼；猪灵以物易物也可产线</td></tr><tr><td>黏液球</td><td>史莱姆农场</td><td>黏液块、黏性活塞；青蛙和熊猫仅适合补充或挑战型路线</td></tr><tr><td>蜂蜜、蜜脾</td><td>蜜蜂农场</td><td>蜂蜜块、蜜脾块、蜡烛、铜制品打蜡</td></tr><tr><td>羊毛</td><td>自动剪羊毛机</td><td>16 色羊毛、地毯、床、旗帜</td></tr><tr><td>原木</td><td>树场或全自动杜鹃树场</td><td>树苗、木棍、苹果、木炭、木制品</td></tr><tr><td>圆石、石头</td><td>水熔岩石材生成器</td><td>石砖、平滑石、熔炉经验</td></tr><tr><td>玄武岩</td><td>玄武岩生成器</td><td>磨制玄武岩、平滑玄武岩</td></tr><tr><td>熔岩</td><td>滴水石炼药锅阵列</td><td>熔岩桶、熔炉燃料；装桶仍需玩家</td></tr><tr><td>黑曜石</td><td>熔岩固化、传送门或末地平台再生</td><td>末影箱、信标合成材料、传送门；通常需玩家挖掘</td></tr><tr><td>泥土、泥巴、黏土</td><td>杜鹃缠根泥土链与泥巴干燥线</td><td>红砖、陶瓦、带釉陶瓦、泥砖</td></tr><tr><td>沙、红沙</td><td>流浪商人低吞吐交易</td><td>玻璃、混凝土、TNT；高吞吐常见方案是漏洞型重力方块复制</td></tr><tr><td>沙砾</td><td>猪灵以物易物</td><td>燧石、砂土、混凝土粉末</td></tr><tr><td>石英、黑石、灵魂沙</td><td>猪灵以物易物</td><td>比较器、侦测器、黑石建筑块、灵魂土</td></tr><tr><td>末影珍珠</td><td>末影人塔或猪灵以物易物</td><td>末影之眼、末影箱、末地水晶</td></tr><tr><td>海晶材料</td><td>守卫者农场</td><td>海晶碎片、海晶砂粒、鳕鱼、经验</td></tr><tr><td>潜影壳</td><td>潜影贝复制农场</td><td>潜影盒及自动装卸箱系统</td></tr><tr><td>三叉戟</td><td>天然溺尸农场</td><td>仅天然生成并持有三叉戟的溺尸有效</td></tr><tr><td>烈焰棒</td><td>烈焰人农场</td><td>烈焰粉、末影之眼、炼药燃料</td></tr><tr><td>凋灵骷髅头颅</td><td>下界要塞凋灵骷髅塔</td><td>煤、骨头、石剑、凋灵与信标链</td></tr><tr><td>下界之星</td><td>凋灵击杀机</td><td>信标；每只凋灵固定掉落 1 个</td></tr><tr><td>不死图腾</td><td>袭击农场</td><td>绿宝石、鞍、弩、铁斧、女巫掉落物</td></tr><tr><td>风弹原料</td><td>试炼密室旋风人农场</td><td>旋风棒、普通/不祥试炼奖励</td></tr><tr><td>龙息</td><td>可重复召唤末影龙的收集站</td><td>滞留药水、药箭；必须玩家持瓶收集</td></tr><tr><td>硫黄</td><td>硫黄尖锥生长阵列</td><td>硫黄建筑系列、烈性硫黄；朱砂仍是有限地形资源</td></tr><tr><td>钻石原料</td><td><strong>不存在正常无限农场</strong></td><td>钻石装备可由村民交易；宝库 UUID 利用不算普通生产线</td></tr><tr><td>鞘翅、龙首、龙蛋</td><td><strong>不存在正常无限农场</strong></td><td>都属于结构或世界级有限资源</td></tr></tbody></table></section>
+<section><h2 id="作物与植物生产线">作物与植物生产线<a class="anchor" href="#作物与植物生产线"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><section><h3 id="耕地柱状和果实作物">耕地、柱状和果实作物<a class="anchor" href="#耕地柱状和果实作物"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器族</th><th>直接产物</th><th>自动化</th><th>核心条件与边界</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Farmer#Farming">农民村民四作物农场</a></td><td>胡萝卜、马铃薯、毒马铃薯、甜菜根、甜菜种子、小麦或面包</td><td>全自动</td><td>农民负责收割和补种，利用投食行为截获产物；要求 <code>mob_griefing=true</code>。</td></tr><tr><td>水冲式四作物田</td><td>小麦、种子、胡萝卜、马铃薯、甜菜根</td><td>半自动</td><td>发射器放水统一收割，玩家必须重新播种。</td></tr><tr><td>骨粉微型作物机</td><td>四种耕地作物</td><td>半自动、耗材型</td><td>发射器施骨粉，玩家持续种植；旧版光照更新“零刻”设计不可直接照搬。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Pumpkin_and_Melon_farming">南瓜/西瓜农场</a></td><td>南瓜、西瓜片、两种种子</td><td>全自动</td><td>侦测器检测果实，活塞破坏；骨粉只能催熟茎，不能直接生成果实。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Sugar_Cane_farming">甘蔗农场</a></td><td>甘蔗、纸、糖</td><td>全自动</td><td>侦测器加活塞或大型飞行器；Java 不能用骨粉催熟，旧式零刻机自 1.16 起失效。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Bamboo_farming">竹子农场</a></td><td>竹子、竹块、竹板、竹马赛克、木棍、脚手架、燃料</td><td>全自动</td><td>生长快，可用侦测器/活塞或飞行器；竹子不能堆肥。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Cactus_farming">仙人掌农场</a></td><td>仙人掌、绿色染料、堆肥输入、熔炉经验</td><td>全自动</td><td>利用新生仙人掌邻接方块后立即破坏；掉落物触碰仙人掌会被销毁。</td></tr><tr><td>仙人掌花农场</td><td>仙人掌花、粉红色染料</td><td>全自动</td><td>花需要四侧净空，普通自断式仙人掌布局往往会阻止花生成。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Kelp_farming">海带农场</a></td><td>海带、干海带、干海带块、骨粉、熔炉经验</td><td>全自动</td><td>水中随机生长，活塞收割；注意植株年龄上限和侦测器漏触发问题。</td></tr><tr><td>可可豆农场</td><td>可可豆、棕色染料、曲奇原料</td><td>半自动</td><td>水或活塞可收割，发射器不能把可可豆重新种到丛林木上。</td></tr><tr><td>狐狸甜浆果农场</td><td>甜浆果</td><td>全自动</td><td>狐狸可采成熟浆果，漏斗矿车收集；依赖生物 AI 和 <code>mob_griefing=true</code>。</td></tr><tr><td>发光浆果农场</td><td>发光浆果</td><td>半自动、耗材型</td><td>洞穴藤蔓没有独立物品形态；新长出的藤段仅有概率结出果实，骨粉能让指定藤段结出果实但不延长藤蔓。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Nether_wart_farming">下界疣农场</a></td><td>下界疣、药水原料、红色下界砖</td><td>半自动</td><td>活塞或水可统一收割，但骨粉、村民和发射器都不能完成播种。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Chorus_fruit_farming">紫颂果农场</a></td><td>紫颂果、紫颂花、爆裂紫颂果、紫珀系列</td><td>半自动</td><td>骨粉无效；果实可连锁收割，顶部花必须单独打落并由玩家重种。</td></tr></tbody></table></section><section><h3 id="花苔藓菌类与水生植物">花、苔藓、菌类与水生植物<a class="anchor" href="#花苔藓菌类与水生植物"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器族</th><th>直接产物</th><th>自动化</th><th>核心条件与边界</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Bone_Meal_farming#Moss-based_automatic_bone_meal_farm">苔藓骨粉机</a></td><td>净骨粉、苔藓块、覆地苔藓、杜鹃和草被破坏后的种子</td><td>全自动、耗材闭环</td><td>石头生成器提供基底，骨粉扩散苔藓，收割物进入堆肥桶；是 Java 主流正收益骨粉机。</td></tr><tr><td>苔藓材料场</td><td>苔藓块、覆地苔藓、杜鹃花丛、盛开的杜鹃花丛</td><td>全自动</td><td>与骨粉闭环相同，切换过滤与回收比例即可保留材料。</td></tr><tr><td>苍白苔藓场</td><td>苍白苔藓块、苍白覆地苔藓；同时生成矮草丛和高草丛（高草仅方块状态）</td><td>苔藓全自动、草本体手动</td><td>不生成杜鹃，不能直接等同普通苔藓骨粉闭环；剪高草只会得到 2 个矮草丛物品。</td></tr><tr><td>小蘑菇扩散场</td><td>红色蘑菇、棕色蘑菇</td><td>全自动</td><td>依赖随机扩散、光照和局部密度上限；水或活塞定期清理外围。</td></tr><tr><td>巨型蘑菇场</td><td>精准采集时得到两色蘑菇方块和蘑菇柄；普通/爆破收割只得到少量小蘑菇</td><td>半自动、耗材型</td><td>小蘑菇需玩家重新放置。蘑菇方块与蘑菇柄物品必须精准采集，爆破室不会产出这些方块物品。</td></tr><tr><td>普通单格花田</td><td>蒲公英、虞美人、兰花、绒球葱、蓝花美耳草、郁金香、滨菊、矢车菊、铃兰等</td><td>全自动、耗材型</td><td>对草方块施骨粉，产物由群系和固定花卉梯度决定；Java 不能直接复制普通单格花。</td></tr><tr><td>双格花复制机</td><td>向日葵、丁香、玫瑰丛、牡丹</td><td>全自动、耗材型</td><td>直接对母株施骨粉，每次生成同种花；瓶子草不适用。</td></tr><tr><td>特殊地表花场</td><td>粉红色花簇、野花簇、张开的/闭合的眼眸花</td><td>全自动、耗材型</td><td>粉红色花簇、野花簇有特殊复制规则；眼眸花要求苍白之园并受昼夜状态影响。</td></tr><tr><td>嗅探兽种子场</td><td>火把花种子、瓶子草荚果</td><td>全自动</td><td>成年嗅探兽每次挖掘后有长冷却，并会记忆近期地点；不能在被拴住、乘船或入水时挖掘。</td></tr><tr><td>古代植物种植线</td><td>火把花、瓶子草、橙色/青色染料</td><td>组合后可自动</td><td>农民能播种但不会收割成熟植株，可组合嗅探兽供种、投掷器、村民播种和定时收割。</td></tr><tr><td>发光地衣扩散机</td><td>发光地衣</td><td>半自动、耗材型</td><td>骨粉扩散可自动化，但发射器不能剪取地衣，物品最终必须由玩家使用剪刀收割。</td></tr><tr><td>灌木丛与萤火虫灌木丛场</td><td>灌木丛、萤火虫灌木丛</td><td>前者半自动，后者全自动</td><td>普通灌木丛需剪刀或精准采集；萤火虫灌木丛可骨粉扩散并由活塞收割。</td></tr><tr><td>草丛与蕨类场</td><td>矮草丛、蕨、小麦种子</td><td>种子可自动，植物本体手动</td><td>骨粉草方块生成植被；矮草丛和蕨需剪刀取得。高草丛和大型蕨被剪后掉 2 个对应的矮型植物物品。</td></tr><tr><td>苍白垂须场</td><td>苍白垂须</td><td>半自动、耗材型</td><td>对末端施骨粉可向下增长，取得物品需要剪刀或精准采集；不会靠随机刻自然延长。</td></tr><tr><td>枯草循环场</td><td>矮枯草丛、高枯草丛</td><td>半自动、耗材型</td><td>骨粉可把矮枯草丛变高，也可让高枯草丛在邻格生成矮枯草丛；物品收获需要剪刀或精准采集。</td></tr><tr><td>枯叶堆加工线</td><td>枯叶堆</td><td>半自动</td><td>熔炼树叶块得到枯叶堆；树叶块本身需要剪刀或精准采集，因此上游仍有玩家工具瓶颈。</td></tr><tr><td>藤蔓场</td><td>藤蔓</td><td>半自动</td><td>普通藤蔓随机扩散，骨粉无效，物品需要剪刀；受 <code>spread_vines</code> 规则影响。</td></tr><tr><td>垂泪藤/缠怨藤场</td><td>两种下界藤蔓</td><td>全自动但有损，或半自动无损</td><td>活塞收割时普通掉率低；剪刀、精准采集或时运可提高回收率。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Sea_Pickle_farming">海泡菜农场</a></td><td>海泡菜、黄绿色染料</td><td>全自动、耗材型</td><td>必须在水下活珊瑚块上施骨粉，再移动基底或目标格收割。</td></tr><tr><td>海草农场</td><td>海草；高海草收获后仍掉海草物品</td><td>半自动、耗材型</td><td>水下骨粉可生成，物品必须用剪刀取得，难以做到纯红石无人收获。</td></tr><tr><td>珊瑚植物场</td><td>五色珊瑚、珊瑚扇及死亡变体</td><td>半自动、耗材型、群系限定</td><td>暖水海洋中对合适水下基底施骨粉；活体物品需要精准采集。珊瑚块本身主要靠流浪商人再生。</td></tr><tr><td>大垂滴叶场</td><td>大垂滴叶</td><td>半自动、耗材型</td><td>骨粉使其增高，破坏任一段会让整株倒塌，之后仍需重新种植。</td></tr><tr><td>缠根泥土/垂根线</td><td>缠根泥土、垂根、泥土</td><td>组合型</td><td>杜鹃树生成缠根泥土；已有垂根需剪刀，锄处理缠根泥土会直接掉垂根并把方块转为泥土。</td></tr><tr><td>菌岩植被场</td><td>绯红/诡异菌、两种菌索；同时生成下界苗</td><td>菌与菌索全自动，下界苗物品手动</td><td>对对应菌岩施骨粉后移动地板收割；下界苗物品需要玩家用剪刀取得。Java 通常不能只靠这些小型植被实现骨粉净正收益。</td></tr></tbody></table></section><section><h3 id="树场与下界巨型菌">树场与下界巨型菌<a class="anchor" href="#树场与下界巨型菌"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><p>Java 没有能放置任意方块的通用设备，发射器也不能种普通树苗。因此大多数传统树场属于“玩家持续放树苗，机器催生、推木和爆破”的挂机式半自动机器。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>树场族</th><th>产物</th><th>自动化与适配性</th></tr></thead><tbody><tr><td>橡树</td><td>橡木、树苗、木棍、苹果，花附近可生成蜂巢</td><td>大型分枝树会增加限形与叶处理难度。</td></tr><tr><td>白桦</td><td>白桦木、树苗、木棍、蜂巢</td><td>树形规整，是通用活塞树场中较容易适配的树种。</td></tr><tr><td>云杉</td><td>云杉木、树苗；巨型云杉还能生成灰化土</td><td>兼有 1×1 与 2×2 树型，巨型树要求大净空。</td></tr><tr><td>丛林树</td><td>丛林木、树苗、藤蔓，可承载可可果</td><td>2×2 树型复杂且树苗掉率低，自持设计更难。</td></tr><tr><td>金合欢</td><td>金合欢木、树苗</td><td>斜干和分叉方向不稳定，通常需要专用限形。</td></tr><tr><td>深色橡树</td><td>深色橡木、树苗、木棍、苹果</td><td>必须 2×2，树苗回收接近盈亏线。</td></tr><tr><td>樱花树</td><td>樱花木、树苗、树叶、蜂巢</td><td>分枝不规则；玩家种树不会顺带生成地面的粉红色花簇。</td></tr><tr><td>红树</td><td>红树木、根、沾泥的红树根、胎生苗、蜂巢</td><td>根系和树冠极不规则，是完整机械化最困难的主世界树种之一。</td></tr><tr><td>苍白橡树</td><td>苍白橡木、树苗、木棍、树叶</td><td>必须 2×2；玩家种出的树不会生成嘎枝之心、树脂或苍白垂须。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Root_farming">全自动杜鹃树场</a></td><td>可自动入库的橡木原木、缠根泥土；需剪刀/精准采集的杜鹃树叶、盛开的杜鹃树叶</td><td>苔藓能自动生成杜鹃，因而可绕过“发射器不能种树苗”的瓶颈；树叶块不是爆破后端的自动产物，也不产普通橡树苗和苹果。</td></tr><tr><td>巨型绯红菌场</td><td>绯红菌柄、下界疣块、菌光体、垂泪藤</td><td>小型菌和巨型菌都能用骨粉流程生成，复杂设计可全自动，并用疣块堆肥回收骨粉。</td></tr><tr><td>巨型诡异菌场</td><td>诡异菌柄、诡异疣块、菌光体</td><td>同上；不产垂泪藤。菌柄不能烧成木炭。</td></tr><tr><td>蜂巢生成树场</td><td>蜂巢、蜜蜂、对应木材</td><td>花附近生长橡树、白桦或樱花树有概率带蜂巢；蜂巢块本身要用精准采集取得。</td></tr></tbody></table><p>树场常见后端有三种：玩家持斧挖掘、消耗 TNT 的爆破室、TNT 复制爆破室。第三种应明确标为漏洞型。</p></section></section>
+<section><h2 id="动物被动生物与活体采集">动物、被动生物与活体采集<a class="anchor" href="#动物被动生物与活体采集"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>农场或设施</th><th>直接产物</th><th>自动化</th><th>关键限制</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Egg_farming">鸡蛋/烤鸡机</a></td><td>鸡蛋、棕色鸡蛋、蓝色鸡蛋、羽毛、生鸡肉、熟鸡肉</td><td>全自动</td><td>漏斗收蛋，发射器孵化，幼鸡成年后接触火焰；注意掉落物被熔岩烧毁和实体数量。</td></tr><tr><td>自动剪羊毛机</td><td>16 色羊毛</td><td>全自动、耗材型</td><td>发射器使用剪刀，羊吃草恢复羊毛。<code>mob_griefing=false</code> 不阻止羊长毛，但会阻止草方块被吃成泥土。</td></tr><tr><td>羊肉繁殖场</td><td>羊肉、羊毛</td><td>半自动</td><td>玩家用小麦繁殖；火焰击杀可直接产熟羊肉。</td></tr><tr><td>牛场</td><td>牛肉、皮革、奶桶</td><td>半自动或手动</td><td>繁殖和挤奶都需要玩家交互，发射器不能自动挤奶；流浪商人饮奶掉落是低吞吐例外。</td></tr><tr><td>哞菇设施</td><td>牛肉、皮革、牛奶、蘑菇煲、谜之炖菜、红色蘑菇、棕色蘑菇</td><td>手动设施</td><td>碗取炖菜、桶挤奶和喂花不能全自动；剪毛会永久变成普通牛。</td></tr><tr><td>猪场</td><td>生/熟猪排</td><td>半自动</td><td>胡萝卜、马铃薯或甜菜根手动繁殖。高产食物通常改建疣猪兽场。</td></tr><tr><td>兔场</td><td>兔肉、兔子皮、兔子脚</td><td>半自动、玩家击杀</td><td>兔子直接掉落的兔子脚要求玩家或狼击杀；猫礼物及仍在骑乘骆驼尸壳的尸壳是其他低吞吐来源。</td></tr><tr><td>海龟场</td><td>海龟蛋、海龟鳞甲</td><td>半自动</td><td>玩家用海草繁殖，成龟回出生沙滩产蛋；幼龟成年固定掉鳞甲，蛋要精准采集。</td></tr><tr><td>犰狳场</td><td>犰狳鳞甲</td><td>全自动、耗材型</td><td>可等待自然脱落，也可由装刷子的发射器强制取得；后者会持续消耗刷子耐久。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Honey_farming">蜂蜜农场</a></td><td>蜂蜜瓶、蜜脾</td><td>全自动、耗材型</td><td>比较器检测蜜量 5，发射器使用瓶或剪刀；自动采蜜不会激怒蜜蜂。</td></tr><tr><td>山羊角设施</td><td>8 种山羊角、奶桶</td><td>半自动</td><td>山羊撞击指定硬方块后掉角，每只成年山羊最多掉落两支角；另四种要求尖叫山羊。</td></tr><tr><td>蛙明灯场</td><td>赭黄、青翠、珠光蛙明灯；黏液球</td><td>挂机自动</td><td>三种青蛙分别吞食小岩浆怪；转换段可全自动，但可再生岩浆怪来源仍要求玩家激活自然生成或刷怪笼。青蛙吃小史莱姆则产黏液球。</td></tr><tr><td>青蛙繁殖/变种培育站</td><td>青蛙卵（仅方块状态）、蝌蚪、蝌蚪桶、三种青蛙</td><td>半自动或手动</td><td>用黏液球繁殖；青蛙卵没有生存物品形态且不能由活塞搬运，装桶需要玩家，蝌蚪成年变种取决于环境温度。</td></tr><tr><td>嗅探兽繁殖站</td><td>嗅探兽蛋、嗅探兽个体</td><td>半自动</td><td>玩家需用火把花种子繁殖；种子自动挖掘线见上文“嗅探兽种子场”。</td></tr><tr><td>猫晨间礼物场</td><td>兔子脚、兔子皮、线、腐肉、羽毛、生鸡肉、幻翼膜</td><td>手动设施</td><td>玩家必须睡觉，醒来后对跟随的猫分别进行礼物判定。</td></tr><tr><td>鱼类自然生成场</td><td>鳕鱼、鲑鱼、热带鱼、河豚、少量骨粉</td><td>挂机自动、群系限定</td><td>水生自然生成仍要求玩家附近；桶装活鱼通常需要玩家持桶。</td></tr><tr><td>鱿鱼场</td><td>墨囊</td><td>挂机自动、群系限定</td><td>利用河流/海洋和水生生物生成上限。</td></tr><tr><td>发光鱿鱼场</td><td>荧光墨囊</td><td>挂机自动</td><td>要求低光照地下水体，与普通鱿鱼条件不同。</td></tr><tr><td>鹦鹉螺繁殖/击杀场</td><td>鹦鹉螺壳、鹦鹉螺个体</td><td>半自动、玩家击杀</td><td>1.21.11 起可自然生成和繁殖；壳的击杀掉落受玩家/狼判定。</td></tr><tr><td>美西螈生成/繁殖站</td><td>五种美西螈、美西螈桶</td><td>挂机生成或手动繁殖</td><td>自然生成依赖繁茂洞穴水体与黏土；蓝色变种只能通过繁殖低概率取得，繁殖和装桶都要玩家。</td></tr><tr><td>雪傀儡雪场</td><td>雪层、雪球、雪块</td><td>半自动或全自动爆破型</td><td>Java 常规方案仍需玩家铲雪；使用 TNT/复制器自动破坏时要单列耗材或漏洞。</td></tr><tr><td>悦灵复制站</td><td>悦灵个体</td><td>手动设施</td><td>唱片机播放时喂紫水晶碎片复制，双方有冷却。</td></tr><tr><td>马、驴、骡、羊驼等养殖</td><td>皮革，返还已装备的鞍、马铠或箱子</td><td>半自动</td><td>需要玩家繁殖，骡不能继续繁殖；通常不是皮革的高效来源。</td></tr><tr><td>熊猫喷嚏场</td><td>黏液球</td><td>全自动但极低效</td><td>幼年熊猫打喷嚏有概率掉黏液球；26.1 后可用金蒲公英锁龄，主要属于挑战型机器。</td></tr><tr><td>铜傀儡工作站</td><td>铜箱子、铜傀儡像、物品粗分类</td><td>基础设施</td><td>建造会消耗铜块，死亡只回收部分铜；这不是正收益铜农场。未打蜡会氧化成铜傀儡像。</td></tr><tr><td>快乐恶魂培育站</td><td>快乐恶魂坐骑</td><td>手动设施</td><td>失水恶魂泡水形成幼体，再以雪球加速成长；是功能设施而非物品农场。</td></tr><tr><td>硫方怪增殖/捕获站</td><td>硫方怪个体、硫方怪桶、可更换的内含方块</td><td>手动或组合型</td><td>大型个体死亡后分裂为两个小型个体，小型可成长或喂黏液球加速；方块装入、替换和剪出可用发射器自动化，但装桶和喂食仍需玩家。吸收 TNT 后自爆不会分裂，也不会产硫黄。</td></tr></tbody></table><p>26.1 加入的<a href="https://minecraft.wiki/w/Golden_Dandelion">金蒲公英</a>可以永久暂停大多数非村民幼体的成长，适合需要固定幼体碰撞箱的分离器和展示设施。它由蒲公英与金粒合成，本身不是新的净资源来源。</p></section>
+<section><h2 id="主世界敌对生物农场">主世界敌对生物农场<a class="anchor" href="#主世界敌对生物农场"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器族</th><th>主要产物</th><th>自动化</th><th>关键限制</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Mob_farm">通用黑暗刷怪塔</a></td><td>腐肉、骨头、箭、火药、线，少量装备和女巫物资</td><td>挂机自动</td><td>多种生物共享敌对上限，蜘蛛会降低运输效率；环境击杀拿不到全部稀有掉落和经验。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Monster_spawner_traps">普通刷怪笼陷阱</a></td><td>对应僵尸、骷髅、蜘蛛或洞穴蜘蛛掉落，经验</td><td>挂机自动或玩家击杀</td><td>玩家需在刷怪笼激活范围内，种类由结构固定。</td></tr><tr><td>苦力怕专用塔</td><td>火药；配合特殊死因可产唱片和苦力怕的头</td><td>挂机自动</td><td>活板门限制高度排除其他怪物，猫或路径机制驱赶苦力怕。</td></tr><tr><td>僵尸/尸壳塔</td><td>腐肉；铁锭、胡萝卜、马铃薯、装备</td><td>挂机自动、稀有物需玩家击杀</td><td>Java 中把普通僵尸转成溺尸不会凭空得到三叉戟或鹦鹉螺壳。</td></tr><tr><td>骷髅马陷阱捕获站</td><td>骷髅马、骨头、箭、骑手的弓/头盔</td><td>天气触发、玩家参与</td><td>仅自然雷暴闪电有概率生成陷阱马，玩家接近后触发骷髅骑士；主要是坐骑收藏而非资源工业。</td></tr><tr><td>僵尸马骑士捕获站</td><td>僵尸马、腐肉、红色蘑菇、骑手装备</td><td>挂机生成、捕获手动</td><td>1.21.11 起在特定平原/热带草原生成；与坐骑交互后可防止其自然消失。</td></tr><tr><td>骆驼尸壳骑士场</td><td>骆驼尸壳、兔子脚、腐肉、焦骸掉落和骑手装备</td><td>挂机生成、捕获手动</td><td>沙漠尸壳有概率生成整组骑士；尸壳仍在骑乘时才有兔子脚特殊掉落。</td></tr><tr><td>骷髅塔</td><td>骨头、箭、弓、装备、经验</td><td>挂机自动或玩家击杀</td><td>骨头可由合成器自动转成骨粉。</td></tr><tr><td>流浪者转换场</td><td>骨头、箭、迟缓之箭</td><td>挂机自动或玩家击杀</td><td>骷髅在细雪中转化；迟缓之箭要求玩家击杀。</td></tr><tr><td>沼骸场</td><td>骨头、箭、剧毒之箭、红色蘑菇、棕色蘑菇</td><td>挂机自动或玩家击杀</td><td>沼泽、红树林或试炼刷怪笼来源；每只可剪取有限蘑菇。</td></tr><tr><td>焦骸场</td><td>骨头、箭、虚弱之箭</td><td>挂机自动或玩家击杀、群系限定</td><td>1.21.11 起在沙漠地表替代部分骷髅；虚弱箭属于玩家击杀稀有掉落。</td></tr><tr><td>蜘蛛/洞穴蜘蛛场</td><td>线、蜘蛛眼、经验</td><td>挂机自动或玩家击杀</td><td>蜘蛛眼要求玩家击杀；洞穴蜘蛛还要处理中毒和攀墙。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Witch_farming">女巫农场</a></td><td>红石、玻璃瓶、荧石粉、火药、蜘蛛眼、糖、木棍</td><td>挂机自动、结构型设计更稳定</td><td>普通掉落可环境取得；正在饮用的药水只在特定击杀条件下小概率掉落。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Slime_farming">史莱姆农场</a></td><td>黏液球</td><td>挂机自动</td><td>史莱姆区块要求 Y&#x3C;40；沼泽路线受高度、光照和月相影响。</td></tr><tr><td>幻翼场</td><td>幻翼膜、经验</td><td>玩家击杀</td><td>玩家需多日未睡且暴露于天空，受失眠游戏规则控制。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Drowned_farming">溺尸农场</a></td><td>腐肉、铜锭、三叉戟、鹦鹉螺壳</td><td>挂机自动或玩家击杀</td><td>三叉戟只来自天然持戟溺尸；持壳溺尸会掉壳，铜和装备掉落受击杀条件影响。</td></tr><tr><td>僵尸鹦鹉螺骑士场</td><td>僵尸鹦鹉螺、腐肉、骑手三叉戟</td><td>挂机生成、捕获手动</td><td>河流以外生成的成年持戟溺尸有概率骑乘僵尸鹦鹉螺；三叉戟仍受玩家击杀掉落判定，坐骑本身主要用于收藏。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Guardian_farming">守卫者农场</a></td><td>海晶碎片、海晶砂粒、鳕鱼、少量其他鱼、经验</td><td>挂机自动或玩家击杀、结构限定</td><td>依赖海底神殿生成范围；排水、传送门和下界击杀是不同设计路线。</td></tr><tr><td>监守者击杀设施</td><td>幽匿催发体</td><td>半自动、结构限定、低实用性</td><td>每只固定掉 1 个，但反复召唤和处置风险高，通常只用于挑战或补充催发体。</td></tr><tr><td>蠹虫/末影螨经验设施</td><td>经验</td><td>玩家击杀</td><td>两者无物品掉落；蠹虫可用要塞刷怪笼，末影螨来自末影珍珠。</td></tr></tbody></table><section><h3 id="药水效果衍生农场">药水效果衍生农场<a class="anchor" href="#药水效果衍生农场"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><ol>
+<li><strong>渗浆（Oozing）</strong>：带效果生物死亡后产生史莱姆，可把廉价生物转成黏液球来源，但受局部实体挤压限制。</li>
+<li><strong>寄生（Infested）</strong>：生物受伤时有概率生成蠹虫，适合经验或实体机制设施，不产生独特物品。</li>
+<li><strong>盘丝（Weaving）</strong>：带效果生物死亡后可生成蜘蛛网，使蜘蛛网成为正常可再生方块；部分场景要求 <code>mob_griefing=true</code>。</li>
+<li><strong>蓄风（Wind Charged）</strong>：死亡时产生风爆，主要用于击退、运输和装置触发，不直接净产独特资源。</li>
+</ol></section></section>
+<section><h2 id="下界生产线">下界生产线<a class="anchor" href="#下界生产线"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器族</th><th>主要产物</th><th>自动化</th><th>关键限制</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Zombified_Piglin_farming">僵尸猪灵金塔</a></td><td>金粒、腐肉；金锭、金剑/金矛、经验</td><td>挂机自动或玩家击杀</td><td>下界自然生成受怪物上限；主世界传送门随机刻生成不走普通自然生成流程，但生成物仍会在远离玩家时消失。稀有物和经验通常要求玩家/狼。</td></tr><tr><td><a href="https://minecraft.wiki/w/Bartering">猪灵以物易物机</a></td><td>石英、黑石、沙砾、灵魂沙、哭泣的黑曜石等完整清单见下文</td><td>全自动</td><td>投喂金锭，等待猪灵检查后分类；要求 <code>mob_griefing=true</code>，并应防止猪灵僵尸化和保证实体处理。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Hoglin_farming">疣猪兽农场</a></td><td>猪排、皮革</td><td>挂机自动、群系限定</td><td>绯红森林自然生成，诡异菌或重生锚驱赶；着火死亡直接产熟猪排。</td></tr><tr><td>烈焰人农场</td><td>烈焰棒、经验</td><td>玩家击杀、结构限定</td><td>烈焰棒要求玩家或驯服狼击杀；刷怪笼是最稳定来源。</td></tr><tr><td>凋灵骷髅塔</td><td>煤、骨头、石剑、凋灵骷髅头颅、经验</td><td>挂机自动或玩家击杀、结构限定</td><td>依赖下界要塞边界；头颅要求玩家/狼击杀，周边防生成对效率影响极大。</td></tr><tr><td>岩浆怪农场</td><td>岩浆膏、经验</td><td>挂机自动</td><td>玄武岩三角洲或堡垒遗迹刷怪笼；只有中型和大型个体掉岩浆膏。</td></tr><tr><td>恶魂农场</td><td>恶魂之泪、火药；唱片 <code>Tears</code></td><td>挂机自动或特殊手动</td><td>普通掉落不要求玩家；唱片要求玩家反弹火球完成击杀。</td></tr><tr><td>炽足兽场</td><td>线、返还已装备的鞍</td><td>半自动</td><td>可自然生成或人工繁殖；鞍是装备返还，不是每只都净产一件。</td></tr><tr><td>僵尸疣猪兽转换场</td><td>腐肉</td><td>半自动</td><td>把疣猪兽送到主世界或末地转化，资源价值通常很低。</td></tr></tbody></table><section><h3 id="猪灵以物易物完整产物">猪灵以物易物完整产物<a class="anchor" href="#猪灵以物易物完整产物"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><p>以物易物是金塔之后最重要的资源扩展链，可得到：</p><ul>
+<li>灵魂疾行附魔书、灵魂疾行铁靴；</li>
+<li>抗火药水、喷溅型抗火药水、水瓶；</li>
+<li>铁粒、末影珍珠、线、皮革；</li>
+<li>下界石英、黑石、沙砾、灵魂沙、下界砖；</li>
+<li>黑曜石、哭泣的黑曜石、火焰弹、光灵箭；</li>
+<li>失水恶魂。</li>
+</ul><p>金锭能够自动投喂，产物能够用漏斗、悦灵或分类仓自动处理，因此在 <code>mob_griefing=true</code> 时，整条“金塔 → 以物易物 → 自动分类”可以做到挂机自动。</p></section></section>
+<section><h2 id="末地首领与特殊掉落">末地、首领与特殊掉落<a class="anchor" href="#末地首领与特殊掉落"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器族</th><th>主要产物</th><th>自动化</th><th>关键限制</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Enderman_farming">末影人塔</a></td><td>末影珍珠、经验</td><td>挂机自动或玩家击杀</td><td>末地主岛外平台配末影螨诱饵最常见；自然生成仍要求挂机玩家。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Shulker_farming">潜影贝复制农场</a></td><td>潜影壳</td><td>全自动或半自动、结构种源</td><td>潜影贝被潜影弹命中并成功传送时可复制，这是正式机制，不是物品复制漏洞。</td></tr><tr><td>末影龙循环</td><td>龙息、经验、黑曜石柱、少量末地石；前 20 次击杀还会生成末地折跃门</td><td>手动设施</td><td>用末地水晶重生；龙息要玩家持瓶收集，龙蛋只在首次击杀正常生成，中央折跃门最多 20 个。</td></tr><tr><td>凋灵击杀机</td><td>下界之星</td><td>半自动或全自动困杀</td><td>每只固定掉 1 个，与死因无关；前端仍要持续供应灵魂沙或灵魂土以及 3 个头颅。</td></tr><tr><td>凋灵玫瑰农场</td><td>凋灵玫瑰</td><td>全自动、高风险</td><td>让凋灵杀死鸡、末影人等生物；凋灵笼高度依赖版本，必须用 26.2 实测设计。</td></tr><tr><td>幽匿转换场</td><td>幽匿块、幽匿脉络、幽匿感测体、幽匿尖啸体，或储存的经验</td><td>全自动或半自动</td><td>会掉经验的生物在催发体附近死亡，经验转成幽匿传播；取方块需精准采集。</td></tr><tr><td>带电苦力怕头颅场</td><td>苦力怕、僵尸、骷髅、猪灵和凋灵骷髅的头颅</td><td>半自动、天气/引雷限定</td><td>对应生物被带电苦力怕炸死；Java 每次爆炸最多随机掉一个适用头颅。</td></tr><tr><td>苦力怕唱片机</td><td>12 张经典生物掉落唱片</td><td>半自动</td><td>苦力怕必须被骷髅系生物的箭杀死。<code>Tears</code> 和 <code>Lava Chicken</code> 使用不同特殊死因。</td></tr><tr><td>鸡骑士唱片场</td><td>音乐唱片 <code>Lava Chicken</code></td><td>挂机生成、玩家/狼击杀</td><td>仅普通幼年僵尸仍骑鸡时，由玩家或驯服狼击杀才掉落；先杀鸡会失去资格。</td></tr></tbody></table></section>
+<section><h2 id="村庄袭击与试炼系统">村庄、袭击与试炼系统<a class="anchor" href="#村庄袭击与试炼系统"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器族</th><th>产物或功能</th><th>自动化</th><th>关键限制</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Iron_Golem_farming">铁傀儡农场</a></td><td>铁锭、虞美人</td><td>全自动</td><td>Java 利用村民睡眠、恐慌、傀儡检测与生成空间；环境击杀即可拿铁。</td></tr><tr><td>村民繁殖机</td><td>村民人口</td><td>全自动或半自动</td><td>床位和食物控制繁殖，可由农民自动供粮；运输与职业分配属于后端。</td></tr><tr><td>村民交易所</td><td>绿宝石、附魔书、装备、工具、玻璃、红石、食物等</td><td>手动设施</td><td>交易 GUI 必须由玩家操作，村民还需接触工作站补货。</td></tr><tr><td>僵尸村民治愈站</td><td>村民、交易折扣</td><td>半自动</td><td>虚弱效果加金苹果；自 1.20.2 起，重复治愈不再无限叠加旧式大折扣。</td></tr><tr><td>不祥之瓶/前哨站农场</td><td>I 至 V 级不祥之瓶、不祥旗帜、弩</td><td>挂机自动或玩家击杀</td><td>非袭击状态的袭击队长才会掉瓶；袭击内部不能无限自续不祥之瓶。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Raid_farming">袭击农场</a></td><td>不死图腾、绿宝石、鞍、弩、铁斧、旗帜、女巫物资</td><td>半自动</td><td>1.21 起玩家要饮用不祥之瓶，不祥之兆会先转为袭击之兆；旧式连续触发设计需重做。</td></tr><tr><td>村庄英雄礼物站</td><td>箭、食物、皮革、黏土、书、羊毛、红石、青金石、工具等</td><td>半自动</td><td>赢得袭击后，各职业村民向带效果玩家投掷对应礼物。</td></tr><tr><td>普通试炼刷怪笼</td><td>试炼钥匙、面包、熟鸡肉、烤马铃薯、再生/迅捷药水及生物掉落</td><td>半自动、结构限定</td><td>玩家激活并清怪后进入 30 分钟冷却，冷却在卸载时也继续。</td></tr><tr><td>不祥试炼刷怪笼</td><td>不祥试炼钥匙、牛排、金胡萝卜、烤马铃薯、再生/力量药水及生物掉落</td><td>半自动、结构限定</td><td>需要试炼之兆；奖励与普通模式不同。</td></tr><tr><td>旋风人试炼场</td><td>旋风棒、经验</td><td>玩家击杀、结构限定</td><td>旋风人只能由对应试炼刷怪笼重复生成，旋风棒要求玩家/狼击杀。</td></tr><tr><td>宝库</td><td>沉重核心、附魔书、模板、唱片等限领战利品</td><td><strong>不是普通单人农场</strong></td><td>钥匙可再生不代表固定玩家可无限领奖；宝库只记忆 128 个 UUID，129 名真实玩家轮换可淘汰最早记录，但不适用于普通单人生产。</td></tr></tbody></table><section><h3 id="默认村民交易能够再生的主要物品">默认村民交易能够再生的主要物品<a class="anchor" href="#默认村民交易能够再生的主要物品"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>职业</th><th>主要可购买物</th></tr></thead><tbody><tr><td>盔甲匠</td><td>铁甲、锁链甲、盾牌、钟、附魔钻石甲</td></tr><tr><td>屠夫</td><td>兔肉煲、熟鸡肉、熟猪排</td></tr><tr><td>制图师</td><td>空地图、探险家地图、物品展示框、旗帜和图案</td></tr><tr><td>牧师</td><td>红石、青金石、荧石、末影珍珠、附魔之瓶</td></tr><tr><td>农民</td><td>面包、南瓜派、苹果、曲奇、谜之炖菜、蛋糕、金胡萝卜、闪烁的西瓜片</td></tr><tr><td>渔夫</td><td>鳕鱼桶、熟鳕鱼、熟鲑鱼、营火、附魔钓鱼竿</td></tr><tr><td>制箭师</td><td>箭、燧石、弓、弩、附魔弓/弩、各类可交易药箭</td></tr><tr><td>皮匠</td><td>染色皮甲、皮革马铠、鞍</td></tr><tr><td>图书管理员</td><td>书架、玻璃、灯笼、时钟、指南针、蜡烛及大量附魔书</td></tr><tr><td>石匠</td><td>红砖、滴水石块、磨制石材、陶瓦、带釉陶瓦、石英块/柱</td></tr><tr><td>牧羊人</td><td>剪刀、16 色羊毛/地毯/床/旗帜、画</td></tr><tr><td>工具匠</td><td>石制工具、附魔铁工具、钻石锄和附魔钻石工具</td></tr><tr><td>武器匠</td><td>铁斧、附魔铁剑、附魔钻石斧和钻石剑</td></tr></tbody></table><p>图书管理员和部分装备职业的剩余“村民交易再平衡”仍是实验内容，本文不按实验规则列举。</p></section><section><h3 id="流浪商人补齐的低吞吐资源">流浪商人补齐的低吞吐资源<a class="anchor" href="#流浪商人补齐的低吞吐资源"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><p>流浪商人不是稳定工业机器，但其无限刷新使一些原本有限或难复制的物品成为理论可再生资源，重点包括：</p><ul>
+<li>沙、红沙、浮冰、蓝冰、灰化土；</li>
+<li>五色珊瑚块、小型垂滴叶、睡莲、海泡菜；</li>
+<li>多种树苗、种子、花、藤蔓、苔藓、苍白植物；</li>
+<li>火药、命名牌、黏液球、鹦鹉螺壳；</li>
+<li>硫黄尖锥等 26.2 资源种源。</li>
+</ul><p>它们适合“补种源”和收藏，不适合代替大规模沙场或建材工业。</p><p>流浪商人生成平台与捕获仓还能集中商人、行商羊驼和拴绳。交易仍需玩家操作；击杀正在持有或饮用对应消耗品的商人，有基础 8.5% 概率掉落奶桶或隐身药水，因此“牛奶只能靠挤奶取得”存在极低吞吐例外。</p></section></section>
+<section><h2 id="方块生成器与材料转换机">方块生成器与材料转换机<a class="anchor" href="#方块生成器与材料转换机"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器族</th><th>产物</th><th>自动化</th><th>核心机制与边界</th></tr></thead><tbody><tr><td>无限水源/装水线</td><td>水、水桶、水瓶</td><td>全自动</td><td>发射器能用桶或瓶与水交互；下界不能保留普通水。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Cobblestone_farming">圆石生成器</a></td><td>圆石</td><td>生成全自动，物品化半自动或爆破型</td><td>流动熔岩与水相遇；收获使用玩家挖掘、消耗 TNT 或漏洞型 TNT 复制。</td></tr><tr><td>石头生成器</td><td>石头方块；普通爆破后为圆石物品</td><td>同上</td><td>熔岩向下流入水形成石头；要直接拿石头物品需要精准采集。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Basalt_farming">玄武岩生成器</a></td><td>玄武岩</td><td>生成全自动，收获同上</td><td>流动熔岩、下方灵魂土和侧邻蓝冰；蓝冰与灵魂土不消耗。</td></tr><tr><td>灵魂沙转灵魂土线</td><td>灵魂土</td><td>半自动</td><td>用可再生灵魂沙、木材和木棍合成灵魂营火，放置后不用精准采集破坏会掉灵魂土；放置与破坏仍需玩家。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Dripstone_farming">滴水石锥农场</a></td><td>滴水石锥、滴水石块</td><td>全自动慢速</td><td>水源、滴水石块和向下尖锥触发随机生长，活塞或飞行器折断；应以阵列换吞吐。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Lava_farming">熔岩农场</a></td><td>满熔岩炼药锅、熔岩桶</td><td>生长自动、装桶手动</td><td>熔岩源经滴水石向锅滴落；比较器可检测满锅，但发射器不能从锅中取熔岩桶。</td></tr><tr><td>硫黄尖锥农场</td><td>硫黄尖锥、硫黄及其建筑系列、烈性硫黄</td><td>全自动慢速</td><td>尖锥挂在硫黄块下随机向下生长，Java 最长 3 格；4 个尖锥合成 1 个硫黄。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Amethyst_farming">紫水晶农场</a></td><td>紫水晶碎片、精准采集的晶芽/晶簇</td><td>全自动低产或玩家高产</td><td>母岩不可移动和取得，必须原地建机；活塞破成熟簇只得 2 碎片，时运 III 人工收割更高。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Ice_farming">冰农场</a></td><td>冰、浮冰、蓝冰</td><td>生长自动、收获手动</td><td>寒冷群系露天水面结冰；冰物品要求精准采集，合成器可按 9:1 逐级压缩。</td></tr><tr><td>细雪炼药锅阵列</td><td>细雪、细雪桶</td><td>生长自动、装桶手动</td><td>寒冷区域降雪时露天炼药锅累积；比较器可检测，发射器不能从锅中取桶。</td></tr><tr><td>黑曜石再生设施</td><td>黑曜石</td><td>半自动</td><td>水固化熔岩源、重建传送门、末地出生平台或重生龙柱；黑曜石不可推动且通常需玩家挖。</td></tr><tr><td>杜鹃泥土线</td><td>缠根泥土、普通泥土</td><td>全自动生成、半自动转换</td><td>杜鹃树把下方基底变为缠根泥土，再用锄处理为泥土。</td></tr><tr><td>沙砾增殖泥土线</td><td>砂土、净增泥土</td><td>合成自动、转化手动</td><td>2 泥土加 2 沙砾合成 4 砂土，再用锄转回泥土，净增 2 泥土；放置、锄地和收获不能全自动。</td></tr><tr><td>巨型云杉地表转换</td><td>灰化土、泥土</td><td>半自动</td><td>2×2 巨型云杉把周围地面转成灰化土；精准采集保留灰化土，否则得到泥土。</td></tr><tr><td>菌丝体/草方块扩散场</td><td>菌丝体、草方块</td><td>生长自动、收获手动</td><td>对邻接泥土随机扩散；成品方块需要精准采集。</td></tr><tr><td><a href="https://minecraft.wiki/w/Tutorial:Clay_and_Mud_farming">泥巴制造机</a></td><td>泥巴</td><td>半自动</td><td>发射器用水瓶把泥土类方块转成泥巴，但 Java 没有通用方块放置器。</td></tr><tr><td>黏土干燥线</td><td>黏土块、黏土球、红砖、陶瓦</td><td>半自动或组合自动</td><td>泥巴放在下方挂有滴水石锥的方块上随机转化为黏土；后端可爆破、合成或熔炼。</td></tr><tr><td>混凝土粉末合成线</td><td>16 色混凝土粉末</td><td>全自动加工</td><td>合成器用沙、沙砾和染料生产；上游是否可再生取决于交易、以物易物或漏洞方案。</td></tr><tr><td>混凝土固化机</td><td>16 色混凝土</td><td>半自动</td><td>玩家放置粉末使其接触水，再由活塞推入方阵并挖掘或爆破。</td></tr><tr><td>铜氧化场</td><td>各氧化阶段铜制方块</td><td>生长自动、收获手动</td><td>分散放置降低相互阻碍，等待随机氧化；蜜脾锁定状态，斧可刮除阶段。</td></tr><tr><td>树脂农场</td><td>树脂团、树脂块、树脂砖系列、嘎枝之心</td><td>半自动</td><td>夜间攻击与天然嘎枝之心相连的嘎枝，心在苍白橡木上生成树脂；玩家种的苍白橡树不带心。</td></tr><tr><td>蜘蛛网效果农场</td><td>蜘蛛网</td><td>组合型</td><td>让带盘丝效果的生物死亡，属于正式可再生机制。</td></tr><tr><td>蠹虫寄生方块转换</td><td>虫蚀石头、圆石和石砖变体（仅世界中方块状态）</td><td>组合型</td><td><code>mob_griefing=true</code> 时蠹虫可钻入对应基底；虫蚀方块无法在生存中以物品形态取得。</td></tr></tbody></table><section><h3 id="硫黄与朱砂的-262-边界">硫黄与朱砂的 26.2 边界<a class="anchor" href="#硫黄与朱砂的-262-边界"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><ul>
+<li>硫黄尖锥是可再生方块，可继续合成硫黄、磨制、砖制和雕纹系列以及烈性硫黄。</li>
+<li>烈性硫黄可配合岩浆块或熔岩制造周期性或持续喷发的间歇泉，是实体运输和机关基础设施，不会凭空产物品。</li>
+<li>硫方怪死亡不会掉硫黄。</li>
+<li>朱砂（Cinnabar）及其建筑系列来自有限地形开采，不属于正常无限生产线。</li>
+</ul></section></section>
+<section><h2 id="食品燃料与骨粉闭环">食品、燃料与骨粉闭环<a class="anchor" href="#食品燃料与骨粉闭环"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>生产线</th><th>输入</th><th>输出</th><th>自动化边界</th></tr></thead><tbody><tr><td>堆肥桶阵列</td><td>可堆肥作物、种子、花、苔藓、疣块等</td><td>骨粉</td><td>全自动；不同输入增加堆肥层的概率不同。</td></tr><tr><td>苔藓骨粉闭环</td><td>少量启动骨粉、石头生成器</td><td>净骨粉和苔藓副产物</td><td>Java 主流全自动正收益方案。</td></tr><tr><td>骷髅骨粉线</td><td>骨头</td><td>骨粉</td><td>合成器可把骨头自动拆成骨粉。</td></tr><tr><td>自动烤鸡线</td><td>鸡蛋</td><td>熟鸡肉、羽毛</td><td>真正可连续自繁殖的肉类生产线之一。</td></tr><tr><td>疣猪兽熟肉线</td><td>自然生成疣猪兽</td><td>熟猪排、皮革</td><td>高吞吐，但必须有玩家满足下界自然刷怪。</td></tr><tr><td>海带燃料线</td><td>海带、其他启动燃料</td><td>干海带、干海带块</td><td>可回烧形成燃料闭环，并积累熔炉经验。</td></tr><tr><td>竹子燃料线</td><td>竹子</td><td>熔炉燃料</td><td>全自动但单根燃烧时间短，需要高吞吐物流。</td></tr><tr><td>木炭线</td><td>主世界原木</td><td>木炭、经验</td><td>全自动加工；下界菌柄不能烧成木炭。</td></tr><tr><td>滴水石熔岩燃料线</td><td>熔岩炼药锅、桶</td><td>每桶可供大量熔炼</td><td>装桶是玩家瓶颈，适合批量补充超级熔炉。</td></tr></tbody></table></section>
+<section><h2 id="加工机器">加工机器<a class="anchor" href="#加工机器"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><section><h3 id="熔炉烟熏炉与高炉">熔炉、烟熏炉与高炉<a class="anchor" href="#熔炉烟熏炉与高炉"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器</th><th>主要输出</th><th>处理速度</th><th>备注</th></tr></thead><tbody><tr><td>普通熔炉阵列</td><td>石头、平滑石、玻璃、红砖、陶瓦、绿色染料、木炭、平滑玄武岩、熟食等</td><td>10 秒/件/炉</td><td>顶部进原料、侧面进燃料、底部出成品；适用配方最广。</td></tr><tr><td>烟熏炉阵列</td><td>熟肉、熟鱼、烤马铃薯、干海带</td><td>5 秒/件/炉</td><td>只处理食物，吞吐与耗燃料速度都是普通熔炉两倍。</td></tr><tr><td>高炉阵列</td><td>金属矿物、远古残骸、可回收金属装备</td><td>5 秒/件/炉</td><td>不处理石头、沙、黏土和食物。</td></tr><tr><td>超级熔炉</td><td>上述任意大批量产品</td><td>取决于并联炉数与物流</td><td>漏斗矿车均分输入，底部漏斗汇总；区块卸载后暂停。</td></tr><tr><td>熔炉经验银行</td><td>经验</td><td>随熔炼积累</td><td>漏斗取走成品不会清空炉内累计经验，最终仍需玩家手取成品或破坏炉子。</td></tr></tbody></table></section><section><h3 id="自动炼药机">自动炼药机<a class="anchor" href="#自动炼药机"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><p>自动炼药机负责流程编排，不会让原料凭空再生。</p><ul>
+<li>顶部漏斗加入药材，侧面加入瓶和烈焰粉。</li>
+<li>底部漏斗必须在中间步骤锁住，否则会提前抽走半成品。</li>
+<li>一次炼制可处理三瓶，药水不可堆叠，仓储通常比炼制速度更早成为瓶颈。</li>
+<li>可自动酿造的药水类型包括夜视、隐身、跳跃、抗火、迅捷、迟缓、水肺、治疗、伤害、剧毒、再生、力量、虚弱、缓降、神龟，以及虫蚀、渗浆、盘丝和蓄风。</li>
+<li>火药、龙息可继续加工为喷溅、滞留药水和药箭。</li>
+</ul></section><section><h3 id="合成器生产线">合成器生产线<a class="anchor" href="#合成器生产线"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><p><a href="https://minecraft.wiki/w/Crafter">合成器</a>自 Java 1.21 起让大量“农场成品压缩”真正全自动化。常见产品线包括：</p><ul>
+<li>铁、金、铜的粒、锭、块互转；</li>
+<li>骨头转骨粉，西瓜片还原西瓜；</li>
+<li>竹块、干海带块、蜂蜜块、蜜脾块；</li>
+<li>雪球转雪块，冰转浮冰再转蓝冰；</li>
+<li>紫水晶碎片、滴水石锥、黏土球和红砖压块；</li>
+<li>纸、书、烟花火箭、TNT、金苹果、金胡萝卜；</li>
+<li>漏斗、活塞、发射器、铁轨等批量元件。</li>
+</ul><p>合成器不能替代切石机、铁砧、砂轮、锻造台、附魔台、织布机和制图台的玩家 GUI 操作。</p></section></section>
+<section><h2 id="仓储分类与运输基础设施">仓储、分类与运输基础设施<a class="anchor" href="#仓储分类与运输基础设施"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><p>这些装置通常不净产资源，但决定大型生电基地是否能稳定运行。</p><section><h3 id="存储介质">存储介质<a class="anchor" href="#存储介质"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>介质</th><th>容量或用途</th><th>自动化特性</th></tr></thead><tbody><tr><td>箱子、陷阱箱、木桶</td><td>常规散件仓储</td><td>均可用漏斗输入输出；陷阱箱打开时的红石信号可能意外锁住附近漏斗。</td></tr><tr><td>铜箱子</td><td>常规仓储与铜傀儡输入端</td><td>氧化阶段不改变容量；可组成大箱子并用蜜脾打蜡。</td></tr><tr><td>潜影盒</td><td>27 槽可移动仓储</td><td>发射器可放置，活塞推动会使其带内容物掉落，适合自动装卸箱。</td></tr><tr><td>饰纹陶罐</td><td>单一物品的一整组</td><td>无 GUI，可由漏斗/投掷器输入和漏斗输出，适合单物品缓冲。</td></tr><tr><td>展示架</td><td>3 个可展示堆叠</td><td>漏斗可交互，比较器可读取三个槽位状态；与快捷栏交换仍需玩家。</td></tr><tr><td>雕纹书架</td><td>6 本书类物品</td><td>可由漏斗交互，可兼作书类过滤与红石状态存储。</td></tr><tr><td>末影箱</td><td>每名玩家独立的 27 槽</td><td>漏斗和投掷器不能交互，只适合人工跨地点存取。</td></tr></tbody></table></section><section><h3 id="分类与运输机器">分类与运输机器<a class="anchor" href="#分类与运输机器"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器</th><th>处理对象或结果</th><th>核心边界</th></tr></thead><tbody><tr><td>单物品漏斗分类器</td><td>将可堆叠物按类型分箱</td><td>普通漏斗吞吐为 2.5 件/秒；模板必须与目标物可堆叠，16 堆叠物需不同配比。</td></tr><tr><td>多物品分类器</td><td>多种物品共享箱列</td><td>密度高，但时序、模板保持、回流和溢出保护更复杂。</td></tr><tr><td>不可堆叠物分离器</td><td>工具、装备、药水、潜影盒等</td><td>利用比较器信号强度先粗分，不会自动识别每种附魔和耐久。</td></tr><tr><td>铜傀儡分类区</td><td>从铜箱子取物并尝试送入普通/陷阱箱</td><td>每次最多取 16 个；Java 会忽略耐久、附魔、名称、药水内容等差异，不能代替精确的物品组件分类。</td></tr><tr><td>潜影盒装载机</td><td>散件变成满潜影盒</td><td>发射器放盒，漏斗装填，比较器检测，活塞打掉后收集。</td></tr><tr><td>潜影盒卸载机</td><td>满盒拆成散件并回收空盒</td><td>发射器放盒，底部漏斗抽空，比较器检测后活塞打掉。</td></tr><tr><td>水道/冰道</td><td>大批量掉落物运输</td><td>吞吐高、实体可合堆；下界不可用水，掉落物在已加载区块中约 5 分钟后消失。</td></tr><tr><td>漏斗管</td><td>方向确定的短距离物流</td><td>简单但铁耗和服务器开销较高；大规模使用要控制常开漏斗数量。</td></tr><tr><td>漏斗矿车</td><td>高速拾取、炉组均分、隔方块收获</td><td>Java 从上方容器抽取很快，但最终卸货仍受下方漏斗速度影响。</td></tr><tr><td>投掷器管/电梯</td><td>水平或向上输送物品</td><td>需要时钟；Java 投掷器受准连接影响。</td></tr><tr><td>铁路批运</td><td>箱子矿车和漏斗矿车远距离运输</td><td>需要完整加载线路、可靠装卸站和空车返回逻辑。</td></tr><tr><td>传送门物流</td><td>跨维度运输和下界 8:1 距离压缩</td><td>要精确设计门链接、接收端和区块票；掉落物仍会超时。</td></tr><tr><td>自动垃圾处理</td><td>销毁溢出物</td><td>岩浆、仙人掌、火或虚空都不可恢复，必须放在溢出保护之后。</td></tr></tbody></table></section></section>
+<section><h2 id="区块加载与开关机设施">区块加载与开关机设施<a class="anchor" href="#区块加载与开关机设施"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>设施</th><th>作用</th><th>Java 26.2 注意事项</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Chunk_loader">下界传送门加载器</a></td><td>实体穿门后给目的地生成区块票</td><td>每隔不超过 15 秒让实体往返穿门可持续加载两侧；1.21.2 后矿车穿门冷却大幅缩短。</td></tr><tr><td>末影珍珠加载器</td><td>珍珠所在区块保持实体处理</td><td>珍珠绑定投掷玩家；玩家离线时珍珠消失并停止加载，重新登录恢复。</td></tr><tr><td>末地传送门/折跃门加载</td><td>加载固定出口附近区块</td><td>位置受传送门结构限制，不如珍珠灵活。</td></tr><tr><td><code>/forceload</code></td><td>命令强制加载</td><td>需要权限，不属于默认无作弊生存方案。</td></tr><tr><td>怪物开关（Mob Switch）</td><td>占满怪物上限，临时关闭自然敌对生成</td><td>是开关设施而非资源农场；必须使用计入上限且不会消失的合适生物，并正确加载。</td></tr><tr><td>总控与溢出停机</td><td>库存满时关闭上游时钟、刷怪或收割</td><td>能防止掉落实体堆积、熔岩销毁和服务器卡顿，是大型机器必要组成。</td></tr></tbody></table><p>传送门加载器可以维持熔炉、红石、村民 AI、猪灵以物易物、铁场和 1.21.5 之后的随机刻农场，但<strong>不能替代自然刷怪所需的附近玩家</strong>。</p></section>
+<section><h2 id="爆破采掘与世界工程">爆破、采掘与世界工程<a class="anchor" href="#爆破采掘与世界工程"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机器</th><th>处理对象/结果</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><a href="https://minecraft.wiki/w/Tutorial:Blast_chamber">爆破室</a></td><td>圆石、玄武岩、木材等方块流变成掉落物</td><td>加工基础设施</td><td>Java 1.14 起 TNT 破坏的方块会 100% 掉落，但后续爆炸仍可能摧毁掉落物。</td></tr><tr><td>消耗式 TNT 爆破线</td><td>库存 TNT 转为点燃实体</td><td>正常机制、耗材型</td><td>合成器可用火药和沙自动合成 TNT，发射器负责点燃。</td></tr><tr><td>TNT 复制爆破室</td><td>不消耗库存 TNT 持续爆破</td><td>漏洞型</td><td>只复制点燃的 TNT 实体，不产可拾取 TNT；Paper 等服务端常禁用。</td></tr><tr><td>隧道掘进机</td><td>开隧道、暴露远古残骸和矿石</td><td>世界工程</td><td>处理有限地形，不使矿物可再生；远古残骸因高爆抗通常保留待挖。</td></tr><tr><td>自动采石机/Quarry</td><td>分层移除地形并尝试回收方块</td><td>世界工程</td><td>无时运/精准采集，遇黑曜石、基岩等会残留或卡机。</td></tr><tr><td>世界吞噬者</td><td>清空大体积地形、制作空置域和工程坑</td><td>世界工程、常依赖漏洞</td><td>目标是清场而非收集，大量掉落物会被后续爆炸摧毁。</td></tr><tr><td>液体清除器</td><td>移除水或熔岩</td><td>世界工程</td><td>常用海绵、砂墙或飞行扫掠器，为神殿、空置域和吞噬者施工。</td></tr><tr><td>基岩破坏机</td><td>移除基岩，不产生物品</td><td>漏洞型基础设施</td><td>对版本、朝向和时序高度敏感。</td></tr><tr><td>更新抑制/特殊方块状态设施</td><td>制造非常规更新结果</td><td>高度版本敏感</td><td>很多历史设计已被修复；只能按目标版本单独验证，不属于稳定资源生产机制。</td></tr></tbody></table></section>
+<section><h2 id="钓鱼附魔与经验">钓鱼、附魔与经验<a class="anchor" href="#钓鱼附魔与经验"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><section><h3 id="钓鱼">钓鱼<a class="anchor" href="#钓鱼"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><p>钓鱼可以重复取得鱼类、经验、附魔弓、附魔书、附魔钓竿、命名牌、鹦鹉螺壳、鞍和垃圾池物品，但收杆需要玩家动作。自 Java 1.16 起，宝藏池要求浮标周围满足开放水域判定，所以老式“一格水 AFK 宝藏钓鱼机”不能直接用于 26.2。</p></section><section><h3 id="经验来源">经验来源<a class="anchor" href="#经验来源"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>经验设施</th><th>同时产物</th><th>操作要求</th></tr></thead><tbody><tr><td>末影人塔</td><td>末影珍珠</td><td>玩家击杀，经验吞吐高</td></tr><tr><td>守卫者塔</td><td>海晶材料、鱼</td><td>玩家击杀或经验汇聚设计</td></tr><tr><td>金塔</td><td>金、腐肉</td><td>玩家击杀可同时拿经验和稀有掉落</td></tr><tr><td>刷怪笼/通用塔</td><td>对应生物掉落</td><td>玩家最后一击</td></tr><tr><td>袭击/试炼</td><td>图腾、绿宝石、钥匙等</td><td>玩家参与触发和清怪</td></tr><tr><td>熔炉经验银行</td><td>熔炼成品</td><td>生产可自动，最终经验必须由玩家取出</td></tr><tr><td>村民交易</td><td>商品与绿宝石循环</td><td>必须操作 GUI</td></tr><tr><td>钓鱼</td><td>鱼、宝藏和垃圾</td><td>必须抛竿与收杆</td></tr><tr><td>幽匿储能</td><td>幽匿块</td><td>先把生物经验转成幽匿，再由玩家挖掘</td></tr><tr><td>附魔之瓶</td><td>可储存的经验瓶</td><td>由牧师交易，使用时释放经验</td></tr></tbody></table></section><section><h3 id="附魔可再生边界">附魔可再生边界<a class="anchor" href="#附魔可再生边界"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><ul>
+<li>灵魂疾行可由猪灵以物易物无限取得。</li>
+<li>大多数普通和宝藏附魔可通过附魔台、图书管理员或钓鱼重复取得。</li>
+<li>迅捷潜行仍依赖远古城市有限战利品。</li>
+<li>风爆依赖不祥宝库；固定玩家的固定宝库不可重复开启，因此不属于普通单人生存中的无限附魔。128 个 UUID 的多人记录边界不改变这一实用分类。</li>
+</ul></section></section>
+<section><h2 id="正常机制下不能无限刷什么">正常机制下不能无限刷什么<a class="anchor" href="#正常机制下不能无限刷什么"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><p>“世界无限大，所以总能继续探索”不等于同一资源点能再生，也不等于存在生电农场。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>类别</th><th>典型不可再生物</th><th>原因</th></tr></thead><tbody><tr><td>原始矿物</td><td>钻石、远古残骸、下界合金原料、各类矿石块和原矿</td><td>只能继续开采有限地形，没有正常净生成机制</td></tr><tr><td>末地有限物</td><td>龙蛋、龙首、鞘翅</td><td>龙蛋只在首次击杀生成，龙首和鞘翅来自有限结构</td></tr><tr><td>海洋结构物</td><td>海洋之心、海绵、湿海绵</td><td>结构或远古守卫者数量有限；湿海绵只是可反复烘干使用</td></tr><tr><td>远古城市战利品</td><td>回响碎片、唱片残片 5、唱片 5、迅捷潜行</td><td>仅来自结构战利品</td></tr><tr><td>宝库限领物</td><td>沉重核心、部分唱片/模板、风爆</td><td>固定玩家对同一宝库通常只能开一次</td></tr><tr><td>结构稀有战利品</td><td>附魔金苹果、唱片 <code>Bounce</code> 等</td><td><code>Bounce</code> 仅来自硫黄洞穴废弃矿井的运输矿车；这类战利品没有正常再生机制</td></tr><tr><td>坐骑结构装备</td><td>铜/铁/金/钻石/下界合金马铠；全部鹦鹉螺铠</td><td>除皮革马铠外依赖有限结构战利品或其升级；从已装备生物取回只是返还，不是净生成</td></tr><tr><td>考古物</td><td>陶片及考古独占战利品</td><td>可疑沙/沙砾不会重新生成战利品</td></tr><tr><td>有限植物</td><td>枯萎的灌木、孢子花</td><td>无正常生长、骨粉复制或稳定交易来源</td></tr><tr><td>26.2 地形材料</td><td>朱砂及其建筑系列</td><td>硫黄可通过尖锥再生，但朱砂没有对应生产机</td></tr><tr><td>天然基底石材</td><td>下界岩、深板岩、凝灰岩、方解石及其有限底材系列</td><td>可继续探索开采，但没有正常无限净生成机制</td></tr><tr><td>不可取得方块</td><td>紫水晶母岩、普通/试炼刷怪笼、宝库、末地传送门框架、强化深板岩、基岩</td><td>生存中没有正常物品形态掉落</td></tr></tbody></table><p>例外说明：钻石装备可以通过村民交易重复购买，极低概率穿戴钻石装备的怪物也可能掉装备；这不代表钻石本身可无限生产。</p></section>
+<section><h2 id="漏洞与非常规边界单独归档">漏洞与非常规边界单独归档<a class="anchor" href="#漏洞与非常规边界单独归档"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>机制</th><th>能处理或复制什么</th><th>26.2 使用风险</th></tr></thead><tbody><tr><td>TNT 实体复制</td><td>为爆破室、树场、隧道机和世界吞噬者提供无限点燃 TNT</td><td>原版可能仍可用，但不是预期机制，服务端常修复</td></tr><tr><td>重力方块复制</td><td>沙、红沙、沙砾、混凝土粉末等</td><td>常利用末地传送门；会改变这些资源的正常可再生性结论</td></tr><tr><td>铁轨/地毯等物品复制</td><td>对应物品</td><td>兼容性记录零散，版本和服务端差异大</td></tr><tr><td>虚空交易</td><td>绕过村民库存或补货</td><td>非预期行为，不应作为默认交易产能依据</td></tr><tr><td>存档/容器回滚</td><td>理论上可复制任意物品</td><td>有坏档和服务器处罚风险，不属于生电生产线</td></tr><tr><td>宝库 UUID 记录边界</td><td>让至少 129 名真实玩家轮换宝库记录</td><td>属于固定容量记录的多人边界，不是物品复制漏洞；不应据此把钻石或宝库限领物标为普通单人可再生</td></tr></tbody></table><p>潜影贝被潜影弹命中后复制、盘丝效果生成蜘蛛网、泥巴转黏土和试炼刷怪笼冷却都是正式机制，不属于复制漏洞。</p></section>
+<section><h2 id="版本迁移检查表">版本迁移检查表<a class="anchor" href="#版本迁移检查表"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>版本</th><th>对生电设计的主要影响</th></tr></thead><tbody><tr><td>1.14</td><td>TNT 破坏方块改为 100% 掉落，现代爆破室开始实用化。</td></tr><tr><td>1.16</td><td>旧式 Java 零刻甘蔗机失效；钓鱼宝藏要求开放水域。</td></tr><tr><td>1.17</td><td>加入紫水晶、滴水石及炼药锅熔岩再生机制。</td></tr><tr><td>1.19</td><td>加入泥巴/黏土转换和幽匿生产链。</td></tr><tr><td>1.20.2</td><td>重复治愈村民不再叠加旧式巨大折扣；铁傀儡生成尝试时序也有变化。</td></tr><tr><td>1.20.5</td><td>出生区块默认实体处理范围曾缩到 3×3，旧 19×19 规划失效。</td></tr><tr><td>1.21</td><td>合成器正式加入；袭击改为不祥之瓶、不祥之兆与袭击之兆流程。</td></tr><tr><td>1.21.2</td><td>末影珍珠可加载区块；矿车/船穿传送门冷却大幅缩短。</td></tr><tr><td>1.21.5</td><td>实体处理区块无需附近玩家也可随机刻，区块加载器开始能远程维持作物和滴水石等。</td></tr><tr><td>1.21.6</td><td>鞍变为可合成物，旧版“只能从战利品、钓鱼或交易取得”的资料过时。</td></tr><tr><td>1.21.9</td><td>出生区块与 <code>spawnChunkRadius</code> 被完全移除；加入铜傀儡、铜箱子等物流设施。</td></tr><tr><td>1.21.11</td><td>游戏规则统一为命名空间 snake_case；新增或调整多种沙漠、水生和亡灵生成。</td></tr><tr><td>26.1</td><td>金蒲公英可锁定多数幼体年龄，命名牌变为可合成物。</td></tr><tr><td>26.2</td><td>加入硫黄洞穴、硫黄尖锥、硫方怪和烈性硫黄；硫方怪会竞争敌对怪物上限。</td></tr></tbody></table></section>
+<section><h2 id="规划一座生电基地的推荐顺序">规划一座生电基地的推荐顺序<a class="anchor" href="#规划一座生电基地的推荐顺序"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><ol>
+<li>先完成村民繁殖、铁场、基础作物田和简易经验源。</li>
+<li>建立甘蔗、竹子、南瓜/西瓜、蜂蜜、羊毛与苔藓骨粉等低风险全自动农场。</li>
+<li>建金塔并接猪灵以物易物，解锁石英、黑石、沙砾、灵魂沙和哭泣的黑曜石工业。</li>
+<li>补齐苦力怕、史莱姆、守卫者、烈焰人、凋灵骷髅和末影人等专用塔。</li>
+<li>用合成器、超级熔炉、单物品分类、潜影盒装卸和溢出停机把分散的农场连成生产系统。</li>
+<li>最后再建设袭击塔、潜影贝农场、凋灵笼、世界吞噬者等高风险或版本敏感工程。</li>
+</ol><p>选择具体教程时至少核对：<strong>Java/Bedrock、精确游戏版本、单机/服务器、是否依赖 TNT 复制、是否要求特定难度和游戏规则、是否允许区块加载器</strong>。</p></section>
+<section><h2 id="主要资料来源">主要资料来源<a class="anchor" href="#主要资料来源"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><section><h3 id="版本与总表">版本与总表<a class="anchor" href="#版本与总表"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><ul>
+<li><a href="https://www.minecraft.net/en-us/article/minecraft-java-edition-26-2">Minecraft Java Edition 26.2 官方更新说明</a></li>
+<li><a href="https://minecraft.wiki/w/Java_Edition_26.2">Java Edition 26.2 - Minecraft Wiki</a></li>
+<li><a href="https://minecraft.wiki/w/List_of_renewable_resources">可再生资源总表</a></li>
+<li><a href="https://minecraft.wiki/w/Non-renewable_resource">不可再生资源</a></li>
+<li><a href="https://minecraft.wiki/w/Farming">Farming 总览</a></li>
+</ul></section><section><h3 id="底层机制与基础设施">底层机制与基础设施<a class="anchor" href="#底层机制与基础设施"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><ul>
+<li><a href="https://minecraft.wiki/w/Tutorial:Chunk_loader">区块加载器</a></li>
+<li><a href="https://minecraft.wiki/w/Spawn_chunk">已移除的出生区块机制</a></li>
+<li><a href="https://minecraft.wiki/w/Random_Tick">随机刻</a></li>
+<li><a href="https://minecraft.wiki/w/Mob_spawning">生物生成</a></li>
+<li><a href="https://minecraft.wiki/w/Crafter">合成器</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Automatic_smelting">自动熔炼</a></li>
+<li><a href="https://minecraft.wiki/w/Brewing">炼药</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Hopper">漏斗与分类器</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Item_transportation">物品运输</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Blast_chamber">爆破室</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Block_and_item_duplication">方块与物品复制</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Soul_Soil_farming">灵魂土农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Dirt_farming">泥土农场</a></li>
+</ul></section><section><h3 id="主要农场入口">主要农场入口<a class="anchor" href="#主要农场入口"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h3><ul>
+<li><a href="https://minecraft.wiki/w/Tutorial:Mob_farm">通用生物农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Animal_farming">动物养殖</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Crop_farming">作物农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Tree_farming">树木农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Bone_Meal_farming">骨粉农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Iron_golem_farming">铁傀儡农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Zombified_Piglin_farming">僵尸猪灵农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Guardian_farming">守卫者农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Raid_farming">袭击农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Enderman_farming">末影人农场</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Shulker_farming">潜影贝农场</a></li>
+<li><a href="https://minecraft.wiki/w/Trading">村民交易</a></li>
+<li><a href="https://minecraft.wiki/w/Bartering">猪灵以物易物</a></li>
+<li><a href="https://minecraft.wiki/w/Trial_Spawner">试炼刷怪笼</a></li>
+<li><a href="https://minecraft.wiki/w/Vault">宝库</a></li>
+<li><a href="https://minecraft.wiki/w/Sulfur_Spike">硫黄尖锥</a></li>
+<li><a href="https://minecraft.wiki/w/Wandering_Trader">流浪商人</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Frog_farming">青蛙养殖</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Axolotl_farming">美西螈养殖</a></li>
+<li><a href="https://minecraft.wiki/w/Tutorial:Skeleton_horse_farming">骷髅马陷阱</a></li>
+</ul></section></section>
+<section><h2 id="文档边界">文档边界<a class="anchor" href="#文档边界"><span class="anchor-icon" data-pagefind-ignore="">#</span></a></h2><p>本文适合作为“该做什么机器、能拿到什么物品”的调研索引，不是逐方块搭建教程。红石更新顺序、刷怪平台高度图、传送门链接、村庄判定、效率数据与材料清单，应以目标版本下经过实机验证的具体设计为准。</p><p>当后续正式版发布时，优先复查四类高风险设施：袭击塔、村民系统、凋灵笼、TNT/飞行器工程；其次复查自然生成范围、战利品表、区块票和随机刻规则。</p></section>  </div> <script type="module">document.addEventListener("click",function(s){const t=s.target;if(t&&t.classList.contains("copy-btn")){const c=t.closest("pre")?.querySelector("code"),i=Array.from(c?.querySelectorAll(".code:not(summary *)")??[]).map(e=>e.textContent).map(e=>e===`
+`?"":e).join(`
+`);navigator.clipboard.writeText(i);const o=t.getAttribute("data-timeout-id");o&&clearTimeout(parseInt(o)),t.classList.add("success");const n=setTimeout(()=>{t.classList.remove("success")},1e3);t.setAttribute("data-timeout-id",n.toString())}});</script> <div class="relative transition overflow-hidden bg-[var(--license-block-bg)] py-5 px-6 mb-6 rounded-xl license-container onload-animation"> <div class="transition font-bold text-black/75 dark:text-white/75"> Minecraft Java 版生电机器与可刷物品全景调研（截至 26.2） </div> <a href="https://fuwari.vercel.app/posts/minecraft/minecraft-technical-farms-research/" class="link text-[var(--primary)]"> https://fuwari.vercel.app/posts/minecraft/minecraft-technical-farms-research/ </a> <div class="flex gap-6 mt-2"> <div> <div class="transition text-black/30 dark:text-white/30 text-sm">作者</div> <div class="transition text-black/75 dark:text-white/75 line-clamp-2">disparaître</div> </div> <div> <div class="transition text-black/30 dark:text-white/30 text-sm">发布于</div> <div class="transition text-black/75 dark:text-white/75 line-clamp-2">2026-07-25</div> </div> <div> <div class="transition text-black/30 dark:text-white/30 text-sm">许可协议</div> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" class="link text-[var(--primary)] line-clamp-2">CC BY-NC-SA 4.0</a> </div> </div> <svg width="0.97em" height="1em" class="transition text-[15rem] absolute pointer-events-none right-6 top-1/2 -translate-y-1/2 text-black/5 dark:text-white/5" data-icon="fa6-brands:creative-commons">   <symbol id="ai:fa6-brands:creative-commons" viewBox="0 0 496 512"><path fill="currentColor" d="m245.83 214.87l-33.22 17.28c-9.43-19.58-25.24-19.93-27.46-19.93c-22.13 0-33.22 14.61-33.22 43.84c0 23.57 9.21 43.84 33.22 43.84c14.47 0 24.65-7.09 30.57-21.26l30.55 15.5c-6.17 11.51-25.69 38.98-65.1 38.98c-22.6 0-73.96-10.32-73.96-77.05c0-58.69 43-77.06 72.63-77.06c30.72-.01 52.7 11.95 65.99 35.86m143.05 0l-32.78 17.28c-9.5-19.77-25.72-19.93-27.9-19.93c-22.14 0-33.22 14.61-33.22 43.84c0 23.55 9.23 43.84 33.22 43.84c14.45 0 24.65-7.09 30.54-21.26l31 15.5c-2.1 3.75-21.39 38.98-65.09 38.98c-22.69 0-73.96-9.87-73.96-77.05c0-58.67 42.97-77.06 72.63-77.06c30.71-.01 52.58 11.95 65.56 35.86M247.56 8.05C104.74 8.05 0 123.11 0 256.05c0 138.49 113.6 248 247.56 248c129.93 0 248.44-100.87 248.44-248c0-137.87-106.62-248-248.44-248m.87 450.81c-112.54 0-203.7-93.04-203.7-202.81c0-105.42 85.43-203.27 203.72-203.27c112.53 0 202.82 89.46 202.82 203.26c-.01 121.69-99.68 202.82-202.84 202.82"/></symbol><use href="#ai:fa6-brands:creative-commons"></use>  </svg> </div> </div> </div> <div class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full"> <a href="/posts/minecraft/mc-pearl-cannon-research/" class="w-full font-bold overflow-hidden active:scale-95"> <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-start gap-4"> <svg width="1em" height="1em" class="text-[2rem] text-[var(--primary)]" data-icon="material-symbols:chevron-left-rounded">   <symbol id="ai:material-symbols:chevron-left-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="m10.8 12l3.9 3.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275l-4.6-4.6q-.15-.15-.212-.325T8.425 12t.063-.375t.212-.325l4.6-4.6q.275-.275.7-.275t.7.275t.275.7t-.275.7z"/></symbol><use href="#ai:material-symbols:chevron-left-rounded"></use>  </svg> <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75"> 从 FTL 到弱加载与空爆：Minecraft Java 珍珠炮技术谱系 </div> </div> </a> <a href="/posts/coding-agent/opencode/" class="w-full font-bold overflow-hidden active:scale-95"> <div class="btn-card rounded-2xl w-full h-[3.75rem] max-w-full px-4 flex items-center !justify-end gap-4"> <div class="overflow-hidden transition overflow-ellipsis whitespace-nowrap max-w-[calc(100%_-_3rem)] text-black/75 dark:text-white/75"> OpenCode &amp; Oh My OpenAgent 完整部署文档 </div> <svg width="1em" height="1em" viewBox="0 0 24 24" class="text-[2rem] text-[var(--primary)]" data-icon="material-symbols:chevron-right-rounded">   <use href="#ai:material-symbols:chevron-right-rounded"></use>  </svg> </div> </a> </div>  <div class="footer col-span-2 onload-animation hidden lg:block"> <!--<div class="border-t border-[var(&#45;&#45;primary)] mx-16 border-dashed py-8 max-w-[var(&#45;&#45;page-width)] flex flex-col items-center justify-center px-6">--><div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div> <!--<div class="transition bg-[oklch(92%_0.01_var(&#45;&#45;hue))] dark:bg-black rounded-2xl py-8 mt-4 mb-8 flex flex-col items-center justify-center px-6">--> <div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6"> <div class="transition text-50 text-sm text-center">
+&copy; <span id="copyright-year">2026</span> disparaître. All Rights Reserved. /
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="/rss.xml">RSS</a> /
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="/sitemap-index.xml">Sitemap</a><br>
+Powered by
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a> </div> </div> </div> </div> </main> <div class="footer col-span-2 onload-animation block lg:hidden"> <!--<div class="border-t border-[var(&#45;&#45;primary)] mx-16 border-dashed py-8 max-w-[var(&#45;&#45;page-width)] flex flex-col items-center justify-center px-6">--><div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div> <!--<div class="transition bg-[oklch(92%_0.01_var(&#45;&#45;hue))] dark:bg-black rounded-2xl py-8 mt-4 mb-8 flex flex-col items-center justify-center px-6">--> <div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6"> <div class="transition text-50 text-sm text-center">
+&copy; <span id="copyright-year">2026</span> disparaître. All Rights Reserved. /
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="/rss.xml">RSS</a> /
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="/sitemap-index.xml">Sitemap</a><br>
+Powered by
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
+<a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a> </div> </div> </div> </div> <!-- There can't be a filter on parent element, or it will break `fixed` --><div class="back-to-top-wrapper hidden lg:block" data-astro-cid-eymb5ayk> <div id="back-to-top-btn" class="back-to-top-btn hide flex items-center rounded-2xl overflow-hidden transition" onclick="backToTop()" data-astro-cid-eymb5ayk> <button aria-label="Back to Top" class="btn-card h-[3.75rem] w-[3.75rem]" data-astro-cid-eymb5ayk> <svg width="1em" height="1em" class="mx-auto" data-astro-cid-eymb5ayk="true" data-icon="material-symbols:keyboard-arrow-up-rounded">   <symbol id="ai:material-symbols:keyboard-arrow-up-rounded" viewBox="0 0 24 24"><path fill="currentColor" d="m12 10.8l-3.9 3.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.6-4.6q.3-.3.7-.3t.7.3l4.6 4.6q.275.275.275.7t-.275.7t-.7.275t-.7-.275z"/></symbol><use href="#ai:material-symbols:keyboard-arrow-up-rounded"></use>  </svg> </button> </div> </div>  <script>
+function backToTop() {
+    window.scroll({ top: 0, behavior: 'smooth' });
+}
+</script> </div> </div>  <div class="absolute w-full z-0 hidden 2xl:block"> <div class="relative max-w-[var(--page-width)] mx-auto"> <!-- TOC component --> <div id="toc-wrapper" class="hidden lg:block transition absolute top-0 -right-[var(--toc-width)] w-[var(--toc-width)] items-center toc-hide"> <div id="toc-inner-wrapper" class="fixed top-14 w-[var(--toc-width)] h-[calc(100vh_-_20rem)] overflow-y-scroll overflow-x-hidden hide-scrollbar"> <div id="toc" class="w-full h-full transition-swup-fade "> <div class="h-8 w-full"></div> <table-of-contents class="group"><a href="#结论先行" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">1</div><div class="transition text-sm text-50">结论先行</div></a><a href="#调研口径与图例" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">2</div><div class="transition text-sm text-50">调研口径与图例</div></a><a href="#自动化等级" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">自动化等级</div></a><a href="#附加限制" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">附加限制</div></a><a href="#运行机器前必须知道的规则" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">3</div><div class="transition text-sm text-50">运行机器前必须知道的规则</div></a><a href="#高频资源反查表" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">4</div><div class="transition text-sm text-50">高频资源反查表</div></a><a href="#作物与植物生产线" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">5</div><div class="transition text-sm text-50">作物与植物生产线</div></a><a href="#耕地柱状和果实作物" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">耕地、柱状和果实作物</div></a><a href="#花苔藓菌类与水生植物" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">花、苔藓、菌类与水生植物</div></a><a href="#树场与下界巨型菌" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">树场与下界巨型菌</div></a><a href="#动物被动生物与活体采集" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">6</div><div class="transition text-sm text-50">动物、被动生物与活体采集</div></a><a href="#主世界敌对生物农场" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">7</div><div class="transition text-sm text-50">主世界敌对生物农场</div></a><a href="#药水效果衍生农场" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">药水效果衍生农场</div></a><a href="#下界生产线" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">8</div><div class="transition text-sm text-50">下界生产线</div></a><a href="#猪灵以物易物完整产物" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">猪灵以物易物完整产物</div></a><a href="#末地首领与特殊掉落" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">9</div><div class="transition text-sm text-50">末地、首领与特殊掉落</div></a><a href="#村庄袭击与试炼系统" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">10</div><div class="transition text-sm text-50">村庄、袭击与试炼系统</div></a><a href="#默认村民交易能够再生的主要物品" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">默认村民交易能够再生的主要物品</div></a><a href="#流浪商人补齐的低吞吐资源" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">流浪商人补齐的低吞吐资源</div></a><a href="#方块生成器与材料转换机" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">11</div><div class="transition text-sm text-50">方块生成器与材料转换机</div></a><a href="#硫黄与朱砂的-262-边界" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">硫黄与朱砂的 26.2 边界</div></a><a href="#食品燃料与骨粉闭环" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">12</div><div class="transition text-sm text-50">食品、燃料与骨粉闭环</div></a><a href="#加工机器" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">13</div><div class="transition text-sm text-50">加工机器</div></a><a href="#熔炉烟熏炉与高炉" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">熔炉、烟熏炉与高炉</div></a><a href="#自动炼药机" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">自动炼药机</div></a><a href="#合成器生产线" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">合成器生产线</div></a><a href="#仓储分类与运输基础设施" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">14</div><div class="transition text-sm text-50">仓储、分类与运输基础设施</div></a><a href="#存储介质" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">存储介质</div></a><a href="#分类与运输机器" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">分类与运输机器</div></a><a href="#区块加载与开关机设施" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">15</div><div class="transition text-sm text-50">区块加载与开关机设施</div></a><a href="#爆破采掘与世界工程" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">16</div><div class="transition text-sm text-50">爆破、采掘与世界工程</div></a><a href="#钓鱼附魔与经验" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">17</div><div class="transition text-sm text-50">钓鱼、附魔与经验</div></a><a href="#钓鱼" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">钓鱼</div></a><a href="#经验来源" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">经验来源</div></a><a href="#附魔可再生边界" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">附魔可再生边界</div></a><a href="#正常机制下不能无限刷什么" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">18</div><div class="transition text-sm text-50">正常机制下不能无限刷什么</div></a><a href="#漏洞与非常规边界单独归档" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">19</div><div class="transition text-sm text-50">漏洞与非常规边界单独归档</div></a><a href="#版本迁移检查表" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">20</div><div class="transition text-sm text-50">版本迁移检查表</div></a><a href="#规划一座生电基地的推荐顺序" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">21</div><div class="transition text-sm text-50">规划一座生电基地的推荐顺序</div></a><a href="#主要资料来源" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">22</div><div class="transition text-sm text-50">主要资料来源</div></a><a href="#版本与总表" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">版本与总表</div></a><a href="#底层机制与基础设施" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">底层机制与基础设施</div></a><a href="#主要农场入口" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold ml-4"><div class="transition w-2 h-2 rounded-[0.1875rem] bg-[var(--toc-badge-bg)]"></div></div><div class="transition text-sm text-50">主要农场入口</div></a><a href="#文档边界" class="px-2 flex gap-2 relative transition w-full min-h-9 rounded-xl
+        hover:bg-[var(--toc-btn-hover)] active:bg-[var(--toc-btn-active)] py-2
+    "><div class="transition w-5 h-5 shrink-0 rounded-lg text-xs flex items-center justify-center font-bold bg-[var(--toc-badge-bg)] text-[var(--btn-content)]">23</div><div class="transition text-sm text-50">文档边界</div></a><div id="active-indicator" style="opacity: 0" class="-z-10 absolute bg-[var(--toc-btn-hover)] left-0 right-0 rounded-xl transition-all group-hover:bg-transparent border-2 border-[var(--toc-btn-hover)] group-hover:border-[var(--toc-btn-active)] border-dashed"></div></table-of-contents><script type="module">class l extends HTMLElement{tocEl=null;visibleClass="visible";observer;anchorNavTarget=null;headingIdxMap=new Map;headings=[];sections=[];tocEntries=[];active=[];activeIndicator=null;constructor(){super(),this.observer=new IntersectionObserver(this.markVisibleSection,{threshold:0})}markVisibleSection=t=>{t.forEach(e=>{const i=e.target.children[0]?.getAttribute("id"),s=i?this.headingIdxMap.get(i):void 0;s!=null&&(this.active[s]=e.isIntersecting),e.isIntersecting&&this.anchorNavTarget==e.target.firstChild&&(this.anchorNavTarget=null)}),this.active.includes(!0)||this.fallback(),this.update()};toggleActiveHeading=()=>{let t=this.active.length-1,e=this.active.length-1,i=-1;for(;t>=0&&!this.active[t];)this.tocEntries[t].classList.remove(this.visibleClass),t--;for(;t>=0&&this.active[t];)this.tocEntries[t].classList.add(this.visibleClass),e=Math.min(e,t),i=Math.max(i,t),t--;for(;t>=0;)this.tocEntries[t].classList.remove(this.visibleClass),t--;if(e>i)this.activeIndicator?.setAttribute("style","opacity: 0");else{let s=this.tocEl?.getBoundingClientRect().top||0,n=this.tocEl?.scrollTop||0,o=this.tocEntries[e].getBoundingClientRect().top-s+n,c=this.tocEntries[i].getBoundingClientRect().bottom-s+n;this.activeIndicator?.setAttribute("style",`top: ${o}px; height: ${c-o}px`)}};scrollToActiveHeading=()=>{if(this.anchorNavTarget||!this.tocEl)return;const t=document.querySelectorAll(`#toc .${this.visibleClass}`);if(!t.length)return;const e=t[0],i=t[t.length-1],s=this.tocEl.clientHeight;let n;i.getBoundingClientRect().bottom-e.getBoundingClientRect().top<.9*s?n=e.offsetTop-32:n=i.offsetTop-s*.8,this.tocEl.scrollTo({top:n,left:0,behavior:"smooth"})};update=()=>{requestAnimationFrame(()=>{this.toggleActiveHeading(),this.scrollToActiveHeading()})};fallback=()=>{if(this.sections.length)for(let t=0;t<this.sections.length;t++){let e=this.sections[t].getBoundingClientRect().top,i=this.sections[t].getBoundingClientRect().bottom;if(this.isInRange(e,0,window.innerHeight)||this.isInRange(i,0,window.innerHeight)||e<0&&i>window.innerHeight)this.markActiveHeading(t);else if(e>window.innerHeight)break}};markActiveHeading=t=>{this.active[t]=!0};handleAnchorClick=t=>{const e=t.composedPath().find(i=>i instanceof HTMLAnchorElement);if(e){const i=decodeURIComponent(e.hash?.substring(1)),s=this.headingIdxMap.get(i);s!==void 0?this.anchorNavTarget=this.headings[s]:this.anchorNavTarget=null}};isInRange(t,e,i){return e<t&&t<i}connectedCallback(){const t=document.querySelector(".prose");t?t.addEventListener("animationend",()=>{this.init()},{once:!0}):console.debug("Animation element not found")}init(){if(this.tocEl=document.getElementById("toc-inner-wrapper"),!!this.tocEl&&(this.tocEl.addEventListener("click",this.handleAnchorClick,{capture:!0}),this.activeIndicator=document.getElementById("active-indicator"),this.tocEntries=Array.from(document.querySelectorAll("#toc a[href^='#']")),this.tocEntries.length!==0)){this.sections=new Array(this.tocEntries.length),this.headings=new Array(this.tocEntries.length);for(let t=0;t<this.tocEntries.length;t++){const e=decodeURIComponent(this.tocEntries[t].hash?.substring(1)),i=document.getElementById(e),s=i?.parentElement;i instanceof HTMLElement&&s instanceof HTMLElement&&(this.headings[t]=i,this.sections[t]=s,this.headingIdxMap.set(e,t))}this.active=new Array(this.tocEntries.length).fill(!1),this.sections.forEach(t=>this.observer.observe(t)),this.fallback(),this.update()}}disconnectedCallback(){this.sections.forEach(t=>this.observer.unobserve(t)),this.observer.disconnect(),this.tocEl?.removeEventListener("click",this.handleAnchorClick)}}customElements.get("table-of-contents")||customElements.define("table-of-contents",l);</script> <div class="h-8 w-full"></div> </div> </div> </div> <!-- #toc needs to exist for Swup to work normally -->  </div> </div>  <!-- increase the page height during page transition to prevent the scrolling animation from jumping --> <div id="page-height-extend" class="hidden h-[300vh]" data-astro-cid-sckkx6r4 style="--bannerOffset: 15vh;--banner-height-home: 65vh;--banner-height: 35vh;--configHue: 300;--page-width: 75rem;"></div>  <script type="module" src="/_astro/Layout.astro_astro_type_script_index_0_lang.DAHrxWCB.js"></script> <script type="module" src="/_astro/Layout.astro_astro_type_script_index_1_lang.Dz420N17.js"></script></body></html>

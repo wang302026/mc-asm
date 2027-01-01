@@ -438,17 +438,34 @@ level_chunk_prime_heightmap:
 
 .global level_chunk_get_block
 .type level_chunk_get_block, @function
+# rdi=lc, esi=x, edx=y, ecx=z (local x/z 0..15) -> rax state or -1
+# Hot path: inlined chunk grid lookup without nested calls or register saves.
 level_chunk_get_block:
-    # rdi=lc, esi=x, edx=y, ecx=z (local x/z 0..15)
     test    rdi, rdi
     jz      .Llchgb_bad
-    cmp     esi, 15
+    mov     eax, esi
+    or      eax, ecx
+    cmp     eax, 15
     ja      .Llchgb_bad
-    cmp     ecx, 15
-    ja      .Llchgb_bad
-    mov     rdi, qword ptr [rdi + LC_GRID]
-    call    chunk_grid_get_block
-    movsxd  rax, eax
+    mov     r8, qword ptr [rdi + LC_GRID]
+    test    r8, r8
+    jz      .Llchgb_bad
+    lea     eax, [rdx + 64]
+    cmp     eax, 384
+    jae     .Llchgb_bad
+    shr     eax, 4
+    mov     r9, qword ptr [r8 + rax * 8]
+    test    r9, r9
+    jz      .Llchgb_air
+    and     edx, 15
+    shl     edx, 8
+    shl     ecx, 4
+    or      edx, ecx
+    or      edx, esi
+    mov     eax, dword ptr [r9 + rdx * 4]
+    ret
+.Llchgb_air:
+    xor     eax, eax
     ret
 .Llchgb_bad:
     mov     rax, -1
@@ -456,27 +473,58 @@ level_chunk_get_block:
 
 .global level_chunk_set_block
 .type level_chunk_set_block, @function
+# rdi=lc, esi=x, edx=y, ecx=z, r8d=state -> eax ok
+# Hot path: inline section write + dirty flag; missing section delegates to grid.
 level_chunk_set_block:
-    # rdi=lc, esi=x, edx=y, ecx=z, r8d=state
-    push    rbx
     test    rdi, rdi
     jz      .Llchsb_fail
-    cmp     esi, 15
+    mov     eax, esi
+    or      eax, ecx
+    cmp     eax, 15
     ja      .Llchsb_fail
-    cmp     ecx, 15
-    ja      .Llchsb_fail
-    mov     rbx, rdi
-    mov     rdi, qword ptr [rbx + LC_GRID]
+    lea     eax, [rdx + 64]
+    cmp     eax, 384
+    jae     .Llchsb_fail
+    mov     r9, qword ptr [rdi + LC_GRID]
+    test    r9, r9
+    jz      .Llchsb_fail
+    shr     eax, 4
+    mov     r10, qword ptr [r9 + rax * 8]
+    test    r10, r10
+    jz      .Llchsb_slow
+    and     edx, 15
+    shl     edx, 8
+    shl     ecx, 4
+    or      edx, ecx
+    or      edx, esi
+    mov     eax, dword ptr [r10 + rdx * 4]
+    test    eax, eax
+    jnz     .Llchsb_old_nonzero
+    test    r8d, r8d
+    jz      .Llchsb_store
+    inc     dword ptr [r9 + 192]        # CG_NONAIR = 192
+    jmp     .Llchsb_store
+.Llchsb_old_nonzero:
+    test    r8d, r8d
+    jnz     .Llchsb_store
+    dec     dword ptr [r9 + 192]
+.Llchsb_store:
+    mov     dword ptr [r10 + rdx * 4], r8d
+    mov     dword ptr [rdi + LC_DIRTY], 1
+    mov     eax, 1
+    ret
+.Llchsb_slow:
+    push    rdi                         # save lc; also aligns stack for call
+    mov     rdi, r9
     call    chunk_grid_set_block
+    pop     rdi
     test    eax, eax
     jz      .Llchsb_ret
-    mov     dword ptr [rbx + LC_DIRTY], 1
+    mov     dword ptr [rdi + LC_DIRTY], 1
 .Llchsb_ret:
-    pop     rbx
     ret
 .Llchsb_fail:
     xor     eax, eax
-    pop     rbx
     ret
 
 .global level_chunk_get_block_light

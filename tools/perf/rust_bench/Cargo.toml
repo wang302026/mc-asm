@@ -1,0 +1,13 @@
+[package]
+name = "mcrs-perf-bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mcrs-world = { path = "../../../../../38462352050495234/mc-26.3-rs/crates/mcrs-world" }
+mcrs-registry = { path = "../../../../../38462352050495234/mc-26.3-rs/crates/mcrs-registry" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

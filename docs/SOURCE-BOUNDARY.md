@@ -2,20 +2,20 @@
 
 本文件明确区分生产汇编代码的来源；机器可读明细见 `docs/module-classification.csv`。B1/B2 已经过 mcgen 优化后端全量重写，逐模块前后对照见 `docs/b1b2-optimization.csv` 与 `docs/B1B2-OPTIMIZATION-REPORT.md`；深度静态核验见 `docs/DEEP-AUDIT-REPORT.md`。
 
-## 分类口径（Slice 55 当前值）
+## 分类口径（截至 Slice 59）
 
 | 类别 | 含义 | 模块数 | 生产行数 | 占生产行数比例 | 生产字节 |
 |---|---|---:|---:|---:|---:|
-| **A_HANDWRITTEN** | 手写/直接编写的汇编模块（核心运行时、协议、NBT/Anvil、区块/光照、世界、网络、渲染、输入、玩法、物理/脚本输入/单机闭环、纹理采样与光栅/alpha/Mipmap、HUD/云/快捷栏、官方 GUI/字体/图标绘制、天象/云/雾/环境属性渲染、Slice 47 雾优先级与药水 API、Slice 48 三维度 DimensionType 档案与 waterVision 状态机、Slice 49 维度视觉属性解析、End sky 立方体采样与维度天空/雾/lightmap/云渲染分支、Slice 50 EndFlashState 周期闪光/End flash 天空叠加/End lightmap 天空光增强、Slice 51 EndGateway 状态机/状态提取/BeaconRenderer 光束 UV 与 CPU 光栅渲染、Slice 52 主菜单/Options/Video Settings/多人服务器与直连/Realms/Worlds 七屏状态机与布局几何、官方标题 logo/按钮/图标/旋转 splash 软件渲染、真实 TCP 协议 777 状态 Ping；Slice 53 副手/正手双持 `dual_wield` + 26.3 Wilderness Bound 规则层 `content26_3`；Slice 54 扩展设置 11 屏状态机 `options_ext` + 专用渲染 `menu_render_ext`；Slice 55 无限区块流式生成 `chunk_stream` + 键鼠桥 `game_input` + 生存 HUD/Boss 血条 `hud_survival` + 信标效果 `beacon_fx` 等） | 336 | 149,206 | 72.02% | 3,920,605 |
-| **B1_MCGEN_RULES** | 用重写后的 `mcgen.py` 从紧凑规则规格 `lang/*.mc` 生成的规则模块（Slice 21–27，已优化重生成） | 27 | 25,305 | 12.21% | 556,997 |
-| **B2_DATA_TABLES** | 从官方数据包/源码分析与官方 26.3 纹理/GUI/字体/天空 PNG/时间线与 End sky PNG 派生的 `.rodata` 查表 + 短访问器（Slice 28–30 已优化重生成；Slice 36 新增 `vanilla_textures`；Slice 37 新增 `vanilla_gui`；Slice 38–43 扩展 `vanilla_sky`；Slice 49 新增 `vanilla_end_sky`；Slice 50 新增 `vanilla_end_flash`；Slice 51 新增 `vanilla_end_gateway_beam`；Slice 52 新增 `vanilla_title`；Slice 53 扩展 `vanilla_gui` 官方副手槽精灵；Slice 54 无 B2 变更；Slice 55 扩展 `vanilla_textures` 到 32 张纹理） | 14 | 32,671 | 15.77% | 2,934,019 |
-| **生产合计** | A + B1 + B2 | 377 | 207,182 | 100.00% | 7,411,621 |
+| **A_HANDWRITTEN** | 手写/直接编写的汇编模块（含 Slice 59 新增 `piston_exec`，其余见 `docs/module-classification.csv`） | 338 | 151,926 | 28.95% | 3,996,842 |
+| **B1_MCGEN_RULES** | 用重写后的 `mcgen.py` 从紧凑规则规格 `lang/*.mc` 生成的规则模块（Slice 21–27，已优化重生成） | 27 | 25,305 | 4.82% | 556,997 |
+| **B2_DATA_TABLES** | 从官方数据包/源码分析与官方 26.3 纹理/GUI/字体/天空 PNG/时间线与 End sky PNG 派生的 `.rodata` 查表 + 短访问器（含 Slice 56 `catalog_store` 全量 ULTRA 目录数据层） | 15 | 347,519 | 66.23% | 35,157,316 |
+| **生产合计** | A + B1 + B2 | 380 | 524,750 | 100.00% | 39,711,155 |
 
-> 自测文件 141 个（1,286,008 行 / 30,266,586 字节）单独计入测试，不计入上表生产占比。`build.sh` 只调用 `as`/`ld`；`mcgen.py` 是制作期 authoring aid，不进入构建链。
+> 自测文件 145 个（单独计入测试，不计入上表生产占比）。`build.sh` 只调用 `as`/`ld`；`mcgen.py` 是制作期 authoring aid，不进入构建链。
 
 ## 关键结论
 
-- **A 手写/直接汇编占生产行数 72.02%（149,206 行 / 336 模块），A+B1 合计 84.23%**。
+- **A 手写/直接汇编占生产行数 28.95%（151,926 行 / 338 模块），A+B1 合计 33.77%**；B2 数据表主要为 Slice 56 纳入的 ULTRA 目录原始数据，不等同于行为实现。
 - B1 经后端优化从 65,331 行降到 25,305 行（−61.27%）；B2 从 2,888,392 行降到 25,996 行（−99.10%，Slice 51 新增 119 行表后重新计算）；原先生成的 288 万行逐 case 分支已被查表压缩为短访问器 + `.rodata` 数据表。
 - Slice 55 生产源码净增 **+3,924 行 / +169,619 B**：新增 A 类 `chunk_stream.asm`（1,550 行 / 44,130 B）、`game_input.asm`（415 行 / 11,224 B）、`hud_survival.asm`（608 行 / 16,683 B）、`beacon_fx.asm`（278 行 / 7,327 B）；修改 `play_host.asm`、`client_frame.asm`、`world_shader.asm`、`vanilla_textures.asm`（625→1,169 行 / 156,012 B，32 张纹理）、`options_ext.asm`、`beacon.asm` 等；B1 无变更。
 - Slice 54 生产源码净增 **+2,151 行 / +56,492 B**：新增 A 类 `options_ext.asm`（1,520 行 / 40,245 B，11 个扩展设置屏状态/键位捕获/路由）与 `menu_render_ext.asm`（307 行 / 8,695 B，11 屏真实软件渲染）；修改 `title_screen.asm`（+130）、`menu_render.asm`（+11）、`menu_cli.asm`（+183）；B1/B2 无变更。**口径修复**：Slice 53 旧 `module-classification.csv` 对 `boot.asm`（记为 48，实际 54）、`game_main.asm`（669→680）、`gui_draw.asm`（787→802）漏记 32 行，已按 Slice 53 zip 内源码重算修正；Slice 53 实际基线为 201,107 行 / 7,185,510 B，故本项目当前 **203,258 行 / 7,242,002 B**（相对旧文档 201,075 的表观差 +2,183 行 = 实际 +2,151 + 口径补正 32）。历史：Slice 53 表观 +1,702（实际源码 201,107）；Slice 52 +12,071；Slice 51 +2,116；Slice 50 +1,709。
@@ -62,3 +62,6 @@
 > Slice 55 说明：`docs/module-classification.csv` 已按当前源码重新统计（377 模块 / 207,182 行 / 7,411,621 B；新增 `chunk_stream` 1,550 行 / 44,130 B、`game_input` 415 行 / 11,224 B、`hud_survival` 608 行 / 16,683 B、`beacon_fx` 278 行 / 7,327 B；`play_host` 2,933 行 / 80,836 B、`client_frame` 2,376 行 / 69,109 B、`world_shader` 770 行 / 18,359 B）。
 >
 > Slice 54 说明：`docs/module-classification.csv` 已按当前源码重新统计（`options_ext` 1,520 行 / 40,245 B、`menu_render_ext` 307 行 / 8,695 B、`title_screen` 2,496 行 / 64,457 B、`menu_render` 2,681 行 / 75,024 B、`menu_cli` 681 行 / 17,148 B）；并补正 Slice 53 对 `boot` 54 / `game_main` 680 / `gui_draw` 802 三行漏记的 32 行。分项与合计如上表。
+
+
+> Slice 60 说明（2027-01-01）：A 手写/直接汇编新增 `piston_moving`（1,155 行 / 33,680 B，Slice 60 逐行移植 26.3 PistonMovingBlockEntity.tick/实体推动/黏液弹射/蜂蜜黏拉/源活塞收回夹取 + PistonMath），`docs/module-classification.csv` 追加该行后为 **381 模块 / 525,905 行 / 39,744,835 B**（A 339 / 153,081 / 4,030,522；B1 27 / 25,305 / 556,997；B2 15 / 347,519 / 35,157,316）。自测新增 `src/selftest60.asm` 78 条断言，全量 `tests passed: 266460 / failed: 0`；`tools/verify.sh` 7/7 PASS。最终链接 `build/mc-asm-slice55` 29,762,360 字节，SHA-256 `495ced7678abb8092d119c98d63c5fb40f7e809ea20fb48ec5eddba54550c343`。P0 门禁 10/2,434，整体仍 NOT READY。

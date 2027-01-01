@@ -1,0 +1,43 @@
+== 1/7 generated asm freshness ==
+wrote src/catalog_store.asm: files=15697 total_bytes=8874017 asm_bytes=32223297
+wrote docs/catalog-store-manifest.json: bytes=3301280
+fixture assets/minecraft/blockstates/stone.json 1067 324 bb572ec8eb535b77
+fixture data/minecraft/recipe/stone.json 12792 189 e2a7af4ef45d15e9
+OK: /home/user/Doubao/chats/38461992984745474/mc-asm/src/vanilla_textures.asm matches official 26.3 textures (grass=(145, 189, 89) foliage=(119, 171, 47))
+OK: /home/user/Doubao/chats/38461992984745474/mc-asm/src/vanilla_gui.asm matches official 26.3 GUI/font assets
+gen_vanilla_sky: OK sun=1024 moon=8x1024 cloud_opaque=18103 stars=780/1500 star_quads=780 sky_keys=4 cloud_keys=4 star_bright_keys=12 sunset_keys=32 fog_keys=4 sky_light_color_keys=4 sky_light_factor_keys=4 sky_light_level_keys=4 bees_keys=2 bezier=[0.362, 0.241, 0.638, 0.759]
+vanilla_end_sky.asm fresh
+vanilla_end_flash.asm fresh
+vanilla_end_gateway_beam.asm fresh
+OK: /home/user/Doubao/chats/38461992984745474/mc-asm/src/vanilla_title.asm matches official 26.3 title assets
+OK: lang/*.mc == src/*.asm + vanilla texture/GUI/sky/end-sky/end-flash/end-gateway-beam/title banks fresh
+== 2/7 clean build ==
+OK: 29740400 bytes
+== 3/7 full selftest ==
+tests passed: 266382
+tests failed: 0
+RESULT: PASS - mc-asm slice 55
+== 4/7 static purity checks ==
+OK: no NEEDED libs, no C/C++/Rust in src/, build.sh is as+ld only, all .asm have GNU-stack
+== 5/7 determinism (two runs) ==
+OK: identical output across runs
+== 6/7 benchmarks (raster + sky + fog) ==
+raster_clear_500x320x240_ns=3167651
+raster_fill_rect_500x200x150_ns=1702282
+raster_triangle_300_ns=33554754
+raster_clear_500x320x240_ns=3121809
+raster_fill_rect_500x200x150_ns=1697254
+raster_triangle_300_ns=32772273
+raster_clear_500x320x240_ns=3110106
+raster_fill_rect_500x200x150_ns=1710022
+raster_triangle_300_ns=33888247
+world_render_fill_sky_500x320x240_ns=3827814
+world_render_fill_sky_500x320x240_ns=3835704
+world_render_fill_sky_500x320x240_ns=3846501
+fog_apply_320x240x100_ns=173299057
+fog_apply_320x240x100_ns=173561937
+fog_apply_320x240x100_ns=176364351
+== 7/7 line-by-line audit ==
+AUDIT files=533 lines=1814076 instructions=1097521 directives=524612 labels=182239 unused_local_labels=0 disassembled_insns=1436747 binary_symbols=217404
+AUDIT PASS: every source line scanned, no hard issues, binary static/no-reloc/RW-stack
+VERIFY PASS

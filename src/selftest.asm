@@ -551,6 +551,11 @@ selftest_main:
     call    selftest54_main
     call    rt_arena_init
     call    selftest55_main
+    call    selftest56_main
+    call    selftest57_main
+    call    selftest58_main
+    call    selftest59_main
+    call    selftest60_main
 
 # ---------------- summary ----------------
     call    rt_get_passed

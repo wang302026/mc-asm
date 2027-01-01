@@ -9,6 +9,11 @@ BIN=build/mc-asm-slice55
 fail() { echo "VERIFY FAIL: $*" >&2; exit 1; }
 
 echo "== 1/7 generated asm freshness =="
+before_ns=$(sha256sum src/catalog_store.asm docs/catalog-store-manifest.json)
+python3 tools/build_catalog_store.py > /tmp/catalog-store.check.log || fail "catalog store regen failed"
+after_ns=$(sha256sum src/catalog_store.asm docs/catalog-store-manifest.json)
+[ "$before_ns" = "$after_ns" ] || fail "src/catalog_store.asm or manifest is stale"
+cat /tmp/catalog-store.check.log
 for mc in lang/*.mc; do
   base=$(basename "$mc" .mc)
   python3 tools/mcgen.py "$mc" "/tmp/${base}.gen.asm"
@@ -39,7 +44,7 @@ echo "OK: $(stat -c %s "$BIN") bytes"
 echo "== 3/7 full selftest =="
 timeout 180 "./$BIN" > docs/slice55-test.log 2>&1 || { tail -30 docs/slice55-test.log; fail "selftest exit nonzero"; }
 grep -q '^tests failed: 0$' docs/slice55-test.log || fail "selftest failures"
-grep -q '^tests passed: 266097$' docs/slice55-test.log || fail "unexpected assertion count"
+grep -q '^tests passed: 266460$' docs/slice55-test.log || fail "unexpected assertion count"
 grep -q '^RESULT: PASS - mc-asm slice 55$' docs/slice55-test.log || fail "missing PASS summary"
 grep -E '^(tests passed|tests failed|RESULT):' docs/slice55-test.log
 

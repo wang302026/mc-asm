@@ -1,0 +1,75 @@
+=== run 1 rust ===
+rust_chunk_get_ns=60434562 ops=20000000 ns_per_op=3.022
+rust_chunk_set_ns=29382524 ops=200 ns_per_op=146912.620
+rust_heightmap_ns=50023638 ops=2000 ns_per_op=25011.819 hm0=245229148a452291 hm36=000000048a452291
+=== run 1 asm_chunk ===
+asm_chunk_get_ops=20000000
+asm_chunk_get_ns=51250804
+asm_chunk_set_ops=2000000
+asm_chunk_set_ns=6565185
+=== run 1 asm_heightmap ===
+asm_heightmap_ops=2000
+asm_heightmap_ns=3513011
+asm_heightmap_chk=81
+asm_heightmap_raw=0x245229148a452291
+asm_heightmap_raw36=0x000000048a452291
+=== run 2 rust ===
+rust_chunk_get_ns=58900150 ops=20000000 ns_per_op=2.945
+rust_chunk_set_ns=29045576 ops=200 ns_per_op=145227.880
+rust_heightmap_ns=48539191 ops=2000 ns_per_op=24269.595 hm0=245229148a452291 hm36=000000048a452291
+=== run 2 asm_chunk ===
+asm_chunk_get_ops=20000000
+asm_chunk_get_ns=50862886
+asm_chunk_set_ops=2000000
+asm_chunk_set_ns=6431277
+=== run 2 asm_heightmap ===
+asm_heightmap_ops=2000
+asm_heightmap_ns=3433676
+asm_heightmap_chk=81
+asm_heightmap_raw=0x245229148a452291
+asm_heightmap_raw36=0x000000048a452291
+=== run 3 rust ===
+rust_chunk_get_ns=59059856 ops=20000000 ns_per_op=2.953
+rust_chunk_set_ns=29166546 ops=200 ns_per_op=145832.730
+rust_heightmap_ns=48539642 ops=2000 ns_per_op=24269.821 hm0=245229148a452291 hm36=000000048a452291
+=== run 3 asm_chunk ===
+asm_chunk_get_ops=20000000
+asm_chunk_get_ns=50838380
+asm_chunk_set_ops=2000000
+asm_chunk_set_ns=6395428
+=== run 3 asm_heightmap ===
+asm_heightmap_ops=2000
+asm_heightmap_ns=3443506
+asm_heightmap_chk=81
+asm_heightmap_raw=0x245229148a452291
+asm_heightmap_raw36=0x000000048a452291
+=== run 4 rust ===
+rust_chunk_get_ns=59017259 ops=20000000 ns_per_op=2.951
+rust_chunk_set_ns=29130584 ops=200 ns_per_op=145652.920
+rust_heightmap_ns=47780122 ops=2000 ns_per_op=23890.061 hm0=245229148a452291 hm36=000000048a452291
+=== run 4 asm_chunk ===
+asm_chunk_get_ops=20000000
+asm_chunk_get_ns=50188864
+asm_chunk_set_ops=2000000
+asm_chunk_set_ns=6475924
+=== run 4 asm_heightmap ===
+asm_heightmap_ops=2000
+asm_heightmap_ns=3525824
+asm_heightmap_chk=81
+asm_heightmap_raw=0x245229148a452291
+asm_heightmap_raw36=0x000000048a452291
+=== run 5 rust ===
+rust_chunk_get_ns=58433589 ops=20000000 ns_per_op=2.922
+rust_chunk_set_ns=28982986 ops=200 ns_per_op=144914.930
+rust_heightmap_ns=48006410 ops=2000 ns_per_op=24003.205 hm0=245229148a452291 hm36=000000048a452291
+=== run 5 asm_chunk ===
+asm_chunk_get_ops=20000000
+asm_chunk_get_ns=51075784
+asm_chunk_set_ops=2000000
+asm_chunk_set_ns=6376240
+=== run 5 asm_heightmap ===
+asm_heightmap_ops=2000
+asm_heightmap_ns=3527469
+asm_heightmap_chk=81
+asm_heightmap_raw=0x245229148a452291
+asm_heightmap_raw36=0x000000048a452291

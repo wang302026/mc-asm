@@ -305,15 +305,43 @@ heightmap_update_column:
     pop     rbx
     ret
 
+.macro HM_FAST_HIT idxreg
+    mov     eax, \idxreg
+    and     eax, 255
+    cmp     byte ptr [rsp + rax], 0
+    jne     .Lhmfh_skip\@
+    mov     byte ptr [rsp + rax], 1
+    dec     r13d
+    # stored = (si*16 + local_y + 1) + 64 - minY  (grid min world y = -64)
+    mov     r10d, \idxreg
+    shr     r10d, 8
+    mov     r11d, r14d
+    shl     r11d, 4
+    add     r10d, r11d
+    sub     r10d, 63
+    sub     r10d, dword ptr [rbx + HM_MINY]
+    # pack 9-bit values, 7 per qword (SimpleBitStorage bits=9 size=256)
+    xor     edx, edx
+    mov     ecx, 7
+    div     ecx                    # eax = col / 7 (cell), edx = col % 7 (lane)
+    mov     ecx, edx
+    imul    ecx, ecx, 9
+    shl     r10, cl
+    or      qword ptr [rbx + rax * 8], r10
+.Lhmfh_skip\@:
+.endm
+
 .global heightmap_prime_from_grid
 .type heightmap_prime_from_grid, @function
 heightmap_prime_from_grid:
-    # rdi=hm, rsi=grid, rdx=predicate
+    # rdi=hm, rsi=grid, rdx=predicate -> eax ok
     push    rbx
+    push    rbp
     push    r12
     push    r13
     push    r14
     push    r15
+    sub     rsp, 264               # found[256] at [rsp]; keeps call alignment
     mov     rbx, rdi
     mov     r12, rsi
     mov     r13, rdx
@@ -321,6 +349,58 @@ heightmap_prime_from_grid:
     jz      .Lhmpfg_fail
     test    r12, r12
     jz      .Lhmpfg_fail
+    test    r13, r13
+    jnz     .Lhmpfg_slow
+
+    # Fast path: predicate == NULL (any non-air block). Scan sections from the
+    # top down in linear memory; the first non-air cell seen for a column is
+    # its height. All-zero qwords are skipped two blocks at a time.
+    xor     eax, eax
+    mov     rdi, rbx
+    mov     ecx, 37
+    rep stosq                      # clear raw[37]
+    mov     rdi, rsp
+    mov     ecx, 32
+    rep stosq                      # clear found[256]
+    mov     r13d, 256              # remaining columns
+    mov     r14d, 23               # section index, top-down
+.Lhmf_sec_loop:
+    mov     eax, r14d
+    mov     r15, qword ptr [r12 + rax * 8]
+    test    r15, r15
+    jz      .Lhmf_next_sec
+    mov     ebp, 4094              # low cell index of current qword (cell 0..4095)
+    lea     r8, [r15 + 16384]      # one past last qword
+.Lhmf_qloop:
+    sub     r8, 8
+    mov     rax, qword ptr [r8]
+    test    rax, rax
+    jz      .Lhmf_qnext
+    cmp     dword ptr [r8 + 4], 0  # odd cell (high dword)
+    je      .Lhmf_check_low
+    lea     esi, [rbp + 1]
+    HM_FAST_HIT esi
+.Lhmf_check_low:
+    cmp     dword ptr [r8], 0      # even cell (low dword)
+    je      .Lhmf_qnext
+    mov     edi, ebp
+    HM_FAST_HIT edi
+    test    r13d, r13d
+    jz      .Lhmf_done
+.Lhmf_qnext:
+    sub     ebp, 2
+    cmp     r8, r15
+    ja      .Lhmf_qloop
+.Lhmf_next_sec:
+    test    r13d, r13d
+    jz      .Lhmf_done
+    dec     r14d
+    jns     .Lhmf_sec_loop
+.Lhmf_done:
+    mov     eax, 1
+    jmp     .Lhmpfg_ret
+
+.Lhmpfg_slow:
     xor     r14d, r14d             # x
 .Lhmpfg_x:
     cmp     r14d, 16
@@ -346,10 +426,12 @@ heightmap_prime_from_grid:
 .Lhmpfg_fail:
     xor     eax, eax
 .Lhmpfg_ret:
+    add     rsp, 264
     pop     r15
     pop     r14
     pop     r13
     pop     r12
+    pop     rbp
     pop     rbx
     ret
 

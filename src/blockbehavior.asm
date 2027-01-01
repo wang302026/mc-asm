@@ -93,20 +93,20 @@ bb_builtin_specs:
     .float 0.3, 0.3
     .long 0, 0, 0, 1, 0xFFFFFF, 1
     .quad 0, 0, 0
-    # 3 water
+    # 3 water (Java 26.3 Blocks.WATER: PushReaction.POPPED = 2)
     .long 3, BB_F_LIQUID
     .float 100.0, 100.0
-    .long 0, 1, 1, 0, 0x3F76E4, 2
+    .long 0, 1, 2, 0, 0x3F76E4, 2
     .quad 0, 0, 0
     # 4 sand
     .long 4, BB_F_SOLID | BB_F_OPAQUE | BB_F_FULLCUBE | BB_F_GRAVITY
     .float 0.5, 0.5
     .long 0, 15, 0, 1, 0xDBD3A0, 3
     .quad 0, 0, 0
-    # 5 torch
+    # 5 torch (Java 26.3 Blocks.TORCH: PushReaction.POPPED = 2)
     .long 5, 0
     .float 0.0, 0.0
-    .long 14, 0, 0, 0, 0, 4
+    .long 14, 0, 2, 0, 0, 4
     .quad 0, 0, 0
     # 6 grass_block
     .long 6, BB_F_SOLID | BB_F_OPAQUE | BB_F_FULLCUBE | BB_F_RANDOMTICK
@@ -119,9 +119,10 @@ bb_builtin_specs:
     .long 0, 0, 0, 1, 0xA0632E, 5
     .quad 0, 0, 0
     # 8 lava (Slice 47: official fluid block state id for fog auto-detection)
+    # Java 26.3 Blocks.LAVA: PushReaction.POPPED = 2
     .long 8, BB_F_LIQUID
     .float 100.0, 100.0
-    .long 15, 0, 1, 0, 0xD45A12, 2
+    .long 15, 0, 2, 0, 0xD45A12, 2
     .quad 0, 0, 0
     # 9 powder_snow (Slice 47: official powder snow block state id for fog auto-detection)
     .long 9, BB_F_SOLID | BB_F_FULLCUBE
